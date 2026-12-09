@@ -747,17 +747,21 @@ button.gt:hover { border-color: #93a7c4; }
 .pl-tot { margin-top: 12px; } .pl-tot small { color: var(--muted); font-size: 12px; } .pl-tot .ore:first-child { margin-left: 0; }
 .pl-tot div { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 0; }
 
-/* compare duel: heroes and equipment */
-.hduel { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 6px; }
-.hd-g { padding: 8px 0; border-bottom: 1px solid var(--line); }
-.hd-r { display: grid; grid-template-columns: 54px minmax(0,1fr) 54px; align-items: center; gap: 8px; }
-.hd-r > span.num { font: 750 17px/1 var(--font); } .hd-r > span.num:first-child { text-align: right; }
-.hd-r .win { color: var(--ok); } .hd-r .lose { color: var(--bad); }
-.hd-n { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; } .hd-n b { font-weight: 600; }
-.hd-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 6px; }
-.hd-eq span { display: flex; gap: 4px; align-items: center; } .hd-eq span:first-child { justify-content: flex-end; }
-.hd-eq i { font: 650 12px/1 var(--font); font-style: normal; color: var(--muted); margin-right: 6px; }
-.hduel .go2 { margin-top: 14px; }
+/* compare duel: heroes and equipment — one card, one table: you | item | them */
+.hduel { margin-top: 16px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 14px; }
+.hduel .ch { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; } .hduel .ch h3 { margin: 0; font-size: 17px; } .hduel .ch .muted { font-size: 12.5px; }
+.cr { display: grid; grid-template-columns: 64px minmax(0,1fr) 64px; align-items: center; gap: 10px; }
+.cr.top { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.cw { display: grid; gap: 1px; text-align: center; } .cw b { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cw small { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.cg { padding: 8px 0 6px; border-bottom: 1px solid var(--line); } .cg:last-of-type { border-bottom: 0; }
+.ci { display: flex; align-items: center; gap: 10px; min-width: 0; } .ci b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr.h .ci b { font-size: 15px; font-weight: 700; } .cr.e { margin-top: 2px; } .cr.e .ci { padding-left: 22px; gap: 8px; } .cr.e .ci b { font-size: 13px; font-weight: 500; color: var(--muted); }
+.cv { text-align: center; color: var(--muted); font-weight: 600; } .cr.h .cv { font: 750 18px/1 var(--font); } .cr.e .cv { font-size: 14px; }
+.cv.up { color: var(--ink, #17243a); } .cv.up::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: var(--ok); vertical-align: middle; }
+.cr.h .cv.up { color: var(--ok); } .cr.h .cv.up::after { display: none; }
+.cv.none { color: #c2cad5; font-weight: 400; }
+.hduel .go2 { margin-top: 14px; width: 100%; }
+@media (max-width: 400px) { .cr { grid-template-columns: 48px minmax(0,1fr) 48px; gap: 6px; } .cr.e .ci { padding-left: 10px; } }
 @media (max-width: 560px) {
   .duel { grid-template-columns: minmax(0,1fr) 30px minmax(0,1fr); gap: 6px; }
   .dh, .dh.l { flex-direction: column; text-align: center; gap: 6px; padding: 10px 6px; }
@@ -2075,12 +2079,21 @@ drawCompare = function () {
   if (CMP.mode !== "duel" || CMP.sel.length < 2) return;
   const [ta, tb] = CMP.sel, a = village(ta), b = village(tb); if (!a || !b) return;
   const hs = (a.heroes || []).filter((h) => h.village === "home" && FITS[h.name]);
-  const row = (n, x, y, type) => `<div class="hd-r"><span class="num ${x > y ? "win" : x < y ? "lose" : ""}">${x}</span><span class="hd-n">${icon(type, n, 30)}<b>${esc(n)}</b></span><span class="num ${y > x ? "win" : y < x ? "lose" : ""}">${y}</span></div>`;
-  const nb = M.find((m) => m.tag === tb)?.name || "him";
-  const html = `<div class="hduel"><h3 class="lab-h">Heroes and equipment</h3>
-    ${hs.map((h) => { const hb = b.heroes.find((x) => x.name === h.name) || { level: 0, equipment: [] };
-      return `<div class="hd-g">${row(h.name, h.level, hb.level, "hero")}<div class="hd-eq"><span>${(h.equipment || []).map((e) => icon("equipment", e.name, 26) + `<i class="num">${e.level}</i>`).join("")}</span><span>${(hb.equipment || []).map((e) => icon("equipment", e.name, 26) + `<i class="num">${e.level}</i>`).join("")}</span></div></div>`; }).join("")}
-    ${isMine(ta) ? `<button class="go2" type="button" id="tryLoad">Try ${esc(nb)}'s loadout in Hero Lab</button>` : ""}</div>`;
+  const nm = (t) => M.find((m) => m.tag === t)?.name || "Player";
+  const nb = nm(tb), na = isMine(ta) ? "You" : nm(ta);
+  // one table: your level | item | their level. Each item appears once; the higher level is marked, the lower stays quiet
+  const cell = (x, y) => x == null ? `<span class="cv none">—</span>` : `<span class="cv num${x > (y ?? -1) ? " up" : ""}">${x}</span>`;
+  const line = (cls, type, n, x, y) => `<div class="cr ${cls}">${cell(x, y)}<span class="ci">${icon(type, n, cls === "h" ? 34 : 24)}<b>${esc(n)}</b></span>${cell(y, x)}</div>`;
+  let sa = 0, sb = 0;
+  const groups = hs.map((h) => { const hb = b.heroes.find((x) => x.name === h.name) || { level: 0, equipment: [] };
+    sa += h.level; sb += hb.level;
+    const ea = h.equipment || [], eb = hb.equipment || [], names = [...new Set([...ea, ...eb].map((e) => e.name))];
+    const gear = names.map((n) => line("e", "equipment", n, ea.find((e) => e.name === n)?.level, eb.find((e) => e.name === n)?.level)).join("");
+    return `<div class="cg">${line("h", "hero", h.name, h.level, hb.level)}${gear}</div>`; }).join("");
+  const html = `<section class="hduel"><div class="ch"><h3>Heroes and equipment</h3><span class="muted">equipped now</span></div>
+    <div class="cr top"><span class="cw num"><b>${esc(na)}</b><small>${sa} total</small></span><span></span><span class="cw num"><b>${esc(nb)}</b><small>${sb} total</small></span></div>
+    ${groups}
+    ${isMine(ta) ? `<button class="go2" type="button" id="tryLoad">Try ${esc(nb)}'s loadout in Hero Lab</button>` : ""}</section>`;
   $("view-compare").querySelector(".cm-body").insertAdjacentHTML("beforeend", html);
   const t = $("tryLoad");
   if (t) t.onclick = () => {

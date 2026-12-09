@@ -66,7 +66,8 @@ $("f").onsubmit = async (e) => {
           wait.innerHTML = esc(ev.say) + (ev.cards || []).map(card).join("");
           history.push({ q, say: ev.say });
           $("s").textContent = `Первые слова: ${(first / 1000).toFixed(1)} с · весь ответ: ${((Date.now() - t0) / 1000).toFixed(1)} с` +
-            (ev.quick ? " · мгновенный ответ" : "") + ` · осталось вопросов: ${ev.left}`;
+            (ev.quick ? " · мгновенный ответ" : ` · раундов ИИ: ${ev.rounds}`) + ` · осталось вопросов: ${ev.left}` +
+            (ev.ms ? ` · сервер: вход ${ev.ms.auth} мс${ev.ms.data ? `, данные ${ev.ms.data} мс` : ""}` : "");
         }
       }
     }

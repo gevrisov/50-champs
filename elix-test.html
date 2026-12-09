@@ -15,6 +15,9 @@ table{border-collapse:collapse;width:100%}td,th{padding:4px 6px;border-bottom:1p
 form{display:flex;gap:8px}input{flex:1;padding:12px;border:1px solid #d6cdea;border-radius:12px;font:inherit}
 button{padding:12px 16px;border:0;border-radius:12px;background:#6b3fd4;color:#fff;font:inherit;font-weight:650}
 small{color:#777;display:block;margin-top:8px}
+.bar{display:inline-flex;gap:2px;vertical-align:middle}.bar i{width:9px;height:13px;border-radius:2px;background:#e6e1f0}
+.l1 i.on,.l2 i.on{background:#1d9e75}.l3 i.on{background:#8f88a6}.l4 i.on{background:#ba7517}.l5 i.on{background:#e24b4a}
+.tg{white-space:nowrap;font-variant-numeric:tabular-nums}.cp{margin-left:4px;width:22px;height:22px;padding:0;border:1px solid #d6cdea;border-radius:6px;background:#fff;color:#6b3fd4;font-size:12px;line-height:20px;vertical-align:middle}
 </style></head><body><main>
 <h1>Elix — проверка</h1>
 <div id="log"></div>
@@ -32,10 +35,22 @@ let clanId = new URLSearchParams(location.search).get("clan") || "";
 try { clanId = clanId || JSON.parse(localStorage.getItem("ccc:connected-clan") || "null")?.id || ""; } catch {}
 const history = [];
 function add(cls, html) { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; $("log").append(d); d.scrollIntoView({ block: "end" }); return d; }
+// A player tag gets a small copy button; a difficulty like ■■■□□ becomes a coloured 5-step bar
+function cell(x) {
+  const s = String(x).trim();
+  if (/^#[0289PYLQGRJCUV]{4,}$/i.test(s)) return `<span class="tg">${esc(s)}</span><button type="button" class="cp" data-t="${esc(s)}" aria-label="Copy tag">⧉</button>`;
+  if (/^[■□]{5}$/.test(s)) { const n = s.split("■").length - 1;
+    return `<span class="bar l${n}" title="Сложность ${n} из 5" aria-label="Сложность ${n} из 5">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`; }
+  return esc(x);
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest(".cp"); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.t); b.textContent = "✓"; setTimeout(() => { b.textContent = "⧉"; }, 1200); } catch {}
+});
 function card(c) {
   let h = `<div class="c"><b>${esc(c.title)}</b>`;
   if (c.kind === "stat") h += `<span class="v">${esc(c.value)}</span> ${esc(c.sub)}`;
-  else if (c.kind === "table") h += `<table><tr>${(c.columns || []).map((x) => `<th>${esc(x)}</th>`).join("")}</tr>${(c.rows || []).map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</table>`;
+  else if (c.kind === "table") h += `<table><tr>${(c.columns || []).map((x) => `<th>${esc(x)}</th>`).join("")}</tr>${(c.rows || []).map((r) => `<tr>${r.map((x) => `<td>${cell(x)}</td>`).join("")}</tr>`).join("")}</table>`;
   else if (c.kind === "list") h += `<ul>${(c.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   else h += esc(c.sub || c.value || (c.items || []).join(" "));
   return h + "</div>";

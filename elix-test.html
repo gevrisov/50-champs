@@ -2,19 +2,19 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elix test · 50 Champs</title><meta name="robots" content="noindex">
 <style>
-:root{--bg:#f4f5f7;--panel:#fff;--soft:#eef0f3;--ink:#181d25;--muted:#5b6472;--line:#dde1e6;--acc:#2f54a0;--acc-rgb:47,84,160;--acc-soft:rgba(47,84,160,.12);--on-acc:#fff;--ok:#1f8054;--ok-soft:rgba(31,128,84,.12);--warn:#b06e0c;--bad:#be3434;--gray:#8a93a1}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#171a20;--soft:#1f242c;--ink:#e6e9ee;--muted:#9aa1ac;--line:#2a2f37;--acc:#97aacc;--acc-rgb:151,170,204;--acc-soft:rgba(151,170,204,.14);--on-acc:#0f1115;--ok:#68b28c;--ok-soft:rgba(104,178,140,.14);--warn:#deac52;--bad:#e27070;--gray:#6f7784}}
+:root{--bg:#f4f5f7;--panel:#fff;--soft:#eef0f3;--ink:#181d25;--muted:#5b6472;--line:#dde1e6;--acc:#2f54a0;--acc-rgb:47,84,160;--ink-rgb:24,29,37;--acc-soft:rgba(47,84,160,.12);--on-acc:#fff;--ok:#1f8054;--ok-soft:rgba(31,128,84,.12);--warn:#b06e0c;--bad:#be3434;--gray:#8a93a1}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#171a20;--soft:#1f242c;--ink:#e6e9ee;--muted:#9aa1ac;--line:#2a2f37;--acc:#97aacc;--acc-rgb:151,170,204;--ink-rgb:230,233,238;--acc-soft:rgba(151,170,204,.14);--on-acc:#0f1115;--ok:#68b28c;--ok-soft:rgba(104,178,140,.14);--warn:#deac52;--bad:#e27070;--gray:#6f7784}}
 body{margin:0;font:16px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
 main{max-width:640px;margin:0 auto;padding:18px}
 h1{font-size:22px;margin:4px 0 12px}
 #log{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
 .q{align-self:flex-end;background:var(--acc);color:var(--on-acc);padding:9px 13px;border-radius:16px 16px 4px 16px;max-width:85%}
-.a{background:var(--panel);padding:11px 14px;border-radius:16px 16px 16px 4px;border:1px solid var(--line)}
-.err{background:rgba(190,52,52,.1);color:var(--bad)}
-.say{margin:0;font-size:15px;font-weight:600;line-height:1.4}.say+.c{border-top:0;margin-top:6px;padding-top:0}
-.c{margin-top:9px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
-.c>b{display:block;margin-bottom:4px}.v{font-size:26px;font-weight:700}
-.tw{overflow-x:auto;margin:0 -2px}table{border-collapse:collapse;width:100%}td,th{white-space:nowrap;padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600}
+.a{display:grid;gap:8px}
+.err{background:rgba(190,52,52,.1);color:var(--bad);padding:11px 14px;border-radius:16px}
+.say{margin:0;padding:0 2px;font-size:16px;font-weight:650;line-height:1.35}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px;min-width:0}
+.c>b{display:block;margin-bottom:6px;font-size:15px}.nt{margin:-2px 4px 0;font-size:12.5px;color:var(--muted);line-height:1.4}.nt b{color:var(--ink);font-weight:600}.v{font-size:26px;font-weight:700}
+.tw{overflow-x:auto;margin:0 -2px}table{border-collapse:collapse;width:100%}td,th{white-space:nowrap;padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}td.st{color:var(--warn);letter-spacing:1px}
 form{display:flex;gap:8px}input{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--panel);color:var(--ink)}
 button{padding:12px 16px;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:650}
 small{color:var(--muted);display:block;margin-top:8px}
@@ -24,29 +24,32 @@ small{color:var(--muted);display:block;margin-top:8px}
 .l1 i.on,.l2 i.on{background:var(--ok)}.l3 i.on{background:var(--gray)}.l4 i.on{background:var(--warn)}.l5 i.on{background:var(--bad)}
 .tg{white-space:nowrap;font-variant-numeric:tabular-nums}.cp{margin-left:4px;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--acc);font-size:12px;line-height:20px;vertical-align:middle}
 .pf{padding-top:2px}.ph{display:flex;gap:12px;align-items:center}
-.pth{width:52px;height:52px;flex:none;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.pth b{font-size:22px}.pth small{font-size:11px;margin:2px 0 0;color:inherit}
-.pn{flex:1;min-width:0}.pn strong{font-size:20px;margin-right:6px}.ps{font-size:13px;color:var(--muted)}
+.pth{position:relative;flex:none;width:52px;height:52px;display:grid;place-items:center}.pth b{position:absolute;right:-4px;bottom:-4px;min-width:20px;padding:1px 5px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:12px;line-height:16px;text-align:center}
+.pn{flex:1;min-width:0}.pn strong{font-size:20px;margin-right:6px}.ps{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.ic{display:inline-flex;align-items:center;gap:5px;vertical-align:middle}.th{white-space:nowrap}
 .pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}.pill.on{background:var(--ok-soft);color:var(--ok)}
 .pg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin:12px 0}.n1{--n:1}.n2{--n:2}.n3{--n:3}.n4{--n:4}@media (max-width:520px){.pg.n4{--n:2}}
 .pg div{background:var(--soft);border-radius:10px;padding:8px 10px}.pg span{display:block;font-size:12px;color:var(--muted)}
 .pg b{font-size:20px;font-variant-numeric:tabular-nums}.pg i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
 .sec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin:14px 0 6px;font-size:15px;font-weight:600}.sec small{display:inline;margin:0;font-size:13px;font-weight:400}.sec small b{font-size:18px;color:var(--ink)}.sec>span{white-space:nowrap}
-.hr{display:grid;grid-template-columns:96px minmax(0,1fr) 58px;gap:10px;align-items:center;padding:4px 0}
+.hr{display:grid;grid-template-columns:120px minmax(0,1fr) 58px;gap:10px;align-items:center;padding:4px 0}
 .tr{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.tr span{display:block;height:100%;border-radius:4px}
 .tr .ok{background:var(--ok)}.tr .mid{background:var(--acc)}.tr .low{background:var(--warn)}
 .lv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.lv small{display:inline;margin:0;font-weight:400}
-.gr{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.sec+.gr{border-top:0}
-.gi{border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}.gi.ep{border-color:rgba(var(--acc-rgb),.45);background:var(--acc-soft)}
-.gi .nm{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gi.ep .nm::before{content:"◆ ";color:var(--acc)}
-.gl{display:flex;align-items:center;gap:6px;margin-top:4px}.gl .tr{flex:1;height:5px}.gl .lv{font-size:12px}.gf{margin-top:6px;font-size:12px}
-@media (max-width:420px){.gr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gn{grid-column:1/-1}}
+.hr .hn{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.gr{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:5px 0}
+.gr .hn{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.gi{display:flex;align-items:center;gap:7px;min-width:0}.gi>div{flex:1;min-width:0}
+.gi .nm{display:block;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gi.ep .nm::before{content:"◆ ";color:var(--acc)}
+.gl{display:flex;align-items:center;gap:6px;margin-top:3px}.gl .tr{flex:1;height:3px}.gl .lv{font-size:11px;font-weight:600}.gf{margin-top:6px;font-size:12px}
+@media (max-width:480px){.gr{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}.gr .hn>span{display:none}.gi{gap:5px;align-items:start}.gi .nm{white-space:normal;font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.hr{grid-template-columns:110px minmax(0,1fr) 54px}}
 </style></head><body><main>
 <h1>Elix — проверка</h1>
 <div id="log"></div>
 <form id="f"><input id="i" placeholder="Спроси про клан или игру" autocomplete="off"><button>Спросить</button></form>
 <small id="s"></small>
 </main>
+<script src="/coc-icon.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
 <script>
 const API = "https://bqdobvylbmwraumyskwn.supabase.co", KEY = "sb_publishable_GoaH3fiWP8c-SxbFTOntEQ_QFEime5B";
@@ -62,6 +65,8 @@ function add(cls, html) { const d = document.createElement("div"); d.className =
 function cell(x) {
   const s = String(x).trim();
   if (/^#[0289PYLQGRJCUV]{4,}$/i.test(s)) return `<span class="tg">${esc(s)}</span><button type="button" class="cp" data-t="${esc(s)}" aria-label="Copy tag">⧉</button>`;
+  const t = s.match(/^@th(\d+)(\*?)$/);
+  if (t) return `<span class="ic th">${ic("building", "Town Hall " + t[1], 18)}${t[1]}${t[2]}</span>`;
   const m = s.match(/^([■□]{5})(~?)(?:\|([\s\S]*))?$/);
   if (m) { const n = m[1].split("■").length - 1;
     return `<button type="button" class="bar bx l${n}" data-w="${esc(n + "/5" + (m[3] ? " · " + m[3] : ""))}" aria-label="Сложность ${n} из 5, нажми для объяснения">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}${m[2] ? "<em>~</em>" : ""}</button>`; }
@@ -76,26 +81,30 @@ document.addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText(b.dataset.t); b.textContent = "✓"; setTimeout(() => { b.textContent = "⧉"; }, 1200); } catch {}
 });
 const col = (p) => p >= 90 ? "ok" : p >= 75 ? "mid" : "low";
+const ic = (type, name, size, src) => window.cocIconHtml && name ? cocIconHtml(type, name, size, src || "") : "";
 // Player profile card: header, key numbers, hero bars (green 90%+, blue 75-89%, amber below), war form, equipped gear per hero
 function profile(d) {
-  const grid = (a) => `<div class="pg n${(a || []).length}">${(a || []).map((s) => `<div><span>${esc(s.l)}</span><b>${esc(s.v)}</b>${s.s ? `<i>${esc(s.s)}</i>` : ""}</div>`).join("")}</div>`;
-  let h = `<div class="pf"><div class="ph"><div class="pth"><b>${esc(d.th)}</b><small>TH</small></div><div class="pn"><div><strong>${esc(d.name)}</strong>` +
-    `<span class="pill${d.war?.on ? " on" : ""}">${esc(d.war?.t)}</span></div><div class="ps">${esc(d.sub)}${d.sub ? " · " : ""}${cell(d.tag)}</div></div></div>` + grid(d.stats);
+  const bar = (p) => `<div class="tr"><span class="${col(p)}" style="width:${p}%"></span></div>`, pc = (lv, mx) => mx ? Math.min(100, Math.round(lv / mx * 100)) : 0;
+  const grid = (a) => `<div class="pg n${(a || []).length}">${(a || []).map((s) => `<div><span>${esc(s.l)}</span><b class="ic">${s.ic ? ic(s.ic.type, s.ic.name, 22, s.ic.src) : ""}${esc(s.v)}</b>${s.s ? `<i>${esc(s.s)}</i>` : ""}</div>`).join("")}</div>`;
+  const clan = d.clan ? `<span class="ic">${ic("clan_badge", d.clan.tag, 16, d.clan.badge)}${esc(d.clan.name)}</span>` : "";
+  let h = `<div class="pf"><div class="ph"><div class="pth">${ic("building", "Town Hall " + d.th, 52)}<b>${esc(d.th)}</b></div><div class="pn"><div><strong>${esc(d.name)}</strong>` +
+    `<span class="pill${d.war?.on ? " on" : ""}">${esc(d.war?.t)}</span></div><div class="ps">${[esc(d.sub), clan, cell(d.tag)].filter(Boolean).join(" · ")}</div></div></div>` + grid(d.stats);
   if (d.heroes) h += `<div class="sec"><span>${esc(d.heroes.t)}</span><small><b>${esc(d.heroes.pct ?? "?")}%</b> ${esc(d.heroes.note)}</small></div>` +
-    d.heroes.rows.map((r) => { const p = r.cap ? Math.min(100, Math.round(r.lv / r.cap * 100)) : 0;
-      return `<div class="hr"><span>${esc(r.n)}</span><div class="tr"><span class="${col(p)}" style="width:${p}%"></span></div><span class="lv">${esc(r.lv)}<small>/${esc(r.cap)}</small></span></div>`; }).join("");
+    d.heroes.rows.map((r) => `<div class="hr"><span class="hn">${ic("hero", r.k, 22)}${esc(r.n)}</span>${bar(pc(r.lv, r.cap))}<span class="lv">${esc(r.lv)}<small>/${esc(r.cap)}</small></span></div>`).join("");
   if (d.wars) h += `<div class="sec"><span>${esc(d.wars.t)}</span></div>` + grid(d.wars.stats);
   if (d.gear) h += `<div class="sec"><span>${esc(d.gear.t)}</span><small><b>${esc(d.gear.pct ?? "?")}%</b> ${esc(d.gear.note)}</small></div>` +
-    d.gear.rows.map((r) => `<div class="gr"><span class="gn">${esc(r.n)}</span>${r.items.map((e) => { const p = e.max ? Math.min(100, Math.round(e.lv / e.max * 100)) : 0;
-      return `<div class="gi${e.epic ? " ep" : ""}"><span class="nm">${esc(e.name)}</span><div class="gl"><div class="tr"><span class="${col(p)}" style="width:${p}%"></span></div><span class="lv">${esc(e.lv)}<small>/${esc(e.max)}</small></span></div></div>`; }).join("")}</div>`).join("") +
+    d.gear.rows.map((r) => `<div class="gr"><span class="hn">${ic("hero", r.k, 26)}<span>${esc(r.n)}</span></span>${r.items.map((e) =>
+      `<div class="gi${e.epic ? " ep" : ""}">${ic("equipment", e.k, 26)}<div><span class="nm">${esc(e.name)}</span><div class="gl">${bar(pc(e.lv, e.max))}<span class="lv">${esc(e.lv)}<small>/${esc(e.max)}</small></span></div></div></div>`).join("")}</div>`).join("") +
     `<small class="gf">${esc(d.gear.foot)}</small>`;
   return h + "</div>";
 }
 function card(c) {
   if (c.kind === "profile") return `<div class="c">${profile(c.data || {})}</div>`;
+  if (c.kind === "note") return `<p class="nt"><b>${esc(c.title)}.</b> ${esc(c.sub || c.value)}</p>`; // a note is a footnote, not a card
   let h = `<div class="c"><b>${esc(c.title)}</b>`;
   if (c.kind === "stat") h += `<span class="v">${esc(c.value)}</span> ${esc(c.sub)}`;
-  else if (c.kind === "table") h += `<div class="tw"><table><tr>${(c.columns || []).map((x) => `<th>${esc(x)}</th>`).join("")}</tr>${(c.rows || []).map((r) => `<tr>${r.map((x) => `<td>${cell(x)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  else if (c.kind === "table") { const rows = c.rows || [], num = (i) => rows.length && rows.every((r) => /^[\d\s.,:/%★-]+$/.test(String(r[i] ?? "").trim()) && !/^[★☆]+$/.test(String(r[i])));
+    h += `<div class="tw"><table><tr>${(c.columns || []).map((x, i) => `<th${num(i) ? ' class="r"' : ""}>${esc(x)}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((x, i) => `<td${num(i) ? ' class="r"' : /^[★☆]+$/.test(String(x)) ? ' class="st"' : ""}>${cell(x)}</td>`).join("")}</tr>`).join("")}</table></div>`; }
   else if (c.kind === "list") h += `<ul>${(c.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   else h += esc(c.sub || c.value || (c.items || []).join(" "));
   return h + "</div>";
@@ -121,7 +130,7 @@ $("f").onsubmit = async (e) => {
       while ((i = buf.indexOf("\n\n")) >= 0) {
         const ev = JSON.parse(buf.slice(0, i).replace(/^data: /, "")); buf = buf.slice(i + 2);
         if (ev.t === "status" && !say) wait.textContent = "Анализирую…";
-        if (ev.t === "say") { if (!first) first = Date.now() - t0; say += ev.d; wait.textContent = say; }
+        if (ev.t === "say") { if (!first) first = Date.now() - t0; say += ev.d; wait.innerHTML = `<p class="say">${esc(say)}</p>`; }
         if (ev.t === "error") throw new Error(ev.message);
         if (ev.t === "done") {
           wait.innerHTML = `<p class="say">${esc(ev.say)}</p>` + (ev.cards || []).map(card).join("");

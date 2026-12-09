@@ -11,9 +11,10 @@ h1{font-size:22px;margin:4px 0 12px}
 .q{align-self:flex-end;background:var(--acc);color:var(--on-acc);padding:9px 13px;border-radius:16px 16px 4px 16px;max-width:85%}
 .a{background:var(--panel);padding:11px 14px;border-radius:16px 16px 16px 4px;border:1px solid var(--line)}
 .err{background:rgba(190,52,52,.1);color:var(--bad)}
+.say{margin:0;font-size:15px;font-weight:600;line-height:1.4}.say+.c{border-top:0;margin-top:6px;padding-top:0}
 .c{margin-top:9px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
 .c>b{display:block;margin-bottom:4px}.v{font-size:26px;font-weight:700}
-table{border-collapse:collapse;width:100%}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600}
+.tw{overflow-x:auto;margin:0 -2px}table{border-collapse:collapse;width:100%}td,th{white-space:nowrap;padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600}
 form{display:flex;gap:8px}input{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--panel);color:var(--ink)}
 button{padding:12px 16px;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:650}
 small{color:var(--muted);display:block;margin-top:8px}
@@ -79,7 +80,7 @@ function card(c) {
   if (c.kind === "profile") return `<div class="c">${profile(c.data || {})}</div>`;
   let h = `<div class="c"><b>${esc(c.title)}</b>`;
   if (c.kind === "stat") h += `<span class="v">${esc(c.value)}</span> ${esc(c.sub)}`;
-  else if (c.kind === "table") h += `<table><tr>${(c.columns || []).map((x) => `<th>${esc(x)}</th>`).join("")}</tr>${(c.rows || []).map((r) => `<tr>${r.map((x) => `<td>${cell(x)}</td>`).join("")}</tr>`).join("")}</table>`;
+  else if (c.kind === "table") h += `<div class="tw"><table><tr>${(c.columns || []).map((x) => `<th>${esc(x)}</th>`).join("")}</tr>${(c.rows || []).map((r) => `<tr>${r.map((x) => `<td>${cell(x)}</td>`).join("")}</tr>`).join("")}</table></div>`;
   else if (c.kind === "list") h += `<ul>${(c.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   else h += esc(c.sub || c.value || (c.items || []).join(" "));
   return h + "</div>";
@@ -108,7 +109,7 @@ $("f").onsubmit = async (e) => {
         if (ev.t === "say") { if (!first) first = Date.now() - t0; say += ev.d; wait.textContent = say; }
         if (ev.t === "error") throw new Error(ev.message);
         if (ev.t === "done") {
-          wait.innerHTML = esc(ev.say) + (ev.cards || []).map(card).join("");
+          wait.innerHTML = `<p class="say">${esc(ev.say)}</p>` + (ev.cards || []).map(card).join("");
           history.push({ q, say: ev.say });
           $("s").textContent = `Первые слова: ${(first / 1000).toFixed(1)} с · весь ответ: ${((Date.now() - t0) / 1000).toFixed(1)} с` +
             (ev.quick ? " · готовый ответ" : ` · раундов ИИ: ${ev.rounds}`) + (ev.intent ? ` · тема: ${ev.intent}` : "") + ` · осталось вопросов: ${ev.left}` +

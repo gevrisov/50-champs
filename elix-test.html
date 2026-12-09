@@ -75,6 +75,7 @@ $("f").onsubmit = async (e) => {
       buf += value; let i;
       while ((i = buf.indexOf("\n\n")) >= 0) {
         const ev = JSON.parse(buf.slice(0, i).replace(/^data: /, "")); buf = buf.slice(i + 2);
+        if (ev.t === "status" && !say) wait.textContent = "Анализирую…";
         if (ev.t === "say") { if (!first) first = Date.now() - t0; say += ev.d; wait.textContent = say; }
         if (ev.t === "error") throw new Error(ev.message);
         if (ev.t === "done") {

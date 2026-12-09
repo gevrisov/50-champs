@@ -2,8 +2,8 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elix test · 50 Champs</title><meta name="robots" content="noindex">
 <style>
-:root{--bg:#f4f5f7;--panel:#fff;--soft:#eef0f3;--ink:#181d25;--muted:#5b6472;--line:#dde1e6;--acc:#2f54a0;--acc-soft:rgba(47,84,160,.12);--on-acc:#fff;--ok:#1f8054;--ok-soft:rgba(31,128,84,.12);--warn:#b06e0c;--bad:#be3434;--gray:#8a93a1}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#171a20;--soft:#1f242c;--ink:#e6e9ee;--muted:#9aa1ac;--line:#2a2f37;--acc:#97aacc;--acc-soft:rgba(151,170,204,.14);--on-acc:#0f1115;--ok:#68b28c;--ok-soft:rgba(104,178,140,.14);--warn:#deac52;--bad:#e27070;--gray:#6f7784}}
+:root{--bg:#f4f5f7;--panel:#fff;--soft:#eef0f3;--ink:#181d25;--muted:#5b6472;--line:#dde1e6;--acc:#2f54a0;--acc-rgb:47,84,160;--acc-soft:rgba(47,84,160,.12);--on-acc:#fff;--ok:#1f8054;--ok-soft:rgba(31,128,84,.12);--warn:#b06e0c;--bad:#be3434;--gray:#8a93a1}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#171a20;--soft:#1f242c;--ink:#e6e9ee;--muted:#9aa1ac;--line:#2a2f37;--acc:#97aacc;--acc-rgb:151,170,204;--acc-soft:rgba(151,170,204,.14);--on-acc:#0f1115;--ok:#68b28c;--ok-soft:rgba(104,178,140,.14);--warn:#deac52;--bad:#e27070;--gray:#6f7784}}
 body{margin:0;font:16px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
 main{max-width:640px;margin:0 auto;padding:18px}
 h1{font-size:22px;margin:4px 0 12px}
@@ -31,12 +31,16 @@ small{color:var(--muted);display:block;margin-top:8px}
 .pg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin:12px 0}.n1{--n:1}.n2{--n:2}.n3{--n:3}.n4{--n:4}@media (max-width:520px){.pg.n4{--n:2}}
 .pg div{background:var(--soft);border-radius:10px;padding:8px 10px}.pg span{display:block;font-size:12px;color:var(--muted)}
 .pg b{font-size:20px;font-variant-numeric:tabular-nums}.pg i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
-.sec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 6px;font-size:15px;font-weight:600}.sec small{display:inline;margin:0;font-size:13px;font-weight:400}.sec small b{font-size:18px;color:var(--ink)}
+.sec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin:14px 0 6px;font-size:15px;font-weight:600}.sec small{display:inline;margin:0;font-size:13px;font-weight:400}.sec small b{font-size:18px;color:var(--ink)}.sec>span{white-space:nowrap}
 .hr{display:grid;grid-template-columns:96px minmax(0,1fr) 58px;gap:10px;align-items:center;padding:4px 0}
 .tr{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.tr span{display:block;height:100%;border-radius:4px}
 .tr .ok{background:var(--ok)}.tr .mid{background:var(--acc)}.tr .low{background:var(--warn)}
 .lv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.lv small{display:inline;margin:0;font-weight:400}
-.eq{display:flex;flex-wrap:wrap;gap:6px}.eq span{font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid var(--line)}
+.gr{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.sec+.gr{border-top:0}
+.gi{border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}.gi.ep{border-color:rgba(var(--acc-rgb),.45);background:var(--acc-soft)}
+.gi .nm{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gi.ep .nm::before{content:"◆ ";color:var(--acc)}
+.gl{display:flex;align-items:center;gap:6px;margin-top:4px}.gl .tr{flex:1;height:5px}.gl .lv{font-size:12px}.gf{margin-top:6px;font-size:12px}
+@media (max-width:420px){.gr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gn{grid-column:1/-1}}
 </style></head><body><main>
 <h1>Elix — проверка</h1>
 <div id="log"></div>
@@ -71,16 +75,20 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest(".cp"); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.t); b.textContent = "✓"; setTimeout(() => { b.textContent = "⧉"; }, 1200); } catch {}
 });
-// Player profile card: header, key numbers, hero bars (green 90%+, blue 75-89%, amber below), war form, best equipment
+const col = (p) => p >= 90 ? "ok" : p >= 75 ? "mid" : "low";
+// Player profile card: header, key numbers, hero bars (green 90%+, blue 75-89%, amber below), war form, equipped gear per hero
 function profile(d) {
   const grid = (a) => `<div class="pg n${(a || []).length}">${(a || []).map((s) => `<div><span>${esc(s.l)}</span><b>${esc(s.v)}</b>${s.s ? `<i>${esc(s.s)}</i>` : ""}</div>`).join("")}</div>`;
   let h = `<div class="pf"><div class="ph"><div class="pth"><b>${esc(d.th)}</b><small>TH</small></div><div class="pn"><div><strong>${esc(d.name)}</strong>` +
     `<span class="pill${d.war?.on ? " on" : ""}">${esc(d.war?.t)}</span></div><div class="ps">${esc(d.sub)}${d.sub ? " · " : ""}${cell(d.tag)}</div></div></div>` + grid(d.stats);
   if (d.heroes) h += `<div class="sec"><span>${esc(d.heroes.t)}</span><small><b>${esc(d.heroes.pct ?? "?")}%</b> ${esc(d.heroes.note)}</small></div>` +
     d.heroes.rows.map((r) => { const p = r.cap ? Math.min(100, Math.round(r.lv / r.cap * 100)) : 0;
-      return `<div class="hr"><span>${esc(r.n)}</span><div class="tr"><span class="${p >= 90 ? "ok" : p >= 75 ? "mid" : "low"}" style="width:${p}%"></span></div><span class="lv">${esc(r.lv)}<small>/${esc(r.cap)}</small></span></div>`; }).join("");
+      return `<div class="hr"><span>${esc(r.n)}</span><div class="tr"><span class="${col(p)}" style="width:${p}%"></span></div><span class="lv">${esc(r.lv)}<small>/${esc(r.cap)}</small></span></div>`; }).join("");
   if (d.wars) h += `<div class="sec"><span>${esc(d.wars.t)}</span></div>` + grid(d.wars.stats);
-  if (d.gear) h += `<div class="sec"><span>${esc(d.gear.t)}</span></div><div class="eq">${d.gear.items.map((x) => `<span>${esc(x)}</span>`).join("")}</div>`;
+  if (d.gear) h += `<div class="sec"><span>${esc(d.gear.t)}</span><small><b>${esc(d.gear.pct ?? "?")}%</b> ${esc(d.gear.note)}</small></div>` +
+    d.gear.rows.map((r) => `<div class="gr"><span class="gn">${esc(r.n)}</span>${r.items.map((e) => { const p = e.max ? Math.min(100, Math.round(e.lv / e.max * 100)) : 0;
+      return `<div class="gi${e.epic ? " ep" : ""}"><span class="nm">${esc(e.name)}</span><div class="gl"><div class="tr"><span class="${col(p)}" style="width:${p}%"></span></div><span class="lv">${esc(e.lv)}<small>/${esc(e.max)}</small></span></div></div>`; }).join("")}</div>`).join("") +
+    `<small class="gf">${esc(d.gear.foot)}</small>`;
   return h + "</div>";
 }
 function card(c) {

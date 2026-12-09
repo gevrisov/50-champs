@@ -336,19 +336,13 @@ body.n3 .gbar { margin-bottom: 28px; }
 .demo { background: #17243a; color: #fff; font: 400 13px var(--font); padding: 8px 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .demo select { font: 600 13px var(--font); border-radius: 8px; border: 0; padding: 4px 6px; color: #17243a; background: #fff; }
 .demo output { opacity: .8; }
-.lineup{display:block;color:inherit;text-decoration:none;margin-top:6px}
-.lsum{display:flex;align-items:center;gap:4px;color:var(--ink2);font-size:var(--t2)}.lsum b{color:var(--ink);font:750 var(--t4)/1 var(--font)}.lsum>span{display:inline-flex}.lsum svg{width:15px;height:15px;fill:var(--gold);margin:0 2px 0 -1px}
-.lgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px;margin:14px 0 2px}
-.lb{position:relative;display:grid;justify-items:center;gap:2px;padding:6px 0 5px;border-radius:12px}
-.lb .art{width:40px;height:40px;object-fit:contain}
-.lb.done .art{opacity:.38;filter:grayscale(.6)}
-.lb.me{background:#eaf0fb;box-shadow:inset 0 0 0 2px var(--primary)}
-.lb em{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font:700 10.5px/1 var(--font);font-style:normal;color:#fff;background:var(--primary);padding:3px 6px;border-radius:7px}
-.lp{font:650 12px/1 var(--font);color:var(--ink2)}
-.ls{display:flex;gap:1px}.ls i{display:block;width:10px;height:10px}.ls svg{width:10px;height:10px;fill:#d7dde5;display:block}.ls i.on svg{fill:var(--gold)}
-.rft{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink2);font-size:var(--t2)}
-.rft .rgo{color:var(--primary);font-weight:600;white-space:nowrap}.lineup:hover .rgo{text-decoration:underline}
-.lineup:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
+.war.slim{padding:0!important;overflow:hidden}
+.wstrip{display:grid;grid-template-columns:auto minmax(0,1fr) auto 16px;align-items:center;gap:12px;min-height:60px;padding:10px 14px 10px 16px;color:inherit;text-decoration:none}
+.wsc{display:flex;align-items:baseline;gap:3px;font:800 var(--t5)/1 var(--font);font-stretch:112%}.wsc i{font-style:normal;color:var(--ink3);font-weight:500;font-size:.7em}
+.wvs{display:grid;gap:3px;min-width:0;font:650 var(--t3)/1.15 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wvs small{font:600 var(--t1)/1 var(--font);color:var(--ink2)}
+.live .wvs small,.live .wtm{color:var(--primary)}.hot .wvs small,.hot .wtm{color:var(--red)}.won .wvs small{color:var(--gold)}
+.wtm{font:650 var(--t3)/1 var(--font);color:var(--ink2)}.wgo{color:var(--ink3)}
+.wstrip:hover .wgo{color:var(--primary)}.wstrip:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:inherit}
 .more{border:1px solid var(--line);border-radius:18px;background:var(--card);margin-top:4px}.more>summary{list-style:none;cursor:pointer;padding:15px 16px;font:650 15px/1.2 var(--font);display:flex;align-items:center;gap:8px}
 .more>summary::-webkit-details-marker{display:none}.more>summary small{font-weight:500;font-size:12px;color:var(--ink2)}.more>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg);margin-left:auto}
 .more[open]>summary::after{transform:rotate(-135deg)}.more #moreB{display:grid;gap:12px;padding:0 10px 10px}
@@ -489,40 +483,26 @@ function who() {
 }
 
 function war() {
+  // Home keeps the war to one slim line; the full scoreboard lives on the War page
   const el = $("war");
-  const head = (ph, cls, tm) => `<div class="hd ${cls}"><span class="ph">${ph}</span><span class="tm num">${tm}</span></div>`;
-  const board = (centre) => `<div class="board">${badge(true, 8)}<div class="mid">${centre}</div>${badge(false, 10)}<span class="nm">${US}</span><span></span><span class="nm">${THEM}</span></div>`;
-  const score = (u, t, pu, pt) => `<div class="score num"><b>${u}</b><i>:</i><b>${t}</b></div><div class="pcs num"><span>${pu}</span><span>${pt}</span></div>`;
-  // their 15 bases, top to bottom of the war map: town hall, position, the stars we have taken; your target is ringed
-  const LINE = [18, 17, 17, 16, 16, 16, 15, 15, 15, 14, 14, 14, 13, 13, 12], MINE = 2;
-  const NOW = [3, 1, 2, 3, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0], LAST = [3, 2, 3, 3, 2, 2, 3, 2, 2, 1, 2, 2, 1, 1, 0];
-  const DONE = [3, 3, 3, 3, 3, 3, 3, 3, 2, 3, 3, 2, 3, 2, 2], PREP = LINE.map(() => 0);
-  const STAR = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9l-3.2 1.7.6-3.6L.8 4.6l3.6-.5z"/></svg>';
-  const lineup = (got, them, pct, left) => {
-    const us = got.reduce((a, b) => a + b, 0), clear = got.filter((g) => g === 3).length, d = us - them;
-    const lead = left === -2 ? "15 v 15 · targets are set" : d === 0 ? "level" : d > 0 ? (left === -1 ? `won by ${d}` : `lead by ${d}`) : (left === -1 ? `lost by ${-d}` : `behind by ${-d}`);
-    const sum = left === -2 ? `<span class="lsum">${lead}</span>` : `<span class="lsum num"><b>${us}</b><span>${STAR}</span> to ${them} · ${lead} · ${pct}</span>`;
-    const tiles = LINE.map((th, i) => { const g = got[i], p = i + 1, me = p === MINE && left !== -1;
-      return `<span class="lb${g === 3 ? " done" : ""}${me ? " me" : ""}" title="#${p} · TH${th} · ${g} star${g === 1 ? "" : "s"}">${me ? '<em>You</em>' : ""}${img("th" + th, 40)}<span class="lp num">${p}</span><span class="ls">${[0, 1, 2].map((k) => `<i class="${k < g ? "on" : ""}">${STAR}</i>`).join("")}</span></span>`; }).join("");
-    const foot = left === -2 ? "Your target: #2 · TH17" : left === -1 ? `${clear} of 15 bases cleared` : `${clear} of 15 cleared · ${left} attacks left`;
-    return `<a class="lineup" href="war.html#${left === -2 ? "map" : "now"}">${sum}<span class="lgrid">${tiles}</span><span class="rft">${foot}<span class="rgo">Open war ›</span></span></a>`; };
-  endsAt = 0;
+  const strip = (cls, ph, mid, tm, href) => `<a class="wstrip ${cls}" href="${href}"><span class="wsc num">${mid}</span><span class="wvs">vs ${THEM}<small>${ph}</small></span><span class="wtm num">${tm}</span><svg class="wgo" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
+  const sc = (u, t) => `<b>${u}</b><i>:</i><b>${t}</b>`;
+  endsAt = 0; el.classList.toggle("slim", phase !== "none" && phase !== "noclan");
   if (phase === "battle" || phase === "last" || phase === "guest") {
     const last = phase === "last", left = last ? 0.6 * H : 9.5 * H; endsAt = Date.now() + left;
-    el.innerHTML = ""
-      + head(last ? "Last hour" : "Battle day", last ? "hot" : "live", `<small>ends in</small><span id="clk">${clock(left)}</span>`)
-      + lineup(last ? LAST : NOW, last ? 24 : 9, last ? "71%" : "46%", last ? 3 : 9);
+    el.innerHTML = strip(last ? "hot" : "live", last ? "Last hour" : "Battle day", sc(last ? 29 : 12, last ? 24 : 9), `<span id="clk">${clock(left)}</span>`, "war.html#now");
   } else if (phase === "prep") {
     endsAt = Date.now() + 5 * H;
-    el.innerHTML = head("Preparation", "", `<small>battle in</small><span id="clk">5:00:00</span>`) + lineup(PREP, 0, "", -2);
+    el.innerHTML = strip("", "Preparation · battle in", "<b>15</b><i>v</i><b>15</b>", `<span id="clk">5:00:00</span>`, "war.html#map");
   } else if (phase === "ended") {
-    el.innerHTML = head("Victory", "won", `<small>ended</small>3 h ago`) + lineup(DONE, 38, "91%", -1);
+    el.innerHTML = strip("won", "Victory · 3 h ago", sc(41, 38), "", "war.html#history");
   } else if (phase === "none") {
-    el.innerHTML = head("No war", "", `<small>raids in</small>1d 4h`) + `<div class="calm">${badge(true, 8)}<span><b>Clan War League starts December 1</b><small>Leadership picks the lineup. Last 10 wars: 7 won, 2 lost, 1 draw.</small></span></div>`;
+    el.innerHTML = `<div class="hd"><span class="ph">No war</span><span class="tm num"><small>raids in</small>1d 4h</span></div><div class="calm">${badge(true, 8)}<span><b>Clan War League starts December 1</b><small>Leadership picks the lineup. Last 10 wars: 7 won, 2 lost, 1 draw.</small></span></div>`;
   } else {
-    el.innerHTML = head("No clan", "", "") + `<div class="calm"><span class="badge empty"></span><span><b>You're between clans</b><small>Join a clan in the game and it shows up here. <a href="#">Find a clan</a></small></span></div>`;
+    el.innerHTML = `<div class="hd"><span class="ph">No clan</span><span class="tm num"></span></div><div class="calm"><span class="badge empty"></span><span><b>You're between clans</b><small>Join a clan in the game and it shows up here. <a href="#">Find a clan</a></small></span></div>`;
   }
 }
+
 
 function move() {
   const m = $("move");

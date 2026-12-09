@@ -27743,69 +27743,111 @@ addEventListener("message", function (e) {
 });
 (function () { var last = 0; function post() { var h = Math.ceil(document.getElementById("view-"+__V)?.getBoundingClientRect().height || 0) + 8; if (h > 40 && Math.abs(h - last) > 2) { last = h; parent.postMessage({ hl: "height", h: h }, "*"); } }
   setInterval(post, 400); addEventListener("resize", post); })();
-</script><script id="vdock">/* Hero Lab level dock: the frame grows with its content, so "fixed" inside it would sit at the end of the page.
-   Pin the dock to the bottom of the real screen (above the tab bar) and let it fold into a one-line bar. */
+</script><script id="vdock">/* Hero Lab level dock. The frame grows with its content, so a "fixed" panel inside it sits at the end of the page,
+   and chasing the scroll from script makes it shake. Instead the panel itself is moved into the host page, inside
+   its own shadow root with the frame's styles, where position:fixed is truly fixed. Its events are handed back to
+   the frame's own handlers, so every control works exactly as before. It can also fold into a one-line bar. */
 (function () {
   var P, fr; try { P = parent; fr = frameElement; P.document; } catch (e) { return; }
   if (!fr || P === window) return;
-  var KEY = "hlDockMin", min = false;
+  var PD = P.document, KEY = "hlDockMin", min = false;
   try { min = P.localStorage.getItem(KEY) === "1"; } catch (e) {}
-  var dock = null, mo = null;
+  var host = null, root = null, dock = null, mo = null;
   function q(s, r) { return (r || document).querySelector(s); }
+
+  function css() {   // all of the frame's styles; its phone-only rules always apply here (the dock only exists in phone layout)
+    var out = [];
+    [].forEach.call(document.querySelectorAll("style"), function (s) { out.push(s.textContent); });
+    return out.join("\n").replace(/:root/g, ":host").replace(/max-width:\s*760px/g, "max-width: 100000px") +
+      "\n:host{all:initial} .hl15-floating-level,.hl15-floating-level.visible,.hl15-floating-level.pinned{position:static!important;width:100%!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;top:auto!important}" +
+      "\n.wrap{font-family:Archivo,system-ui,sans-serif;color:#17243a;font-size:15px;-webkit-text-size-adjust:100%}";
+  }
+  function build() {
+    var old = PD.getElementById("hl-dock-shell"); if (old) old.remove();
+    host = PD.createElement("div"); host.id = "hl-dock-shell";
+    host.style.cssText = "position:fixed;z-index:20;left:0;width:0;bottom:0;display:none";
+    PD.body.appendChild(host);
+    root = host.attachShadow({ mode: "open" });
+    var st = PD.createElement("style"); st.textContent = css(); root.appendChild(st);
+    var w = PD.createElement("div"); w.className = "wrap"; root.appendChild(w);
+    // hand every interaction back to the frame's own listeners, with the real control as the target
+    ["click", "input", "change", "pointerdown", "pointerup", "keydown", "focusin", "focusout"].forEach(function (t) {
+      root.addEventListener(t, function (e) {
+        if (e.target && e.target.closest && e.target.closest(".hl-dock-tog, .hl-dock-mini")) return;
+        var E = window[e.constructor.name] || window.Event, c;
+        try { c = new E(t, e); } catch (x) { c = new Event(t, { bubbles: true, cancelable: true }); }
+        var tg = e.target;
+        Object.defineProperty(c, "target", { get: function () { return tg; } });
+        Object.defineProperty(c, "preventDefault", { value: function () { e.preventDefault(); } });
+        document.dispatchEvent(c);
+        if (t === "input") mirror(tg);
+      });
+    });
+    return w;
+  }
+  function mirror(slider) {   // the frame updates its own copy of the slider readout; copy it onto the one on screen
+    var sel = '[data-hero-lab-level-dock] [data-hero-lab-level-adjust]', src = q(sel);
+    if (!src || !slider.closest) return;
+    var box = slider.closest(".hl5-level-adjust"), sbox = src.closest(".hl5-level-adjust");
+    if (!box || !sbox) return;
+    slider.style.setProperty("--hl-level-pct", src.style.getPropertyValue("--hl-level-pct"));
+    var o = box.querySelector("[data-hero-lab-level-output]"), so = sbox.querySelector("[data-hero-lab-level-output]");
+    if (o && so) o.textContent = so.textContent;
+    mini();
+  }
   function mini() {
     if (!dock) return;
     var m = q(".hl-dock-mini", dock); if (!m) return;
     var img = q(".hl16-level-target.active img", dock), nm = q(".hl5-level-adjust-copy strong", dock), v = q(".hl5-level-adjust-value", dock);
-    var ic = q(".hl-dock-mini .ic", dock);
     var src = img ? img.getAttribute("src") : "", a = nm ? nm.textContent.trim() : "Level adjustment", b = v ? v.textContent.trim() : "";
-    var key = src + "|" + a + "|" + b; if (m.dataset.k === key) return; m.dataset.k = key;   // only touch the bar when something changed
-    ic.innerHTML = src ? '<img alt="" src="' + src + '">' : "";
-    q(".hl-dock-mini .nm", dock).textContent = a;
-    q(".hl-dock-mini .lv", dock).textContent = b;
+    var key = src + "|" + a + "|" + b; if (m.dataset.k === key) return; m.dataset.k = key;
+    q(".ic", m).innerHTML = src ? '<img alt="" src="' + new URL(src, location.href).href + '">' : "";
+    q(".nm", m).textContent = a; q(".lv", m).textContent = b;
   }
   function setMin(on) {
     min = on; try { P.localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
     if (!dock) return;
     dock.classList.toggle("min", on);
     var t = q(".hl-dock-tog", dock); if (t) t.setAttribute("aria-expanded", on ? "false" : "true");
-    mini(); place();
+    mini();
   }
   function attach() {
-    var d = q(".hl15-floating-level");
-    if (!d || d === dock) return;
+    var d = q(".hl15-floating-level") || (root && q(".hl15-floating-level", root));
+    if (!d || (d === dock && host && host.isConnected)) return;
+    var w = build();
     dock = d; dock.classList.add("pinned"); dock.classList.toggle("min", min);
-    var t = document.createElement("button"); t.type = "button"; t.className = "hl-dock-tog";
-    t.setAttribute("aria-label", "Hide level adjustment"); t.setAttribute("aria-expanded", min ? "false" : "true");
-    t.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    t.onclick = function () { setMin(true); };
-    var m = document.createElement("button"); m.type = "button"; m.className = "hl-dock-mini"; m.setAttribute("aria-label", "Show level adjustment");
-    m.innerHTML = '<span class="ic"></span><span class="tx"><b class="nm"></b><small class="lv"></small></span><span class="op">Adjust<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-    m.onclick = function () { setMin(false); };
-    dock.insertBefore(m, dock.firstChild); dock.insertBefore(t, dock.firstChild);
+    if (!q(".hl-dock-tog", dock)) {
+      var t = document.createElement("button"); t.type = "button"; t.className = "hl-dock-tog";
+      t.setAttribute("aria-label", "Hide level adjustment");
+      t.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      t.onclick = function () { setMin(true); };
+      var m = document.createElement("button"); m.type = "button"; m.className = "hl-dock-mini"; m.setAttribute("aria-label", "Show level adjustment");
+      m.innerHTML = '<span class="ic"></span><span class="tx"><b class="nm"></b><small class="lv"></small></span><span class="op">Adjust<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+      m.onclick = function () { setMin(false); };
+      dock.insertBefore(m, dock.firstChild); dock.insertBefore(t, dock.firstChild);
+    }
+    q(".hl-dock-tog", dock).setAttribute("aria-expanded", min ? "false" : "true");
+    w.appendChild(dock);                 // the frame keeps its reference to this node and keeps refreshing it in place
     if (mo) mo.disconnect();
-    mo = new MutationObserver(function () { mini(); place(); });
-    var pn = q(".hl16-level-dock-panel", dock);
-    if (pn) mo.observe(pn, { childList: true, subtree: true, characterData: true });
+    mo = new MutationObserver(mini);
+    var pn = q(".hl16-level-dock-panel", dock); if (pn) mo.observe(pn, { childList: true, subtree: true, characterData: true });
     mini(); place();
   }
-  var raf = 0;
-  function place() { if (!raf) raf = requestAnimationFrame(doPlace); }
-  function doPlace() {
-    raf = 0; if (!dock) return;
-    var r = fr.getBoundingClientRect(), vh = P.innerHeight, nav = 0;
-    var tb = P.document.querySelector(".tabs");
+  var lastShow = null, lastBox = "";
+  function place() {
+    if (!host || !dock) return;
+    var r = fr.getBoundingClientRect(), vh = P.innerHeight, nav = 0, tb = PD.querySelector(".tabs");
     if (tb) { var tr = tb.getBoundingClientRect(); if (tr.width > P.innerWidth * 0.8 && tr.bottom >= vh - 1) nav = tr.height; }
-    var bottom = vh - nav - r.top;                     // screen bottom (above the tab bar), in frame coordinates
-    bottom = Math.min(bottom, r.height);               // never below the end of Hero Lab
-    var h = dock.offsetHeight, top = bottom - h;
-    var shown = r.width > 0 && r.right > 0 && r.left < P.innerWidth && top > 40 - 0 && r.top < vh - nav;
-    dock.style.top = Math.max(0, top) + "px";
-    dock.classList.toggle("off", !shown);
+    var box = "left:" + r.left + "px;width:" + r.width + "px;bottom:" + nav + "px";
+    if (box !== lastBox) { lastBox = box; host.style.left = r.left + "px"; host.style.width = r.width + "px"; host.style.bottom = nav + "px"; }
+    var h = dock.offsetHeight || 60;
+    var show = dock.classList.contains("visible") && r.width > 0 && r.right > 0 && r.left < P.innerWidth &&
+      r.top < vh - nav - 80 && r.bottom > h + 80 && !document.body.classList.contains("hero-lab-inventory-open");
+    if (show !== lastShow) { lastShow = show; host.style.display = show ? "block" : "none"; }
   }
-  P.addEventListener("scroll", place, { passive: true });
+  P.addEventListener("scroll", place, { passive: true });   // only switches the panel on/off at the edges of Hero Lab; it never moves
   P.addEventListener("resize", place);
-  addEventListener("resize", place);
-  setInterval(function () { attach(); place(); }, 400);
+  setInterval(function () { attach(); place(); }, 300);
 })();
 </script></body>
 

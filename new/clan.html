@@ -803,7 +803,7 @@ button.gt:hover { border-color: #93a7c4; }
 .csec .cnt { background: var(--red) !important; color: #fff !important; }
 
 /* the brand row is only for wide screens: on a phone the page title says where you are */
-@media (max-width: 699px) { .who, .nwho { display: none !important; } main.pg { padding-top: 14px; } #clanHead { margin-top: 30px !important; } }
+@media (max-width: 699px) { #who, .nwho { display: none !important; } main.pg { padding-top: 14px; } #clanHead { margin-top: 30px !important; } }
 
 /* buttons */
 .btn, .card button.btn { height: 38px; border-radius: 11px; font-weight: 650; font-size: var(--t2); }
@@ -2255,6 +2255,11 @@ css.textContent = `.hcap{display:flex;justify-content:space-between;gap:8px;marg
 .strip .tile em{position:static;background:none;color:var(--text);font:700 13px/1 inherit;font-style:normal;padding:0;min-width:0;height:auto}
 .strip .tile .pb{position:static;width:calc(100% - 4px);margin-top:1px}
 #view-player .lrow .lbox:first-child coc-icon{--coc-size:56px!important;width:56px!important;height:56px!important}
+/* members list, tablet and desktop column: the player's level gets its own column again */
+@container (min-width: 440px) and (max-width: 719.98px) {
+  .row, .head { grid-template-columns: 30px 36px minmax(0,1fr) 76px 76px 76px !important; }
+  .row > .xs { display: grid !important; } .head > .hxs { display: block !important; }
+}
 .wform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}@media(max-width:560px){.wform{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wf{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(var(--ink-rgb),.025)}.wf b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.wf span{display:block;font-size:13px;font-weight:600}.wf small{display:block;font-size:12px;color:var(--muted);margin-top:1px}`;
 document.head.appendChild(css);

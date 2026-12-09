@@ -23,7 +23,8 @@ small{color:#777;display:block;margin-top:8px}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
 <script>
-const sb = window.supabase.createClient("https://bqdobvylbmwraumyskwn.supabase.co", "sb_publishable_GoaH3fiWP8c-SxbFTOntEQ_QFEime5B",
+const API = "https://bqdobvylbmwraumyskwn.supabase.co", KEY = "sb_publishable_GoaH3fiWP8c-SxbFTOntEQ_QFEime5B";
+const sb = window.supabase.createClient(API, KEY,
   { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -43,18 +44,32 @@ $("f").onsubmit = async (e) => {
   e.preventDefault();
   const q = $("i").value.trim(); if (!q) return;
   $("i").value = ""; add("q", esc(q));
-  const wait = add("a", "…думаю");
-  const t0 = Date.now();
+  const wait = add("a", "…");
+  const t0 = Date.now(); let first = 0, say = "";
   try {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) throw new Error("Сначала войди на сайте (dashboard), потом открой эту страницу.");
     if (!clanId) throw new Error("Не найден клан. Открой сначала страницу клана на сайте.");
-    const { data, error } = await sb.functions.invoke("elix", { body: { clan_id: clanId, question: q, history, page: "test" } });
-    if (error) { let m = error.message; try { m = (await error.context.json()).message || m; } catch {} throw new Error(m); }
-    if (data.message) throw new Error(data.message);
-    wait.innerHTML = esc(data.say) + (data.cards || []).map(card).join("");
-    history.push({ q, say: data.say });
-    $("s").textContent = `Ответ за ${((Date.now() - t0) / 1000).toFixed(1)} с · осталось вопросов сегодня: ${data.left}`;
+    const r = await fetch(API + "/functions/v1/elix", { method: "POST",
+      headers: { authorization: "Bearer " + session.access_token, apikey: KEY, "content-type": "application/json" },
+      body: JSON.stringify({ clan_id: clanId, question: q, history, page: "test" }) });
+    if (!r.ok) { let m = "Ошибка " + r.status; try { m = (await r.json()).message || m; } catch {} throw new Error(m); }
+    const rd = r.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = "";
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += value; let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const ev = JSON.parse(buf.slice(0, i).replace(/^data: /, "")); buf = buf.slice(i + 2);
+        if (ev.t === "say") { if (!first) first = Date.now() - t0; say += ev.d; wait.textContent = say; }
+        if (ev.t === "error") throw new Error(ev.message);
+        if (ev.t === "done") {
+          wait.innerHTML = esc(ev.say) + (ev.cards || []).map(card).join("");
+          history.push({ q, say: ev.say });
+          $("s").textContent = `Первые слова: ${(first / 1000).toFixed(1)} с · весь ответ: ${((Date.now() - t0) / 1000).toFixed(1)} с` +
+            (ev.quick ? " · мгновенный ответ" : "") + ` · осталось вопросов: ${ev.left}`;
+        }
+      }
+    }
   } catch (err) { wait.className = "a err"; wait.textContent = err.message; }
 };
 </script></body></html>

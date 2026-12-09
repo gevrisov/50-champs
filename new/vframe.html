@@ -10668,6 +10668,28 @@ input, select, textarea { border-radius: 11px !important; border-color: #dfe5ec 
 .inventory-tabs button.active, [class$="-tabs"] > button.active, [class$="-tabs"] > button[aria-selected="true"], [class$="-tabs"] > button[aria-pressed="true"] { background: #17243a !important; border-color: #17243a !important; color: #fff !important; }
 .inventory-tabs, [class$="-tabs"]:not(table) { flex-direction: row !important; grid-template-columns: none !important; width: auto !important; }
 .inventory-tabs button, [class$="-tabs"] > button { width: auto !important; min-width: 0 !important; }
+
+/* Hero Lab level dock, pinned to the screen bottom by vdock.js and foldable */
+@media (max-width: 760px) {
+  .hl15-floating-level.pinned { bottom: auto !important; transition: opacity .12s ease !important; }
+  .hl15-floating-level.pinned.off { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  .hl15-floating-level.pinned .hl16-level-dock-panel { border: 1px solid #dfe5ec !important; border-bottom: 0 !important; border-radius: 16px 16px 0 0 !important;
+    background: #fff !important; box-shadow: 0 -8px 24px rgba(23,36,58,.10) !important; padding-top: 14px !important; }
+  .hl-dock-tog { position: absolute; z-index: 2; top: -13px; left: 50%; transform: translateX(-50%); width: 48px; height: 26px; padding: 0; display: grid; place-items: center;
+    border: 1px solid #dfe5ec; border-radius: 13px !important; background: #fff; color: #5b6a80; box-shadow: 0 -2px 8px rgba(23,36,58,.08); cursor: pointer; }
+  .hl-dock-tog:focus-visible, .hl-dock-mini:focus-visible { outline: 2px solid #2451b3; outline-offset: 2px; }
+  .hl-dock-mini { display: none; }
+  .hl15-floating-level.min .hl-dock-tog, .hl15-floating-level.min .hl16-level-dock-panel { display: none !important; }
+  .hl15-floating-level.min .hl-dock-mini { display: grid; grid-template-columns: 32px minmax(0,1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 52px;
+    padding: 8px 12px; border: 1px solid #dfe5ec; border-bottom: 0; border-radius: 16px 16px 0 0 !important; background: #fff; color: #17243a; text-align: left;
+    box-shadow: 0 -8px 24px rgba(23,36,58,.10); cursor: pointer; font: inherit; }
+  .hl-dock-mini .ic { width: 32px; height: 32px; display: grid; place-items: center; }
+  .hl-dock-mini .ic img { width: 32px; height: 32px; object-fit: contain; }
+  .hl-dock-mini .tx { min-width: 0; display: grid; gap: 1px; }
+  .hl-dock-mini .nm { font: 700 14px/1.2 "Archivo", system-ui; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hl-dock-mini .lv { font: 500 12.5px/1.2 "Archivo", system-ui; color: #5b6a80; white-space: nowrap; }
+  .hl-dock-mini .op { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px 0 12px; border-radius: 16px; background: #17243a; color: #fff; font: 600 13px/1 "Archivo", system-ui; }
+}
 </style></head>
 <body class="auth-locked">
   <section id="auth-gate" class="auth-gate" aria-label="50 Champs authentication">
@@ -27721,6 +27743,70 @@ addEventListener("message", function (e) {
 });
 (function () { var last = 0; function post() { var h = Math.ceil(document.getElementById("view-"+__V)?.getBoundingClientRect().height || 0) + 8; if (h > 40 && Math.abs(h - last) > 2) { last = h; parent.postMessage({ hl: "height", h: h }, "*"); } }
   setInterval(post, 400); addEventListener("resize", post); })();
+</script><script id="vdock">/* Hero Lab level dock: the frame grows with its content, so "fixed" inside it would sit at the end of the page.
+   Pin the dock to the bottom of the real screen (above the tab bar) and let it fold into a one-line bar. */
+(function () {
+  var P, fr; try { P = parent; fr = frameElement; P.document; } catch (e) { return; }
+  if (!fr || P === window) return;
+  var KEY = "hlDockMin", min = false;
+  try { min = P.localStorage.getItem(KEY) === "1"; } catch (e) {}
+  var dock = null, mo = null;
+  function q(s, r) { return (r || document).querySelector(s); }
+  function mini() {
+    if (!dock) return;
+    var m = q(".hl-dock-mini", dock); if (!m) return;
+    var img = q(".hl16-level-target.active img", dock), nm = q(".hl5-level-adjust-copy strong", dock), v = q(".hl5-level-adjust-value", dock);
+    var ic = q(".hl-dock-mini .ic", dock);
+    var src = img ? img.getAttribute("src") : "", a = nm ? nm.textContent.trim() : "Level adjustment", b = v ? v.textContent.trim() : "";
+    var key = src + "|" + a + "|" + b; if (m.dataset.k === key) return; m.dataset.k = key;   // only touch the bar when something changed
+    ic.innerHTML = src ? '<img alt="" src="' + src + '">' : "";
+    q(".hl-dock-mini .nm", dock).textContent = a;
+    q(".hl-dock-mini .lv", dock).textContent = b;
+  }
+  function setMin(on) {
+    min = on; try { P.localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
+    if (!dock) return;
+    dock.classList.toggle("min", on);
+    var t = q(".hl-dock-tog", dock); if (t) t.setAttribute("aria-expanded", on ? "false" : "true");
+    mini(); place();
+  }
+  function attach() {
+    var d = q(".hl15-floating-level");
+    if (!d || d === dock) return;
+    dock = d; dock.classList.add("pinned"); dock.classList.toggle("min", min);
+    var t = document.createElement("button"); t.type = "button"; t.className = "hl-dock-tog";
+    t.setAttribute("aria-label", "Hide level adjustment"); t.setAttribute("aria-expanded", min ? "false" : "true");
+    t.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    t.onclick = function () { setMin(true); };
+    var m = document.createElement("button"); m.type = "button"; m.className = "hl-dock-mini"; m.setAttribute("aria-label", "Show level adjustment");
+    m.innerHTML = '<span class="ic"></span><span class="tx"><b class="nm"></b><small class="lv"></small></span><span class="op">Adjust<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    m.onclick = function () { setMin(false); };
+    dock.insertBefore(m, dock.firstChild); dock.insertBefore(t, dock.firstChild);
+    if (mo) mo.disconnect();
+    mo = new MutationObserver(function () { mini(); place(); });
+    var pn = q(".hl16-level-dock-panel", dock);
+    if (pn) mo.observe(pn, { childList: true, subtree: true, characterData: true });
+    mini(); place();
+  }
+  var raf = 0;
+  function place() { if (!raf) raf = requestAnimationFrame(doPlace); }
+  function doPlace() {
+    raf = 0; if (!dock) return;
+    var r = fr.getBoundingClientRect(), vh = P.innerHeight, nav = 0;
+    var tb = P.document.querySelector(".tabs");
+    if (tb) { var tr = tb.getBoundingClientRect(); if (tr.width > P.innerWidth * 0.8 && tr.bottom >= vh - 1) nav = tr.height; }
+    var bottom = vh - nav - r.top;                     // screen bottom (above the tab bar), in frame coordinates
+    bottom = Math.min(bottom, r.height);               // never below the end of Hero Lab
+    var h = dock.offsetHeight, top = bottom - h;
+    var shown = r.width > 0 && r.right > 0 && r.left < P.innerWidth && top > 40 - 0 && r.top < vh - nav;
+    dock.style.top = Math.max(0, top) + "px";
+    dock.classList.toggle("off", !shown);
+  }
+  P.addEventListener("scroll", place, { passive: true });
+  P.addEventListener("resize", place);
+  addEventListener("resize", place);
+  setInterval(function () { attach(); place(); }, 400);
+})();
 </script></body>
 
 </html>

@@ -19,6 +19,8 @@ form{display:flex;gap:8px}input{flex:1;padding:12px;border:1px solid var(--line)
 button{padding:12px 16px;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:650}
 small{color:var(--muted);display:block;margin-top:8px}
 .bar{display:inline-flex;gap:2px;vertical-align:middle}.bar i{width:9px;height:13px;border-radius:2px;background:var(--soft)}
+.bx{background:none;padding:4px 2px;border-radius:4px;color:inherit;cursor:pointer;align-items:center}.bx em{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.why{margin-top:8px;padding:8px 10px;background:var(--soft);border-radius:8px;font-size:13px}
 .l1 i.on,.l2 i.on{background:var(--ok)}.l3 i.on{background:var(--gray)}.l4 i.on{background:var(--warn)}.l5 i.on{background:var(--bad)}
 .tg{white-space:nowrap;font-variant-numeric:tabular-nums}.cp{margin-left:4px;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--acc);font-size:12px;line-height:20px;vertical-align:middle}
 .pf{padding-top:2px}.ph{display:flex;gap:12px;align-items:center}
@@ -52,15 +54,20 @@ let clanId = new URLSearchParams(location.search).get("clan") || "";
 try { clanId = clanId || JSON.parse(localStorage.getItem("ccc:connected-clan") || "null")?.id || ""; } catch {}
 const history = [];
 function add(cls, html) { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; $("log").append(d); d.scrollIntoView({ block: "end" }); return d; }
-// A player tag gets a small copy button; a difficulty like ■■■□□ becomes a coloured 5-step bar
+// A player tag gets a small copy button; a difficulty like "■■■□□~|why" becomes a coloured 5-step bar (tap it for the why, ~ = rough guess)
 function cell(x) {
   const s = String(x).trim();
   if (/^#[0289PYLQGRJCUV]{4,}$/i.test(s)) return `<span class="tg">${esc(s)}</span><button type="button" class="cp" data-t="${esc(s)}" aria-label="Copy tag">⧉</button>`;
-  if (/^[■□]{5}$/.test(s)) { const n = s.split("■").length - 1;
-    return `<span class="bar l${n}" title="Сложность ${n} из 5" aria-label="Сложность ${n} из 5">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`; }
+  const m = s.match(/^([■□]{5})(~?)(?:\|([\s\S]*))?$/);
+  if (m) { const n = m[1].split("■").length - 1;
+    return `<button type="button" class="bar bx l${n}" data-w="${esc(n + "/5" + (m[3] ? " · " + m[3] : ""))}" aria-label="Сложность ${n} из 5, нажми для объяснения">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}${m[2] ? "<em>~</em>" : ""}</button>`; }
   return esc(x);
 }
 document.addEventListener("click", async (e) => {
+  const x = e.target.closest(".bx");
+  if (x) { const c = x.closest(".c"); let w = c.querySelector(".why");
+    if (!w) { w = document.createElement("div"); w.className = "why"; c.append(w); }
+    w.textContent = "Сложность " + x.dataset.w; return; }
   const b = e.target.closest(".cp"); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.t); b.textContent = "✓"; setTimeout(() => { b.textContent = "⧉"; }, 1200); } catch {}
 });

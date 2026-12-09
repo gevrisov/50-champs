@@ -2251,6 +2251,10 @@ css.textContent = `.hcap{display:flex;justify-content:space-between;gap:8px;marg
 .dbar{display:inline-flex;gap:2px;vertical-align:middle}.dbar i{width:8px;height:12px;border-radius:2px;background:rgba(var(--ink-rgb),.12)}
 .l1 i.on,.l2 i.on{background:#2f8a5b}.l3 i.on{background:#8b97a8}.l4 i.on{background:#c8901a}.l5 i.on{background:#c8323e}
 .dwhy{margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:rgba(var(--ink-rgb),.05);font-size:13px}
+.strip .tile{padding:4px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1}
+.strip .tile em{position:static;background:none;color:var(--text);font:700 13px/1 inherit;font-style:normal;padding:0;min-width:0;height:auto}
+.strip .tile .pb{position:static;width:calc(100% - 4px);margin-top:1px}
+#view-player .lrow .lbox:first-child coc-icon{--coc-size:56px!important;width:56px!important;height:56px!important}
 .wform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}@media(max-width:560px){.wform{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wf{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(var(--ink-rgb),.025)}.wf b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.wf span{display:block;font-size:13px;font-weight:600}.wf small{display:block;font-size:12px;color:var(--muted);margin-top:1px}`;
 document.head.appendChild(css);
@@ -2259,6 +2263,9 @@ function enhance(v) {
   const strip = v.querySelector(".strip"); if (!strip) return;
   const th = +((v.querySelector('coc-icon[name^="Town Hall"]') || {}).getAttribute?.("name") || (v.querySelector('img[alt^="Town Hall"]') || {}).alt || "").replace(/\D/g, "") || 17;
   const h2 = (t) => [...v.querySelectorAll("h2")].find((x) => x.textContent.trim() === t);
+  // league names read like the game ("Electro 33"), not like a file name; the number is not printed on the icon
+  const tw = document.createTreeWalker(v, NodeFilter.SHOW_TEXT); let tn;
+  while ((tn = tw.nextNode())) { const m = tn.nodeValue.trim().match(/^([a-z]+)_league_(\d+)$/); if (m) tn.nodeValue = m[1][0].toUpperCase() + m[1].slice(1) + " " + m[2]; }
   if (!v.querySelector(".hcap")) {
   // 1) hero tiles: the bar is now the share of the cap for THIS town hall, coloured by how close it is
   let have = 0, cap = 0;

@@ -782,9 +782,9 @@ button.gt:hover { border-color: #93a7c4; }
 }
 .hduel button.gs { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
 .hduel button.gs[tabindex="-1"] { cursor: default; }
-.hduel button.gs[data-mine] .hgt { box-shadow: inset 0 0 0 1.5px #9db4dd; } .hduel button.gs.ep[data-mine] .hgt { box-shadow: inset 0 0 0 1.5px #b9a2e6; }
-.hduel button.gs[data-mine]:hover .hgt, .hduel button.gs[data-their]:hover .hgt { transform: translateY(-1px); }
-.hduel button.gs.no[data-mine] .hgt { color: #7d93bd; font: 600 18px/1 var(--font); box-shadow: inset 0 0 0 1.5px #b9c7e2; border-radius: 10px; }
+.hduel button.gs[data-side]:hover .hgt { box-shadow: inset 0 0 0 2px var(--accent); }
+
+.hduel button.gs.no .hgt { color: #7d93bd; font: 600 18px/1 var(--font); box-shadow: inset 0 0 0 1.5px #b9c7e2; border-radius: 10px; }
 .hduel button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
 .gtip { text-align: center; font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
 .lnk { border: 0; background: none; padding: 2px 4px; font: 600 12.5px/1.2 var(--font); color: var(--accent); cursor: pointer; } .lnk.q { color: var(--muted); }
@@ -792,8 +792,9 @@ button.gt:hover { border-color: #93a7c4; }
 .po { display: grid; justify-items: center; gap: 3px; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
 .po .hgt { width: 36px; height: 36px; } .po.ep .hgt { background: #f1ecfb; box-shadow: inset 0 0 0 1.5px #b9a2e6; }
 .po.on .hgt { box-shadow: inset 0 0 0 2px var(--accent); } .po.lock { opacity: .4; cursor: not-allowed; } .po b { font: 600 12px/1 var(--font); color: var(--muted); }
+.gpt { width: 100%; text-align: center; font: 600 12px/1 var(--font); color: var(--muted); margin-bottom: 2px; } .gp.pa { border-left: 3px solid #9db4dd; } .gp.pb { border-right: 3px solid #e0a99b; }
 .gi { margin-top: 8px; text-align: center; font-size: 12.5px; color: var(--muted); } .gi b { color: var(--ink, #17243a); font-weight: 650; }
-.ga { display: flex; justify-content: space-between; margin-top: 6px; min-height: 18px; }
+.ga { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; min-height: 18px; } .ga span { display: flex; gap: 2px; }
 .gr.picking .gp { animation: gpin .14s ease-out; } @keyframes gpin { from { opacity: 0; transform: translateY(-4px); } } @media (prefers-reduced-motion: reduce) { .gr.picking .gp { animation: none; } }
 .hduel .go2 { margin: 12px auto 0; width: 100%; max-width: 420px; display: block; }
 @media (max-width: 370px) { .gs .hgt { width: 32px; height: 32px; } .gh .hgt { width: 44px; height: 44px; } .side { gap: 4px; } .gm { gap: 8px; } }
@@ -1724,7 +1725,7 @@ function membershipCard(mb) {
     else if (h === "#wars") go("war", null, false);
     else if (h === "#history") go("history", null, false);
     else if (h === "#compare") go("compare", null, false);
-    else if (h.startsWith("#duel=")) compareWith(decodeURIComponent(h.slice(6)));
+    else if (h.startsWith("#duel=")) { const t = decodeURIComponent(h.slice(6)); compareWith(t); setTimeout(() => { if ($("view-compare").hidden) compareWith(t); }, 400); }
     else if (h === "#activity") go("activity", null, false);
   } catch (e) { showMsg(e.title || "Could not load", e.message); }
 })();
@@ -2110,8 +2111,9 @@ function drawPlan() {
 
 // ---------- Compare duel: heroes and equipment side by side, with "Try his loadout" ----------
 const _drawCompare = drawCompare;
-// your side is editable: tap a slot to pick equipment (your levels); their side always stays as it is in the game
-const DUEL = { key: "", sel: {}, pick: null, info: null };
+// both sides are what-if views: tap a slot to pick that player's equipment (with that player's levels).
+// Picks are independent, nothing is mirrored; shared items still line up face to face.
+const DUEL = { key: "", sel: { A: {}, B: {} }, pick: null };
 drawCompare = function () {
   _drawCompare();
   if (CMP.mode !== "duel" || CMP.sel.length < 2) return;
@@ -2119,54 +2121,53 @@ drawCompare = function () {
 };
 function drawDuel() {
   const [ta, tb] = CMP.sel, a = village(ta), b = village(tb); if (!a || !b) return;
-  const key = ta + "|" + tb; if (DUEL.key !== key) { DUEL.key = key; DUEL.sel = {}; DUEL.pick = null; DUEL.info = null; }
+  const key = ta + "|" + tb; if (DUEL.key !== key) { DUEL.key = key; DUEL.sel = { A: {}, B: {} }; DUEL.pick = null; }
   const hs = (a.heroes || []).filter((h) => h.village === "home" && FITS[h.name]);
   const nm = (t) => M.find((m) => m.tag === t)?.name || "Player";
-  const nb = nm(tb), own = isMine(ta), na = own ? "You" : nm(ta), me = true;   // the left side is a what-if view, so it is editable for anyone
-  const mine = (n) => { const [l, m] = lvlOf(a, n); return { name: n, level: l, maxLevel: m }; };
+  const own = isMine(ta), na = own ? "You" : nm(ta), nb = nm(tb), P = { A: a, B: b };
+  const item = (side, n) => { const [l, m] = lvlOf(P[side], n); return { name: n, level: l, maxLevel: m }; };
+  const real = (side, hn) => ((P[side].heroes || []).find((x) => x.name === hn)?.equipment || []).map((e) => e.name);
+  const cur = (side, hn) => DUEL.sel[side][hn] || real(side, hn);
   const win = (x, y) => (x ?? -1) > (y ?? -1) ? " up" : "";
-  const slot = (e, o, attrs) => e ? `<button type="button" class="gs${e.maxLevel > 18 ? " ep" : ""}" ${attrs}><span class="hgt">${icon("equipment", e.name, 30)}</span><b class="num${win(e.level, o?.level)}">${e.level || "—"}</b></button>` : `<button type="button" class="gs no" ${attrs}><span class="hgt">${me ? "+" : ""}</span><b>—</b></button>`;
+  const slot = (side, hn, i, e, o) => { const at = `data-side="${side}" data-h="${esc(hn)}" data-cur="${esc(e?.name || "")}" aria-label="Change ${esc(side === "A" ? na : nb)}'s equipment"`;
+    return e ? `<button type="button" class="gs${e.maxLevel > 18 ? " ep" : ""}" ${at}><span class="hgt">${icon("equipment", e.name, 30)}</span><b class="num${win(e.level, o?.level)}">${e.level || "—"}</b></button>`
+             : `<button type="button" class="gs no" ${at}><span class="hgt">+</span><b>—</b></button>`; };
   const hero = (n, l, o) => `<span class="gh"><span class="hgt">${icon("hero", n, 44)}</span><b class="num${win(l, o)}">${l || "—"}</b></span>`;
   let sa = 0, sb = 0, changed = false;
   const rows = hs.map((h) => { const hb = b.heroes.find((x) => x.name === h.name) || { level: 0, equipment: [] };
     sa += h.level; sb += hb.level;
-    const real = (h.equipment || []).map((e) => e.name), pick = DUEL.sel[h.name] || real;
-    if (DUEL.sel[h.name] && DUEL.sel[h.name].join() !== real.join()) changed = true;
-    const A = pick.filter(Boolean).map(mine), B = [...(hb.equipment || [])], L = [], R = [];
+    const pa = cur("A", h.name), pb = cur("B", h.name);
+    const ca = DUEL.sel.A[h.name] && pa.join() !== real("A", h.name).join(), cb = DUEL.sel.B[h.name] && pb.join() !== real("B", h.name).join();
+    if (ca || cb) changed = true;
+    const A = pa.filter(Boolean).map((n) => item("A", n)), B = pb.filter(Boolean).map((n) => item("B", n)), L = [], R = [];
     A.filter((e) => B.some((x) => x.name === e.name)).forEach((e) => { L.push(e); R.push(B.find((x) => x.name === e.name)); });
     const la = A.filter((e) => !L.includes(e)), lb = B.filter((e) => !R.includes(e));
     while (L.length < 2) { L.push(la.shift() || null); R.push(lb.shift() || null); }
-    const H = esc(h.name), my = (i) => me ? `data-mine="${H}" data-i="${i}" data-cur="${esc(L[i]?.name || "")}" aria-label="Change equipment"` : "tabindex=-1";
-    const th = (e) => e ? `data-their="${H}" data-n="${esc(e.name)}" aria-label="${esc(e.name)}"` : "tabindex=-1";
-    const theirs = B.map((e) => e.name), same = theirs.length && theirs.every((n) => pick.includes(n));
-    const open = DUEL.pick && DUEL.pick.hero === h.name, info = DUEL.info && DUEL.info.hero === h.name ? DUEL.info.n : null;
-    const list = open ? `<div class="gp" role="listbox" aria-label="${H} equipment">${FITS[h.name].map((n) => { const e = mine(n), on = pick.includes(n);
-      return `<button type="button" class="po${on ? " on" : ""}${e.level ? "" : " lock"}${e.maxLevel > 18 ? " ep" : ""}" data-put="${H}" data-n="${esc(n)}" title="${esc(n)}"><span class="hgt">${icon("equipment", n, 28)}</span><b class="num">${e.level || "—"}</b></button>`; }).join("")}</div>` : "";
-    const note = info ? (() => { const [l] = lvlOf(a, info), o = B.find((x) => x.name === info)?.level || 0;
-      return `<div class="gi"><b>${esc(info)}</b>: ${me ? "you" : esc(na)} <span class="num">${l || "not unlocked"}</span> · ${esc(nb)} <span class="num">${o}</span>${me && !pick.includes(info) && l ? ` <button type="button" class="lnk" data-put="${H}" data-n="${esc(info)}">Equip</button>` : ""}</div>`; })() : "";
-    const acts = me ? `<div class="ga">${!same && theirs.length ? `<button type="button" class="lnk" data-match="${H}">Match ${esc(nb)}</button>` : `<span></span>`}${DUEL.sel[h.name] ? `<button type="button" class="lnk q" data-undo="${H}">Mine</button>` : ""}</div>` : "";
-    return `<div class="gr${open ? " picking" : ""}"><div class="gn"><i>${esc(na)}</i>${H}<i>${esc(nb)}</i></div><div class="gm">
-      <span class="side l">${slot(L[1], R[1], my(1))}${slot(L[0], R[0], my(0))}${hero(h.name, h.level, hb.level)}</span>
-      <span class="side r">${hero(h.name, hb.level, h.level)}${slot(R[0], L[0], th(R[0]))}${slot(R[1], L[1], th(R[1]))}</span></div>${list}${note}${acts}</div>`; }).join("");
+    const H = esc(h.name), pk = DUEL.pick && DUEL.pick.hero === h.name ? DUEL.pick : null;
+    const list = pk ? (() => { const side = pk.side, on = cur(side, h.name);
+      return `<div class="gp ${side === "A" ? "pa" : "pb"}" role="listbox" aria-label="${esc(side === "A" ? na : nb)}: ${H} equipment"><div class="gpt">${esc(side === "A" ? na : nb)}${side === "A" && own ? "" : ""}</div>${FITS[h.name].map((n) => { const e = item(side, n);
+        return `<button type="button" class="po${on.includes(n) ? " on" : ""}${e.level ? "" : " lock"}${e.maxLevel > 18 ? " ep" : ""}" data-put="${side}" data-h="${H}" data-n="${esc(n)}" title="${esc(n)}"><span class="hgt">${icon("equipment", n, 28)}</span><b class="num">${e.level || "—"}</b></button>`; }).join("")}</div>`; })() : "";
+    const same = pa.join() === pb.join() || (pa.length === pb.length && pa.every((n) => pb.includes(n)));
+    const acts = `<div class="ga"><span>${!same ? `<button type="button" class="lnk" data-match="A" data-h="${H}" title="Give ${esc(na)} the same equipment as ${esc(nb)}">← Same as ${esc(nb)}</button>` : ""}${ca ? `<button type="button" class="lnk q" data-undo="A" data-h="${H}">Reset</button>` : ""}</span><span>${cb ? `<button type="button" class="lnk q" data-undo="B" data-h="${H}">Reset</button>` : ""}${!same ? `<button type="button" class="lnk" data-match="B" data-h="${H}" title="Give ${esc(nb)} the same equipment as ${esc(na)}">Same as ${esc(na)} →</button>` : ""}</span></div>`;
+    return `<div class="gr${pk ? " picking" : ""}"><div class="gn"><i>${esc(na)}</i>${H}<i>${esc(nb)}</i></div><div class="gm">
+      <span class="side l">${slot("A", h.name, 1, L[1], R[1])}${slot("A", h.name, 0, L[0], R[0])}${hero(h.name, h.level, hb.level)}</span>
+      <span class="side r">${hero(h.name, hb.level, h.level)}${slot("B", h.name, 0, R[0], L[0])}${slot("B", h.name, 1, R[1], L[1])}</span></div>${list}${acts}</div>`; }).join("");
   const html = `<section class="hduel"><div class="gw"><span class="pl"><b>${esc(na)}</b><small class="num">${sa} hero levels</small></span><span class="pl"><b>${esc(nb)}</b><small class="num">${sb} hero levels</small></span></div>
-    ${me ? `<div class="gtip">${changed ? `Showing your picks, not what you wear. <button type="button" class="lnk" id="duelReset">Reset to mine</button>` : `Tap ${own ? "your" : esc(na) + "'s"} equipment on the left to try other picks. ${esc(nb)}'s side is what they wear now.`}</div>` : ""}
+    <div class="gtip">${changed ? `Showing picked equipment, not what is worn now. <button type="button" class="lnk" id="duelReset">Reset all</button>` : `Tap any equipment slot, on either side, to try other picks.`}</div>
     <div class="hgg">${rows}</div>
     ${own ? `<button class="go2" type="button" id="tryLoad">Try ${esc(nb)}'s loadout in Hero Lab</button>` : ""}</section>`;
   const body = $("view-compare").querySelector(".cm-body"), old = body.querySelector(".hduel");
   if (old) old.outerHTML = html; else body.insertAdjacentHTML("beforeend", html);
-  const box = body.querySelector(".hduel");
-  box.onclick = (ev) => {
+  body.querySelector(".hduel").onclick = (ev) => {
     const t = ev.target.closest("button"); if (!t) return;
-    const real = (n) => (a.heroes.find((x) => x.name === n)?.equipment || []).map((e) => e.name);
-    const cur = (n) => [...(DUEL.sel[n] || real(n))];
-    if (t.id === "duelReset") { DUEL.sel = {}; DUEL.pick = null; DUEL.info = null; return drawDuel(); }
-    if (t.dataset.mine) { const n = t.dataset.mine; DUEL.info = null; DUEL.pick = DUEL.pick && DUEL.pick.hero === n && DUEL.pick.cur === t.dataset.cur ? null : { hero: n, cur: t.dataset.cur }; return drawDuel(); }
-    if (t.dataset.their) { const n = t.dataset.their; DUEL.pick = null; DUEL.info = DUEL.info && DUEL.info.hero === n && DUEL.info.n === t.dataset.n ? null : { hero: n, n: t.dataset.n }; return drawDuel(); }
-    if (t.dataset.put) { if (t.classList.contains("lock")) return; const n = t.dataset.put, item = t.dataset.n, c = cur(n), from = DUEL.pick && DUEL.pick.hero === n ? DUEL.pick.cur : "";
-      if (!c.includes(item)) { const i = from && c.includes(from) ? c.indexOf(from) : c.length < 2 ? c.length : 1; c[i] = item; }
-      DUEL.sel[n] = c.slice(0, 2); DUEL.pick = null; DUEL.info = null; return drawDuel(); }
-    if (t.dataset.match) { const n = t.dataset.match, hb = b.heroes.find((x) => x.name === n); DUEL.sel[n] = (hb?.equipment || []).map((e) => e.name).slice(0, 2); DUEL.pick = null; DUEL.info = null; return drawDuel(); }
-    if (t.dataset.undo) { delete DUEL.sel[t.dataset.undo]; DUEL.pick = null; DUEL.info = null; return drawDuel(); }
+    const d = t.dataset, hn = d.h;
+    if (t.id === "duelReset") { DUEL.sel = { A: {}, B: {} }; DUEL.pick = null; return drawDuel(); }
+    if (d.side) { DUEL.pick = DUEL.pick && DUEL.pick.hero === hn && DUEL.pick.side === d.side && DUEL.pick.cur === d.cur ? null : { side: d.side, hero: hn, cur: d.cur }; return drawDuel(); }
+    if (d.put) { if (t.classList.contains("lock")) return; const side = d.put, c = [...cur(side, hn)], from = DUEL.pick && DUEL.pick.side === side ? DUEL.pick.cur : "";
+      if (!c.includes(d.n)) { const i = from && c.includes(from) ? c.indexOf(from) : c.length < 2 ? c.length : 1; c[i] = d.n; }
+      DUEL.sel[side][hn] = c.slice(0, 2); DUEL.pick = null; return drawDuel(); }
+    if (d.match) { const side = d.match, other = side === "A" ? "B" : "A"; DUEL.sel[side][hn] = [...cur(other, hn)].filter((n) => item(side, n).level).slice(0, 2); DUEL.pick = null; return drawDuel(); }
+    if (d.undo) { delete DUEL.sel[d.undo][hn]; DUEL.pick = null; return drawDuel(); }
   };
   const t = $("tryLoad");
   if (t) t.onclick = () => {

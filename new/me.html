@@ -543,7 +543,67 @@ html.swiping, html.swiping body { overflow-x: clip; touch-action: pan-y; }
 @media (max-width: 480px) { .seg button, .csec a, .ptabs a, .ptabs button { padding: 0 8px !important; font-size: 13px !important; } }
 .seg button[hidden], .ptabs button[hidden] { display: none !important; }
 </style>
-</head>
+<style>/* ===== PC: War and My village pages in the same frame and design as Clan and Home ===== */
+body.n3 .wrap { max-width: 1500px !important; margin: 0 !important; padding: 0 24px !important; }
+body.n3 .pg { max-width: none !important; margin: 0 !important; padding: 24px 0 24px !important; }
+body.n3 .pg .cols { gap: 12px !important; align-items: stretch !important; }
+body.n3 .pg .stackv { gap: 12px !important; }
+body.n3 .pg .card.box, body.n3 .pg .card { margin: 0 !important; }
+body.n3 .pg .card.box { padding: 14px !important; }
+body.n3 .pg .card h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 12px !important; font: 700 16px/1.2 var(--font) !important; font-stretch: 100% !important; }
+body.n3 .pg .card h3 small { font: 600 12px/1 var(--font) !important; color: var(--ink2); }
+
+/* lines instead of boxes */
+.pg .wld { background: none !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; padding: 8px 0 !important; }
+.pg .wld > div + div { border-left: 1px solid var(--line); }
+.pg .wld b { font-size: 20px !important; font-weight: 800 !important; }
+.pg .wld small { font: 700 11px/1.2 var(--font) !important; color: var(--ink2) !important; }
+
+/* War · Now: score and your target on top, the lists under them */
+body.n3 #p-now .cols { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-areas: "score score target" "latest latest left"; }
+body.n3 #p-now .stackv { display: contents !important; }
+body.n3 #p-now .stackv:first-child > :nth-child(1) { grid-area: score; }
+body.n3 #p-now .stackv:first-child > :nth-child(2) { grid-area: target; display: flex; flex-direction: column; }
+body.n3 #p-now .stackv:first-child > :nth-child(2) .note { margin-top: auto !important; padding-top: 10px; }
+body.n3 #p-now .stackv:first-child > :nth-child(3) { grid-area: latest; }
+body.n3 #p-now .stackv:nth-child(2) > :nth-child(1) { grid-area: left; display: flex; flex-direction: column; }
+body.n3 #p-now .stackv:nth-child(2) > :nth-child(1) > :last-child { margin-top: auto; }
+
+/* War · History: the list scrolls, the summary stays in view */
+body.n3 #p-history .cols { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr) !important; align-items: start !important; }
+body.n3 #p-history .stackv.first-sm { position: sticky; top: 24px; }
+.pg .ftabs button { border: 0 !important; }
+
+/* War · CWL: season and roster side by side, the standings under them */
+body.n3 #p-cwl .cols { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-areas: "season roster" "table table"; }
+body.n3 #p-cwl .cols > .stackv { display: contents !important; }
+body.n3 #p-cwl .cols > section:first-child { grid-area: table; }
+body.n3 #p-cwl .cols > .stackv > :nth-child(1) { grid-area: season; }
+body.n3 #p-cwl .cols > .stackv > :nth-child(2) { grid-area: roster; }
+
+/* War · Map: rows split by lines, not a box around every base */
+.pg .map .base { border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; }
+.pg .map .base.mine { background: #eef3fc !important; border-radius: 10px !important; border-bottom-color: transparent !important; }
+
+
+/* My village · overview */
+body.n3 #p-overview .cols { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-areas: "hl hl vil" "left left th" "left left plan"; }
+body.n3 #p-overview .stackv { display: contents !important; }
+body.n3 #p-overview .stackv:first-child > :nth-child(1) { grid-area: hl; }
+body.n3 #p-overview .stackv:first-child > :nth-child(2) { grid-area: th; display: flex; align-items: center; }
+body.n3 #p-overview .stackv:first-child > :nth-child(3) { grid-area: left; }
+body.n3 #p-overview .stackv:nth-child(2) > :nth-child(1) { grid-area: vil; }
+body.n3 #p-overview .stackv:nth-child(2) > :nth-child(2) { grid-area: plan; display: flex; flex-direction: column; }
+body.n3 #p-overview .stackv:nth-child(2) > :nth-child(2) > :last-child { margin-top: auto; }
+body.n3 #p-overview .stackv:first-child > :nth-child(3) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-content: start; }
+body.n3 #p-overview .stackv:first-child > :nth-child(3) > h3 { grid-column: 1 / -1; }
+body.n3 .pg .pane > .cols:first-child { margin-top: 0 !important; }
+body.n3 #p-overview .hlcard { display: flex; flex-direction: column; }
+body.n3 #p-overview .hlcard .acts2 { margin-top: auto !important; padding-top: 12px; }
+</style></head>
 <body>
 <div class="demo">Concept demo, test data</div>
 <div class="wrap">

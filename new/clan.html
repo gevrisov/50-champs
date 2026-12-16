@@ -379,6 +379,43 @@
   #capFacts b { font-size: 20px; font-weight: 800; }
   #view-clan .mswitch { background: none; border: 0; padding: 0; height: 30px; font-size: 13px; }
   #view-clan .mswitch button:hover:not(:disabled) { background: rgba(23,36,58,.06); }
+  /* Activity: totals as centred columns split by lines; on PC the rows line up */
+  #view-activity .acells { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 !important; text-align: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0; }
+  #view-activity .acells > div { background: none !important; border: 0 !important; border-radius: 0 !important; padding: 4px 8px !important; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  #view-activity .acells > div + div { border-left: 1px solid var(--line) !important; }
+  #view-activity .acells b { font-size: 20px !important; font-weight: 800; }
+  #view-activity .acells span { font: 700 11px/1.25 var(--font); color: var(--muted); }
+  #view-activity .acells .bad b { color: var(--bad); }
+  body.n3 .agrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; align-items: stretch !important;
+    grid-template-areas: "stats stats" "away don" "out don"; }
+  body.n3 .agrid > .afull { grid-area: stats; } body.n3 .agrid > :nth-child(2) { grid-area: away; } body.n3 .agrid > :nth-child(3) { grid-area: out; } body.n3 .agrid > .afull2 { grid-area: don; }
+  /* player page on PC: war performance beside the battle log; clan, membership and achievements in one wide card under them */
+  body.n3 #view-player .pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-template-areas: "perf log log" "clan clan clan"; gap: 12px !important; align-items: stretch !important; }
+  body.n3 #view-player .pcol { display: contents !important; }
+  body.n3 #view-player #wperf { grid-area: perf; } body.n3 #view-player .battc { grid-area: log; } body.n3 #view-player .card.merged { grid-area: clan; }
+  body.n3 #view-player .card.merged { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; align-content: start; }
+  body.n3 #view-player .card.merged > * { grid-column: 1; }
+  body.n3 #view-player .card.merged > .msub { grid-row: 1 / span 12; margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; padding-left: 28px; border-left: 1px solid var(--line); margin-left: -14px; }
+  body.n3 #view-player .card.merged > .msub:nth-last-child(2) { grid-column: 2; } body.n3 #view-player .card.merged > .msub:last-child { grid-column: 3; }
+  body.n3 #view-player .phead, body.n3 #view-player .ptabs { margin-bottom: 12px !important; }
+  #view-player .hstats .box { background: none !important; border: 0 !important; }
+  #view-player .hstats .two { border-top: 0; }
+  #view-player .hstats .two > .box + .box { border-left: 1px solid var(--line) !important; border-radius: 0 !important; }
+  /* player page: lines instead of boxes (war performance totals, verdicts, battle log totals) */
+  #view-player .wform { gap: 0 !important; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0; text-align: center; }
+  #view-player .wform .wf { background: none !important; border: 0 !important; border-radius: 0 !important; padding: 4px 6px !important; }
+  #view-player .wform .wf + .wf { border-left: 1px solid var(--line) !important; }
+  #view-player .wform .wf b { font-size: 20px; font-weight: 800; }
+  #view-player .wform .wf span { font: 700 11px/1.25 var(--font); color: var(--muted); }
+  #view-player .wform .wf small { font-size: 10.5px; line-height: 1.25; }
+  #view-player .vd-r { background: none !important; border: 0 !important; border-radius: 0 !important; padding: 10px 0 !important; margin: 0 !important; }
+  #view-player .vd-r + .vd-r { border-top: 1px solid var(--line) !important; }
+  #view-player .bsum { border: 0 !important; border-top: 1px solid var(--line) !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; padding: 8px 0 !important; }
+  #view-player .bsum b { font-size: 20px !important; font-weight: 800; }
+  #view-player .bsum small { font: 700 11px/1.25 var(--font) !important; }
+  #view-activity .afull .acells { border-top: 0; padding-top: 0; }
+  #view-player .card.merged .box { background: none !important; border: 0 !important; border-radius: 0 !important; border-top: 1px solid var(--line) !important; padding-left: 0 !important; padding-right: 0 !important; margin: 0 !important; }
+  @media (max-width: 560px) { #view-player .hstats .two > .box:nth-child(odd) { border-left: 0 !important; } #view-player .hstats .two > .box:nth-child(n+3) { border-top: 1px solid var(--line) !important; } }
   /* top loot (same rows as donors) */
   .lseg { margin: 0 0 10px; display: flex !important; width: 100% !important; max-width: none !important; box-sizing: border-box; } #lootC .lseg button { flex: 1 1 0 !important; min-width: 0; display: inline-flex !important; align-items: center; justify-content: center !important; gap: 6px; }
   .rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; } .rdot.g { background: #e2b335; } .rdot.e { background: #c24fd0; } .rdot.d { background: #3f3550; }

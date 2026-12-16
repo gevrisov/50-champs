@@ -972,6 +972,18 @@ body.kviewing .kgrid,body.kviewing .ksecs{display:none!important}
 .kdw{color:var(--ink2)}.kdw img{width:20px!important;height:20px!important}
 .kn small .kfq em{margin:0 4px 0 2px!important}
 .kdw img{width:24px!important;height:24px!important;margin:-2px 0}
+
+/* open row: everything on the same 4-column rhythm as the facts above, nothing left in a corner */
+.kd .kdl{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:0;margin:0;padding:12px 0;border-bottom:1px solid var(--line)}
+.kd .kdl>span{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center;font:650 12.5px/1.25 var(--font);padding:0 4px;min-width:0}
+.kd .kdl>span+span{border-left:1px solid var(--line)}
+.kd .kdl img,.kd .kdw img{width:26px!important;height:26px!important;margin:0!important;object-fit:contain}
+.kd .kdw{color:var(--ink)}
+.kd .kdn{text-align:center;margin:12px 0}
+.kd .kda{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.kd .kda .btn{justify-content:center;padding:0 8px;white-space:nowrap}
+@media(min-width:900px){.kd .kda{max-width:560px;margin:0 auto}}
+@media(max-width:420px){.kd .kdf b{font-size:14px;white-space:normal;text-wrap:balance}}
 </style></main>
 </div>
 <script>
@@ -1035,9 +1047,9 @@ ${CHEV}</summary>
         <div><img src="${ic.war_star}" alt=""><b class="num">${c.streak}</b><small>Win streak</small></div>
         <div><img src="${A.cwl[c.lg]}" alt=""><b>${c.lg.replace(/(I+)$/, " $1")}</b><small>CWL</small></div>
         <div title="Town Hall ${c.req} or higher can join"><img src="${A.th[c.req] || ""}" alt=""><b>TH${c.req}+</b><small>Min Town Hall</small></div></div>
-        <div class="kdl">${c.lab.map((l) => `<span><img src="${A.label[l]}" alt="">${esc(l)}</span>`).join("")}<span class="kdw"><img src="${ic.war}" alt="">Wars: ${FR[c.f]}</span></div>
-        <p class="kdn">${c.type === "open" ? "Anyone can join" : c.type === "inviteOnly" ? "Invite only: send a request in the game" : "Closed to new members"} · ${c.log ? "Public war log" : "Private war log"}${c.fam ? " · Family friendly" : ""}${c.rtr ? " · " + c.rtr.toLocaleString("en-US") + " trophies needed" : ""}</p>
-        <div class="kda"><button type="button" class="btn pri" data-view="${c.i}">View clan</button><a class="btn" href="https://link.clashofclans.com/en?action=OpenClanProfile&tag=${encodeURIComponent(c.tag.slice(1))}" target="_blank" rel="noopener">Open in game</a><button type="button" class="btn" data-copy="${c.tag}">Copy ${c.tag}</button></div></div></details>`;
+        <div class="kdl" style="--n:${c.lab.length + 1}">${c.lab.map((l) => `<span><img src="${A.label[l]}" alt="">${esc(l)}</span>`).join("")}<span class="kdw"><img src="${ic.war}" alt="">Wars: ${FR[c.f]}</span></div>
+        <p class="kdn"><span class="num">${c.tag}</span> · ${c.type === "open" ? "Anyone can join" : c.type === "inviteOnly" ? "Invite only: send a request in the game" : "Closed to new members"} · ${c.log ? "Public war log" : "Private war log"}${c.fam ? " · Family friendly" : ""}${c.rtr ? " · " + c.rtr.toLocaleString("en-US") + " trophies needed" : ""}</p>
+        <div class="kda"><button type="button" class="btn pri" data-view="${c.i}">View clan</button><a class="btn" href="https://link.clashofclans.com/en?action=OpenClanProfile&tag=${encodeURIComponent(c.tag.slice(1))}" target="_blank" rel="noopener">Open in game</a><button type="button" class="btn" data-copy="${c.tag}">Copy tag</button></div></div></details>`;
   }
   let tm; const soon = () => { clearTimeout(tm); tm = setTimeout(draw, 250); };
   ["fq", "fmin", "fmax", "fpts", "flvl"].forEach((id) => $(id).addEventListener("input", soon));

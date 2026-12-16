@@ -366,6 +366,15 @@
   #view-clan .row.me { background: #eef3fc !important; border-radius: 10px !important; }
   #view-clan .row.me + .row { border-top-color: transparent !important; }
   #view-clan .row .pill { border: 0 !important; background: none !important; }
+  /* fact rows: equal centred columns split by thin lines (clan type, war record, roles) */
+  #cChips, #wChips, #roles { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 !important; margin: 10px 0 0; text-align: center; }
+  #cChips > div, #wChips > div, #roles > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 6px; min-width: 0; }
+  #cChips > div + div, #wChips > div + div, #roles > div + div { border-left: 1px solid var(--line); }
+  #cChips b, #wChips b, #roles b { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  #cChips b { font-size: 13px; font-weight: 650; }
+  #wChips small, #roles small { font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.2; white-space: nowrap; }
+  #roles small.leader { color: var(--warn); } #roles small.co { color: var(--accent); } #roles small.elder { color: var(--ok); }
+  #roles { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
   /* top loot (same rows as donors) */
   .lseg { margin: 0 0 10px; display: flex !important; width: 100% !important; max-width: none !important; box-sizing: border-box; } #lootC .lseg button { flex: 1 1 0 !important; min-width: 0; display: inline-flex !important; align-items: center; justify-content: center !important; gap: 6px; }
   .rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; } .rdot.g { background: #e2b335; } .rdot.e { background: #c24fd0; } .rdot.d { background: #3f3550; }
@@ -1226,15 +1235,15 @@ function drawClan() {
   $("cStats").innerHTML = `<div class="num"><img class="i" src="${UI.trophy}" width="20" height="20" alt="">${fmt(c.points)}</div>
     <div class="num"><img class="i" src="${UI.bbtrophy}" width="20" height="20" alt="">${fmt(c.builderPoints)}</div>
     <div class="num"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="6" r="3"/><path d="M1.5 16c0-3 2.5-5 5.5-5s5.5 2 5.5 5M12 3.5a3 3 0 0 1 0 5M14 11c1.8.6 3 2.4 3 5"/></svg>${c.members}/50</div>`;
-  $("cChips").innerHTML = [TYPE[c.type] && `<span class="chip">${TYPE[c.type]}</span>`,
-    c.requiredTownhall && `<span class="chip">${icon("building", "Town Hall " + c.requiredTownhall, 20)}TH${c.requiredTownhall}+</span>`,
-    c.familyFriendly && `<span class="chip">Family friendly</span>`].filter(Boolean).join("");
+  $("cChips").innerHTML = [TYPE[c.type] && `<div><b>${TYPE[c.type]}</b></div>`,
+    c.requiredTownhall && `<div><b>${icon("building", "Town Hall " + c.requiredTownhall, 20)}TH${c.requiredTownhall}+</b></div>`,
+    c.familyFriendly && `<div><b>Family friendly</b></div>`].filter(Boolean).join("");
   const w = c.war, total = w.wins + w.losses + w.ties;
   $("wLeague").innerHTML = w.league ? `<span class="chip">${icon("war_league", w.league, 20)}${esc(w.league)}</span>` : "";
   $("wWld").innerHTML = `<div><b class="w">${w.wins}</b><small>Wins</small></div><div><b class="l">${w.losses}</b><small>Losses</small></div><div><b>${w.ties}</b><small>Draws</small></div>`;
   $("wSplit").innerHTML = `<i style="flex:${w.wins || 0.001}"></i><i style="flex:${w.ties}"></i><i style="flex:${w.losses}"></i>`;
-  $("wChips").innerHTML = [total && `<span class="chip">${Math.round(w.wins / total * 100)}% wins</span>`, FREQ[w.frequency] && `<span class="chip">${FREQ[w.frequency]}</span>`,
-    w.streak > 1 && `<span class="chip">🔥 ${w.streak}-win streak</span>`].filter(Boolean).join("");
+  $("wChips").innerHTML = [total && `<div><b>${Math.round(w.wins / total * 100)}%</b><small>Win rate</small></div>`, FREQ[w.frequency] && `<div><b>${FREQ[w.frequency]}</b><small>Wars</small></div>`,
+    w.streak > 1 && `<div><b>${w.streak}</b><small>Win streak</small></div>`].filter(Boolean).join("");
   $("openWar").href = `war-map.html?clan=${encodeURIComponent(CLAN_ID)}`;
   const cap = c.capital;
   $("capCard").hidden = !cap.hall;
@@ -1258,7 +1267,7 @@ function drawMix() {
   $("mixbar").innerHTML = ths.map((t) => `<i style="flex:${by[t]};background:${TH_COLORS[t] || "#999"}" title="TH${t}: ${by[t]}"></i>`).join("");
   $("thchips").innerHTML = ths.map((t) => `<button type="button" class="thchip${thF === t ? " on" : ""}" data-th="${t}" aria-pressed="${thF === t}" title="Show TH${t} players">${icon("building", "Town Hall " + t, 26)}${by[t]}<i style="background:${TH_COLORS[t] || "#999"}"></i></button>`).join("");
   $("roles").innerHTML = ["Leader", "Co-Leader", "Elder", "Member"].map((r) => [r, M.filter((m) => m.role === r).length]).filter((x) => x[1])
-    .map(([r, n]) => `<span class="chip"><span class="role ${roleCls(r)}" style="font-size:12px">${r}</span>${n}</span>`).join("");
+    .map(([r, n]) => `<div><b>${n}</b><small class="role ${roleCls(r)}">${r}</small></div>`).join("");
 }
 
 // Top donors: this month live; earlier months from the history the server keeps

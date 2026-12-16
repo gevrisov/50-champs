@@ -2417,15 +2417,22 @@ css.textContent += `
 .blab{font-size:11.5px;font-weight:700;padding-top:6px;min-width:0}.blab small{display:grid;gap:1px;font-weight:500;color:var(--muted);font-size:10.5px;margin-top:2px}
 .bcap{display:flex;gap:4px;align-items:baseline;line-height:1.3;white-space:nowrap}.bcap em{font-style:normal;font-weight:500;color:var(--muted)}.bcap .num{font-size:10.5px;font-weight:700;color:#7c8ba1}.bcap.full .num{color:var(--ok,#2f8a5b)}.bdiv{width:1px;align-self:stretch;background:#d5dce6;margin:2px 2px}
 .bgrps{display:flex;flex-wrap:wrap;gap:8px 14px}.bgrp+.bgrp{padding-left:14px;border-left:1px solid #e3e8ef}.bgh{display:flex;align-items:baseline;gap:6px;font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
-.bheroes{display:flex;flex-wrap:wrap;gap:8px}
-/* narrower battle panels (laptops): labels go above, hero cards shrink so all four still sit in one row */
-@container (max-width: 560px) {
-  .bsec{grid-template-columns:1fr;gap:4px}.blab{padding-top:0;display:flex;align-items:baseline;gap:8px}.blab small{display:inline-flex;gap:8px;margin:0}
-  .bheroes{flex-wrap:nowrap;gap:6px}.bhc{grid-template-columns:36px 36px;gap:2px 4px;padding:3px 5px}.bhw,.bmw{width:36px}.bhc>span{height:46px}
-  .bhi{width:34px;height:34px}.bhi coc-icon{--coc-size:30px!important;width:30px!important;height:30px!important}
-  .bm{width:28px;height:28px}.bm coc-icon{--coc-size:22px!important;width:22px!important;height:22px!important}
+.bheroes{display:flex;flex-wrap:nowrap;gap:6px}
+/* PC: each hero card is one line (hero, pet, equipment, equipment) and all heroes sit in one row */
+.bhc{grid-template-columns:34px 28px 28px 28px!important;grid-template-rows:auto!important;gap:0 2px!important;padding:3px 4px 3px 3px!important}
+.bhw{width:34px!important}.bmw{width:28px!important}.bhc>span{height:46px!important}
+.bhi{width:32px!important;height:32px!important}.bhi coc-icon{--coc-size:28px!important;width:28px!important;height:28px!important}
+.bm{width:26px!important;height:26px!important}.bm coc-icon{--coc-size:20px!important;width:20px!important;height:20px!important}
+.bheroes{justify-content:space-between}
+@container (max-width: 700px) { .bsec{grid-template-columns:1fr;gap:4px}.blab{padding-top:0;display:flex;align-items:baseline;gap:8px}.blab small{display:inline-flex;gap:8px;margin:0} }
+/* phones: 2 x 2 card (hero and pet on top, two pieces of equipment below), two cards per row */
+@container (max-width: 520px) {
+  .bheroes{flex-wrap:wrap;gap:8px}
+  .bhc{grid-template-columns:44px 44px!important;grid-template-rows:1fr 1fr!important;gap:2px 6px!important;padding:4px 8px!important}
+  .bhw,.bmw{width:44px!important}.bhc>span{height:50px!important}
+  .bhi{width:40px!important;height:40px!important}.bhi coc-icon{--coc-size:36px!important;width:36px!important;height:36px!important}
+  .bm{width:34px!important;height:34px!important}.bm coc-icon{--coc-size:26px!important;width:26px!important;height:26px!important}
 }
-@container (max-width: 340px) { .bheroes{flex-wrap:wrap} }
 .bhc{display:grid;grid-template-columns:44px 44px;grid-template-rows:1fr 1fr;place-items:center;gap:2px 6px;padding:4px 8px;border:1px solid #d5dce6;border-radius:10px;background:#fff}.bhi{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#eef2f8}
 .bheq{display:flex;gap:6px}.bm{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#f1ecfb;border:1px solid #ddd0f4}.bm.pet{background:#eef6f0;border-color:#cfe6d7}
 .bcells{display:flex;flex-wrap:wrap;gap:4px}

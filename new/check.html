@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Server check · 50 Champs</title>
+<style>
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f5f8;color:#17243a}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:20px;margin:0 0 4px}p{margin:0 0 14px;color:#56637a}
+.card{background:#fff;border:1px solid #dfe5ec;border-radius:14px;padding:16px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #e6ebf1}.row:first-child{border-top:0}
+.ok{color:#2f8a5b;font-weight:700}.bad{color:#c8323e;font-weight:700}.wait{color:#9aa4b2}
+button{height:42px;padding:0 18px;border-radius:11px;border:1px solid rgba(36,81,179,.2);background:rgba(36,81,179,.08);color:#2451b3;font:700 15px/1 inherit;cursor:pointer;margin-top:14px;width:100%}
+textarea{width:100%;box-sizing:border-box;height:150px;margin-top:12px;border:1px solid #dfe5ec;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#17243a}
+</style></head><body><main>
+<h1>Server check</h1>
+<p>Checks which parts of the clan page server already answer. It only reads, nothing is changed. You need to be signed in on 50champs.com.</p>
+<div class="card" id="list"></div>
+<textarea id="out" readonly></textarea>
+<button id="copy" type="button">Copy result</button>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://bqdobvylbmwraumyskwn.supabase.co";
+const KEY = "sb_publishable_GoaH3fiWP8c-SxbFTOntEQ_QFEime5B";
+const sb = window.supabase.createClient(SUPABASE_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+let CLAN_ID = ""; try { CLAN_ID = JSON.parse(localStorage.getItem("ccc:connected-clan") || "null")?.id || ""; } catch (e) {}
+const out = [], $ = (id) => document.getElementById(id);
+function line(name, state, note) { $("list").insertAdjacentHTML("beforeend", `<div class="row"><b>${name}</b><span class="${state}">${note}</span></div>`); }
+const keys = (o) => o && typeof o === "object" ? Object.keys(o).join(",") : typeof o;
+async function call(body) {
+  const { data, error } = await sb.functions.invoke("clan-page", { body: { clan_id: CLAN_ID, ...body } });
+  if (error) { let m = error.message; try { const j = await error.context.json(); m = j.message || j.error || m; } catch (e) {} throw new Error(m); }
+  return data;
+}
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  out.push("signed_in=" + !!session, "clan_id=" + (CLAN_ID ? "yes" : "no"));
+  line("Signed in", session ? "ok" : "bad", session ? "yes" : "no: sign in on 50champs.com first");
+  line("Clan chosen", CLAN_ID ? "ok" : "bad", CLAN_ID ? "yes" : "no: open the dashboard once");
+  if (!session || !CLAN_ID) { $("out").value = out.join("\n"); return; }
+  let tag = "";
+  const tests = [
+    ["overview", {}, (d) => { tag = (d.my_tags && d.my_tags[0]) || (d.members && d.members[0] && d.members[0].tag) || ""; return `keys=${keys(d)} | clan=${keys(d.clan)} | members=${(d.members || []).length} | member=${keys((d.members || [])[0])} | donors=${keys(d.donors)}`; }],
+    ["player", null, (d) => `keys=${keys(d)}`],
+    ["warlog", {}, (d) => `keys=${keys(d)} | items=${(d.items || []).length} | item=${keys((d.items || [])[0])}`],
+    ["history", {}, (d) => `keys=${keys(d)} | events=${(d.events || []).length} | event=${keys((d.events || [])[0])}`],
+    ["membership", null, (d) => `keys=${keys(d)}`],
+    ["activity", {}, (d) => `keys=${keys(d)}`],
+    ["donors", {}, (d) => `keys=${keys(d)}`],
+  ];
+  for (const [action, body, sum] of tests) {
+    const b = body || { tag };
+    try { const d = await call({ action, ...b }); const s = sum(d); out.push(`${action}: OK ${s}`); line(action, "ok", "answers"); }
+    catch (e) { out.push(`${action}: ERROR ${e.message}`); line(action, "bad", e.message.slice(0, 60)); }
+  }
+  $("out").value = out.join("\n");
+})();
+$("copy").onclick = () => { $("out").select(); navigator.clipboard?.writeText($("out").value).catch(() => {}); $("copy").textContent = "Copied"; };
+</script></body></html>

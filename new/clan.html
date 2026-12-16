@@ -347,7 +347,9 @@
   body.n3 .csub { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 8px 23px; padding-left: 10px; border-left: 1px solid var(--line); }
   body.n3 .csub a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 9px; font: 600 13.5px/1.2 var(--font); color: var(--ink2); text-decoration: none; }
   body.n3 .csub a:hover { background: #f3f6fa; } body.n3 .csub a[aria-current] { background: #eef3fc; color: var(--primary); }
-  body.n3 #clanHead, body.n3 #csec { display: none !important; }
+  #clanHead { display: none !important; }
+  body:not(.n3) #csec { margin-top: 16px !important; }
+  body.n3 #csec { display: none !important; }
   body.n3 [id^="view-"] { padding-top: 24px; } body.n3 .layout { height: calc(100dvh - var(--top, 64px) - 24px); }
   /* top loot (same rows as donors) */
   .lseg { margin: 0 0 10px; display: flex !important; width: 100% !important; max-width: none !important; box-sizing: border-box; } #lootC .lseg button { flex: 1 1 0 !important; min-width: 0; display: inline-flex !important; align-items: center; justify-content: center !important; gap: 6px; }

@@ -591,7 +591,9 @@ html.swiping, html.swiping body { overflow-x: clip; touch-action: pan-y; }
 body.n3 .csub{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px 23px;padding-left:10px;border-left:1px solid var(--line)}
 body.n3 .csub a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;font:600 13.5px/1.2 var(--font);color:var(--ink2);text-decoration:none}
 body.n3 .csub a:hover{background:#f3f6fa}body.n3 .csub a[aria-current]{background:#eef3fc;color:var(--primary)}
-body.n3 .pg > .pgh, body.n3 .pg > nav.seg[aria-label="War sections"]{display:none!important}
+.pg > .pgh{display:none!important}
+body:not(.n3) .pg{padding-top:0!important}
+body.n3 .pg > nav.seg[aria-label="War sections"]{display:none!important}
 body.n3 .pg{padding-top:0!important;margin-top:-28px}
 </style></main>
 </div>

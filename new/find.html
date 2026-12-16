@@ -1109,9 +1109,33 @@ ${CHEV}</summary>
     document.body.classList.add("kviewing"); $("kview").hidden = false; window.scrollTo({ top: 0 });
     $("kback").onclick = closeClan; history.replaceState(null, "", "#clan=" + encodeURIComponent(c.tag));
   }
+  // ---------- View clan: the same Clan page as ours, filled with what the API gives for that clan ----------
+  const LGS = ["legend_league", "titan_league_26", "titan_league_27", "electro_league_31", "electro_league_33", "dragon_league_29", "dragon_league_30", "pekka_league_23", "golem_league_21", "witch_league_18", "witch_league_17"];
+  const BLG = ["platinum_league_1", "titanium_league_3", "stone_league_1", "steel_league_1", "iron_league_2", "brass_league_1", "copper_league_2", "clay_league_1"];
+  const DIST = ["Capital Peak", "Barbarian Camp", "Wizard Valley", "Balloon Lagoon", "Builder's Workshop", "Dragon Cliffs", "Golem Quarry", "Skeleton Park", "Goblin Mines"];
+  function guestOpen(i) {
+    const c = C.find((x) => x.i === +i); if (!c) return;
+    const r = rnd(c.i * 53 + 5), ms = members(c), wr = .55 + r() * .3;
+    const losses = Math.round(c.w * (1 - wr) / wr * .8), ties = Math.round(c.w * .06);
+    const hall = Math.min(10, 3 + Math.floor(c.lvl / 4)), nd = Math.min(9, Math.max(2, hall - 1));
+    const svg = BD[c.b].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const members2 = ms.map((m, k) => ({ tag: "#" + Array.from({ length: 8 }, () => "2PYLQGRJCUV890"[Math.floor(r() * 14)]).join(""), name: m.n, role: m.role, th: m.th,
+      xp: Math.round(60 + m.th * 9 + r() * 60), rank: k + 1, prevRank: 0, trophies: Math.round(100 + r() * 800), league: LGS[Math.min(LGS.length - 1, Math.floor((19 - m.th) * 1.2 + r() * 2))], leagueIcon: "",
+      builderTrophies: Math.round(1400 + r() * 2200), builderLeague: BLG[Math.floor(r() * BLG.length)], donations: m.d, received: Math.round(m.d * (.3 + r() * .6)),
+      warStars: Math.round(80 + m.th * 60 + r() * 900), warPreference: r() > .25 ? "in" : "out" }));
+    const o = { clan: { tag: c.tag, name: c.n, level: c.lvl, badge: "data:image/svg+xml," + encodeURIComponent(svg), description: c.desc, location: c.c, language: "English",
+        labels: c.lab.map((l) => ({ name: l, icon: A.label[l] })), type: c.type, requiredTownhall: c.req, familyFriendly: c.fam, points: c.pts, builderPoints: Math.round(c.pts * (.3 + r() * .2) / 10) * 10,
+        capitalPoints: Math.round(800 + r() * 3000), members: c.m,
+        war: { wins: c.w, losses, ties, streak: c.streak, frequency: c.f, logPublic: c.log, league: c.lg.replace(/^([A-Za-z]+?)(I+)$/, "$1 League $2") },
+        capital: { hall, league: "Crystal League III", districts: DIST.slice(0, nd).map((n, k) => ({ name: n, level: k ? Math.max(1, Math.min(5, Math.round(hall / 2 + r() * 1.5 - k * .2))) : hall })) } },
+      members: members2, donors: {}, my_tags: [], me: { role: "member", can_edit: false, can_edit_date: false }, history_pending: 0,
+      flag: c.c === "International" ? "" : A.flag[c.c] || "" };
+    try { sessionStorage.setItem("guestClan", JSON.stringify(o)); } catch (e) {}
+    location.href = "clan.html?guest=" + encodeURIComponent(c.tag);
+  }
   function closeClan() { document.body.classList.remove("kviewing"); $("kview").hidden = true; history.replaceState(null, "", location.pathname); }
   document.addEventListener("click", (e) => {
-    const v = e.target.closest("[data-view]"); if (v) { e.preventDefault(); openClan(v.dataset.view); return; }
+    const v = e.target.closest("[data-view]"); if (v) { e.preventDefault(); guestOpen(v.dataset.view); return; }
     const cp = e.target.closest("#kview [data-copy]"); if (cp) { navigator.clipboard?.writeText(cp.dataset.copy); toast("Copied " + cp.dataset.copy); }
   });
   // ---------- in a clan: Find a clan is one of the clan sections; leadership also sees where former members went ----------
@@ -1131,7 +1155,7 @@ ${CHEV}</summary>
     seg.innerHTML = [["clan.html", "Clan"], ...SUB].map(([h, t]) => `<a href="${h}"${t === "Find a clan" ? ' class="on"' : ""}>${t}</a>`).join("");
     document.querySelector(".kgrid").before(seg);
   }
-  if (location.hash.startsWith("#clan=")) { const t = decodeURIComponent(location.hash.slice(6)); const c = C.find((x) => x.tag === t); if (c) openClan(c.i); }
+  if (location.hash.startsWith("#clan=")) { const t = decodeURIComponent(location.hash.slice(6)); const c = C.find((x) => x.tag === t); if (c) guestOpen(c.i); }
   setLoc(S.loc); draw();
 })();
 </script>
@@ -1663,7 +1687,7 @@ document.getElementById("elx-scrim").onclick = close;
   const noclan = !!window.__NOCLAN;
   if (!document.getElementById("phase")) {
     document.querySelectorAll("nav.tabs .dot").forEach((d) => { if (noclan) d.hidden = true; });
-    if (noclan && /clan\.html$/.test(location.pathname) && !location.hash.includes("player")) { location.replace("find.html"); return; }
+    if (noclan && /clan\.html$/.test(location.pathname) && !location.hash.includes("player") && !location.search.includes("guest=")) { location.replace("find.html"); return; }
     document.querySelectorAll('nav.tabs a[href="war.html"]').forEach((a) => a.classList.toggle("off", noclan));
     document.querySelectorAll('nav.tabs a[href="clan.html"]').forEach((a) => { if (noclan) a.setAttribute("href", "find.html"); });
     if (/find\.html$/.test(location.pathname)) document.querySelectorAll('nav.tabs a[href="find.html"], nav.tabs a[href="clan.html"]').forEach((a) => a.setAttribute("aria-current", "page"));

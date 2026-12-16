@@ -1299,7 +1299,7 @@ document.getElementById("elx-scrim").onclick = close;
   const noclan = !!window.__NOCLAN;
   if (!document.getElementById("phase")) {
     document.querySelectorAll("nav.tabs .dot").forEach((d) => { if (noclan) d.hidden = true; });
-    if (noclan && /clan\.html$/.test(location.pathname) && !location.hash.includes("player")) { location.replace("find.html"); return; }
+    if (noclan && /clan\.html$/.test(location.pathname) && !location.hash.includes("player") && !location.search.includes("guest=")) { location.replace("find.html"); return; }
     document.querySelectorAll('nav.tabs a[href="war.html"]').forEach((a) => a.classList.toggle("off", noclan));
     document.querySelectorAll('nav.tabs a[href="clan.html"]').forEach((a) => { if (noclan) a.setAttribute("href", "find.html"); });
     if (/find\.html$/.test(location.pathname)) document.querySelectorAll('nav.tabs a[href="find.html"], nav.tabs a[href="clan.html"]').forEach((a) => a.setAttribute("aria-current", "page"));

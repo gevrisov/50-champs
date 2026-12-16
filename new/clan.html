@@ -325,6 +325,11 @@
   .donor { position: relative; overflow: hidden; }
   .donor b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .donor .val { display: flex; gap: 4px; font-size: 13px; }
+  /* top loot (same rows as donors) */
+  .lseg { margin: 0 0 10px; } .lseg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; } .rdot.g { background: #e2b335; } .rdot.e { background: #c24fd0; } .rdot.d { background: #3f3550; }
+  .lsub { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .donor .lval { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
   /* war history */
   .form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 900 11px/1 system-ui; color: #fff; }
@@ -755,7 +760,7 @@ button.gt:hover { border-color: #93a7c4; }
 .gn { text-align: center; font: 650 12.5px/1 var(--font); color: var(--muted); margin-bottom: 7px; } .gn i { display: none; }
 .gm { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; position: relative; }
 .gm::after { content: ""; position: absolute; left: 50%; top: 4px; bottom: 20px; border-left: 1px dashed var(--line); }
-.side { display: flex; align-items: flex-end; gap: 6px; } .side.l { justify-content: flex-end; } .side.r { justify-content: flex-start; }
+.gside { display: flex; align-items: flex-end; gap: 6px; } .gside.l { justify-content: flex-end; } .gside.r { justify-content: flex-start; }
 .gs, .gh { display: grid; justify-items: center; gap: 4px; }
 .hgt { display: grid; place-items: center; border-radius: 10px; background: #eef2f7; box-shadow: inset 0 0 0 1px #dbe2eb; }
 .gs .hgt { width: 36px; height: 36px; } .gs.ep .hgt { background: #f1ecfb; box-shadow: inset 0 0 0 1.5px #b9a2e6; }
@@ -770,14 +775,14 @@ button.gt:hover { border-color: #93a7c4; }
   .gr, .gr:last-of-type { border: 1px solid var(--line); border-radius: 14px; padding: 12px 8px 10px; background: #fafbfd; }
   .gn { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: baseline; font-size: 13.5px; color: var(--ink, #17243a); margin-bottom: 10px; padding: 0 6px; }
   .gn i { display: block; font: 500 12px/1 var(--font); color: var(--muted); font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gn i:first-child { text-align: left; } .gn i:last-child { text-align: right; }
-  .gs .hgt { width: 42px; height: 42px; } .gh .hgt { width: 58px; height: 58px; } .side { gap: 8px; } .gm { gap: 16px; }
+  .gs .hgt { width: 42px; height: 42px; } .gh .hgt { width: 58px; height: 58px; } .gside { gap: 8px; } .gm { gap: 16px; }
   .gs b { font-size: 14px; } .gh b { font-size: 18px; }
 }
 @container (min-width: 860px) {
   .hgg { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
   .gr, .gr:last-of-type { padding: 10px 6px 8px; }
   .gn { margin-bottom: 8px; }
-  .gs .hgt { width: 36px; height: 36px; } .gh .hgt { width: 50px; height: 50px; } .side { gap: 5px; } .gm { gap: 12px; }
+  .gs .hgt { width: 36px; height: 36px; } .gh .hgt { width: 50px; height: 50px; } .gside { gap: 5px; } .gm { gap: 12px; }
   .gs b { font-size: 13px; } .gh b { font-size: 17px; }
 }
 .hduel button.gs { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
@@ -797,7 +802,7 @@ button.gt:hover { border-color: #93a7c4; }
 .ga { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; min-height: 18px; } .ga span { display: flex; gap: 2px; }
 .gr.picking .gp { animation: gpin .14s ease-out; } @keyframes gpin { from { opacity: 0; transform: translateY(-4px); } } @media (prefers-reduced-motion: reduce) { .gr.picking .gp { animation: none; } }
 .hduel .go2 { margin: 12px auto 0; width: 100%; max-width: 420px; display: block; }
-@media (max-width: 370px) { .gs .hgt { width: 32px; height: 32px; } .gh .hgt { width: 44px; height: 44px; } .side { gap: 4px; } .gm { gap: 8px; } }
+@media (max-width: 370px) { .gs .hgt { width: 32px; height: 32px; } .gh .hgt { width: 44px; height: 44px; } .gside { gap: 4px; } .gm { gap: 8px; } }
 @media (max-width: 560px) {
   .duel { grid-template-columns: minmax(0,1fr) 30px minmax(0,1fr); gap: 6px; }
   .dh, .dh.l { flex-direction: column; text-align: center; gap: 6px; padding: 10px 6px; }
@@ -943,6 +948,11 @@ html.swiping, html.swiping body { overflow-x: clip; touch-action: pan-y; }
       <div class="card-h"><h2>Top donors</h2>
         <div class="mswitch"><button id="mPrev" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 6 9l5 5"/></svg></button><span id="donTot"></span><button id="mNext" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 5 5-5 5"/></svg></button></div></div>
       <div id="donors"></div>
+    </section>
+    <section class="card" id="lootC">
+      <div class="card-h"><h2>Top loot</h2><small class="muted" style="font-size:12px">best single attack</small></div>
+      <div class="seg lseg" role="tablist" aria-label="Resource"><button type="button" class="on" data-res="g" role="tab" aria-selected="true"><i class="rdot g"></i>Gold</button><button type="button" data-res="e" role="tab" aria-selected="false"><i class="rdot e"></i>Elixir</button><button type="button" data-res="d" role="tab" aria-selected="false"><i class="rdot d"></i>Dark</button></div>
+      <div id="loot"></div>
     </section>
     <p class="side-foot">This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: <a href="https://www.supercell.com/fan-content-policy" target="_blank" rel="noopener">www.supercell.com/fan-content-policy</a> · Icons: <a href="https://github.com/ClashKingInc/ClashKingAssets" target="_blank" rel="noopener">ClashKing Assets</a></p>
   </div>
@@ -1229,6 +1239,22 @@ function drawDonors() {
       <div style="min-width:0"><b>${esc(m.name)}</b><span class="role ${roleCls(m.role)}">${esc(m.role)}</span></div>
       <b class="num" style="font-size:14px">${fmt(v)}</b></div>`).join("") : `<p class="muted" style="margin:4px 0 0;font-size:13px">No donations saved for this month.</p>`;
 }
+
+// ---------- Top loot: the biggest single attack per resource, from the battle log (demo data until the collector runs) ----------
+const LOOT = { g: [["#9RG8YRQJ", 2412880, "Root Rider smash", 16, "Dec 14"], ["#LJV89J8V", 2310450, "Super Goblins", 15, "Dec 12"], ["#0CQVUJCG", 1984300, "E-Drag spam", 16, "Dec 15"]],
+  e: [["#LJV89J8V", 2398210, "Super Goblins", 15, "Dec 12"], ["#9RG8YRQJ", 2290040, "Root Rider smash", 16, "Dec 14"], ["#0CQVUJCG", 1702660, "E-Drag spam", 16, "Dec 15"]],
+  d: [["#0CQVUJCG", 18420, "E-Drag spam", 16, "Dec 15"], ["#9RG8YRQJ", 16880, "Root Rider smash", 16, "Dec 14"], ["#LJV89J8V", 12240, "Super Goblins", 15, "Dec 12"]] };
+let lootRes = "g";
+function drawLoot() {
+  const box = $("loot"); if (!box) return;
+  const byTag = new Map(M.map((m) => [m.tag, m])), mc = ["#d9a52b", "#9aa4b2", "#c27a4a"];
+  box.innerHTML = LOOT[lootRes].map(([tag, v, army, th, day], i) => { const m = byTag.get(tag) || { name: tag, league: "", leagueIcon: "" };
+    return `<div class="donor" style="--mc:${mc[i]}"><span class="medal">${i + 1}</span><span class="lg">${icon("league_tier", m.league || "", 32, m.leagueIcon)}</span>
+      <div style="min-width:0"><b>${esc(m.name)}</b><small class="lsub">${esc(army)} · vs TH${th} · ${day}</small></div><b class="num lval"><i class="rdot ${lootRes}"></i>${v.toLocaleString("en-US")}</b></div>`; }).join("");
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-res]"); if (!b) return; lootRes = b.dataset.res;
+  b.parentElement.querySelectorAll("[data-res]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); drawLoot(); });
+const _drawDonorsL = drawDonors; drawDonors = function () { _drawDonorsL(); drawLoot(); };
 $("mPrev").addEventListener("click", () => { if (donIdx < donMonths.length - 1) { donIdx++; drawDonors(); } });
 $("mNext").addEventListener("click", () => { if (donIdx > 0) { donIdx--; drawDonors(); } });
 
@@ -2150,8 +2176,8 @@ function drawDuel() {
     const same = pa.join() === pb.join() || (pa.length === pb.length && pa.every((n) => pb.includes(n)));
     const acts = `<div class="ga"><span>${!same ? `<button type="button" class="lnk" data-match="A" data-h="${H}" title="Give ${esc(na)} the same equipment as ${esc(nb)}">← Same as ${esc(nb)}</button>` : ""}${ca ? `<button type="button" class="lnk q" data-undo="A" data-h="${H}">Reset</button>` : ""}</span><span>${cb ? `<button type="button" class="lnk q" data-undo="B" data-h="${H}">Reset</button>` : ""}${!same ? `<button type="button" class="lnk" data-match="B" data-h="${H}" title="Give ${esc(nb)} the same equipment as ${esc(na)}">Same as ${esc(na)} →</button>` : ""}</span></div>`;
     return `<div class="gr${pk ? " picking" : ""}"><div class="gn"><i>${esc(na)}</i>${H}<i>${esc(nb)}</i></div><div class="gm">
-      <span class="side l">${slot("A", h.name, 1, L[1], R[1])}${slot("A", h.name, 0, L[0], R[0])}${hero(h.name, h.level, hb.level)}</span>
-      <span class="side r">${hero(h.name, hb.level, h.level)}${slot("B", h.name, 0, R[0], L[0])}${slot("B", h.name, 1, R[1], L[1])}</span></div>${list}${acts}</div>`; }).join("");
+      <span class="gside l">${slot("A", h.name, 1, L[1], R[1])}${slot("A", h.name, 0, L[0], R[0])}${hero(h.name, h.level, hb.level)}</span>
+      <span class="gside r">${hero(h.name, hb.level, h.level)}${slot("B", h.name, 0, R[0], L[0])}${slot("B", h.name, 1, R[1], L[1])}</span></div>${list}${acts}</div>`; }).join("");
   const html = `<section class="hduel"><div class="gw"><span class="pl"><b>${esc(na)}</b><small class="num">${sa} hero levels</small></span><span class="pl"><b>${esc(nb)}</b><small class="num">${sb} hero levels</small></span></div>
     <div class="gtip">${changed ? `Showing picked equipment, not what is worn now. <button type="button" class="lnk" id="duelReset">Reset all</button>` : `Tap any equipment slot, on either side, to try other picks.`}</div>
     <div class="hgg">${rows}</div>
@@ -2350,24 +2376,27 @@ css.textContent = `.hcap{display:flex;justify-content:space-between;gap:8px;marg
 .wform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}@media(max-width:560px){.wform{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wf{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(var(--ink-rgb),.025)}.wf b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.wf span{display:block;font-size:13px;font-weight:600}.wf small{display:block;font-size:12px;color:var(--muted);margin-top:1px}`;
 css.textContent += `
-.battc .bh{font-size:14px;margin:14px 0 6px}
-.buse{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-.bopp{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:center;min-width:0}.bopp b{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bopp small{grid-column:1/-1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.buse .bopp{grid-template-columns:minmax(0,1fr)}
-.barmy{display:flex;align-items:flex-end;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}.barmy::-webkit-scrollbar{display:none}
-.bu{display:grid;justify-items:center;gap:1px;flex:none}.bu b{font:650 11px/1 inherit;color:var(--muted)}.bsep{width:1px;align-self:stretch;background:var(--line);margin:0 3px;flex:none}
-.bseg{margin:14px 0 4px}.seg.bseg button{flex:1}
-.brow{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.brow .bopp{padding-right:84px}
-.brow:hover{background:rgba(var(--ink-rgb),.025)}.brow.open{border-bottom-color:transparent}
-.bres{display:grid;gap:3px;justify-items:start}.bres small{font-size:12px;color:var(--muted)}
+.bsum{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border:1px solid var(--line);border-radius:13px;padding:10px 0;margin:2px 0 12px}
+.bsum div+div{border-left:1px solid var(--line)}.bsum b{display:block;font-size:18px}.bsum small{color:var(--muted);font-size:12px}
+.seg.bseg{margin:0 0 6px}.seg.bseg button{flex:1}
+.bthead,.brow{display:grid;grid-template-columns:52px 44px minmax(0,1fr) 64px 14px;gap:10px;align-items:center}
+.bthead,.buhead{font-size:11.5px;color:var(--muted);font-weight:600;padding:6px 0;border-bottom:1px solid var(--line)}.r{text-align:right}
+.brow{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.brow:hover{background:rgba(var(--ink-rgb),.025)}.brow[aria-expanded=true]{border-bottom-color:transparent}.brow[aria-expanded=true] .bchev{transform:rotate(90deg)}
+.brow .num{font-size:14px;font-weight:650}.btr.up{color:var(--ok,#2f8a5b)}.btr.dn{color:var(--muted)}.bchev{color:var(--muted);font-size:18px;transition:transform .15s}
 .bstars{display:inline-flex;gap:1px;font-size:15px;line-height:1}.bstars i{font-style:normal;color:rgba(var(--ink-rgb),.18)}.bstars i.on{color:#d9a21b}
-.bmid{display:grid;gap:5px;min-width:0}.bend{position:absolute;right:0;top:10px;display:flex;gap:8px;font-size:12px;color:var(--muted)}.bend small:first-child{font-weight:650;color:var(--text,inherit)}
-.bdet{padding:4px 0 12px;border-bottom:1px solid var(--line)}
-.bfull{background:rgba(var(--ink-rgb),.035);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
-.bfh{display:flex;flex-wrap:wrap;gap:12px}.bhero{display:flex;align-items:center;gap:4px}.bheq{display:flex;gap:2px}
-.bfr{display:flex;flex-wrap:wrap;gap:6px}
-.bcopy{justify-self:start;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--line);font-weight:650;font-size:13px;color:var(--accent,#2451b3);text-decoration:none;background:var(--panel,#fff)}
-@media(max-width:560px){.buse{grid-template-columns:1fr;gap:6px}.brow{grid-template-columns:52px minmax(0,1fr);gap:8px}}
+.bopp{display:flex;align-items:center;gap:8px;min-width:0}.bopp>span{display:grid;min-width:0}.bopp b{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bopp small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdet{padding:2px 0 12px;border-bottom:1px solid var(--line)}
+.bfull{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:12px;background:rgba(var(--ink-rgb),.02)}
+.blab{font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:6px}
+.bheroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bh1{display:grid;justify-items:center;gap:4px}.bheq{display:flex;gap:2px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}.bgrid>div+div{border-left:1px solid var(--line);padding-left:12px}
+.btiles{display:flex;flex-wrap:wrap;gap:6px}.bt{display:grid;justify-items:center;gap:2px;width:38px}.bt b{font:650 12px/1 inherit;color:var(--muted)}
+.bact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bact small{color:var(--muted);font-size:12px}
+.bcopy{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:10px;background:var(--accent,#2451b3);color:#fff;font-weight:650;font-size:13px;text-decoration:none}
+.buhead,.buse{display:grid;grid-template-columns:minmax(0,1fr) 64px 56px;gap:10px;align-items:center}.buse{padding:9px 0;border-bottom:1px solid var(--line)}.buse b{font-size:14px;font-weight:650}.buse .num{font-size:14px;font-weight:650}
+@media(max-width:560px){.bthead,.brow{grid-template-columns:46px 38px minmax(0,1fr) 50px 8px;gap:8px}
+  .bgrid{grid-template-columns:1fr}.bgrid>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}.bheroes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 `;
 document.head.appendChild(css);
 
@@ -2420,32 +2449,35 @@ const BATTLES = [
   { a: 0, army: "ed", stars: 2, pct: 78, th: 16, opp: "Juno", ago: "6 h", type: "Ranked", tr: "−18" },
   { a: 0, army: "dr", stars: 1, pct: 47, th: 17, opp: "Rex", ago: "yesterday", type: "Ranked", tr: "−6" } ];
 const STAR = (n) => `<span class="bstars" aria-label="${n} stars">${[0, 1, 2].map((i) => `<i class="${i < n ? "on" : ""}">★</i>`).join("")}</span>`;
-const unit = (t, [n, c]) => `<span class="bu">${icon(t, n, 30)}<b class="num">${c}</b></span>`;
-const armyRow = (k) => { const A = ARMY[k]; return `<span class="barmy">${A.troops.map((x) => unit("troop", x)).join("")}<span class="bsep"></span>${A.spells.map((x) => unit("spell", x)).join("")}</span>`; };
-const armyFull = (k) => { const A = ARMY[k];
-  return `<div class="bfull"><div class="bfh">${Object.entries(A.heroes).map(([h, [e1, e2, pet]]) => `<span class="bhero">${icon("hero", h, 34)}<span class="bheq">${icon("equipment", e1, 22)}${icon("equipment", e2, 22)}${icon("pet", pet, 22)}</span></span>`).join("")}</div>
-    <div class="bfr">${A.troops.map((x) => unit("troop", x)).join("")}${unit("siege", [A.siege, 1])}</div><div class="bfr">${A.spells.map((x) => unit("spell", x)).join("")}</div>
-    <a class="bcopy" href="https://link.clashofclans.com/en?action=CopyArmy&army=${A.code}" target="_blank" rel="noopener">Copy army to the game</a></div>`; };
+const tile = (t, n, c) => `<span class="bt">${icon(t, n, 34)}<b class="num">${c}</b></span>`;
+// one battle opened: heroes in a row (each with its two pieces of equipment and pet under it), then troops | spells side by side
+const armyFull = (b) => { const A = ARMY[b.army];
+  return `<div class="bfull">
+    <div class="blab">Heroes</div><div class="bheroes">${Object.entries(A.heroes).map(([h, [e1, e2, pet]]) => `<span class="bh1">${icon("hero", h, 40)}<span class="bheq">${icon("equipment", e1, 22)}${icon("equipment", e2, 22)}${icon("pet", pet, 22)}</span></span>`).join("")}</div>
+    <div class="bgrid"><div><div class="blab">Troops</div><div class="btiles">${A.troops.map(([n, c]) => tile("troop", n, c)).join("")}${tile("siege", A.siege, 1)}</div></div>
+      <div><div class="blab">Spells</div><div class="btiles">${A.spells.map(([n, c]) => tile("spell", n, c)).join("")}</div></div></div>
+    <div class="bact"><a class="bcopy" href="https://link.clashofclans.com/en?action=CopyArmy&army=${A.code}" target="_blank" rel="noopener">Copy army</a><small>${A.name} · ${b.ago} ago</small></div></div>`; };
 function battles(v) {
   const wp = [...v.querySelectorAll("h2")].find((x) => x.textContent.trim() === "War performance")?.closest(".card");
   if (!wp || v.querySelector(".battc")) return;
-  const att = BATTLES.filter((b) => b.a), def = BATTLES.filter((b) => !b.a);
+  const att = BATTLES.filter((b) => b.a), def = BATTLES.filter((b) => !b.a), t3 = att.filter((b) => b.stars === 3).length;
   const use = Object.keys(ARMY).map((k) => { const l = att.filter((b) => b.army === k); return { k, n: l.length, t3: l.filter((b) => b.stars === 3).length }; }).filter((x) => x.n).sort((a, b) => b.n - a.n);
-  const row = (b, i) => `<div class="brow" data-b="${i}"><span class="bres">${STAR(b.stars)}<small class="num">${b.pct}%</small></span>
-    <span class="bmid"><span class="bopp">${icon("building", "Town Hall " + b.th, 22)}<b>${b.opp}</b><small>${ARMY[b.army].name}</small></span>${armyRow(b.army)}</span>
-    <span class="bend"><small class="num">${b.tr}</small><small>${b.ago}</small></span></div><div class="bdet" data-d="${i}" hidden>${armyFull(b.army)}</div>`;
+  const head = `<div class="bthead"><span>Result</span><span class="r">%</span><span>Opponent</span><span class="r">Trophies</span><span></span></div>`;
+  const row = (b, i) => `<button type="button" class="brow" data-b="${i}" aria-expanded="false">${STAR(b.stars)}<span class="num r">${b.pct}%</span>
+    <span class="bopp">${icon("building", "Town Hall " + b.th, 20)}<span><b>${b.opp}</b><small>${ARMY[b.army].name} · ${b.ago}</small></span></span>
+    <span class="num r btr ${b.tr.startsWith("+") ? "up" : "dn"}">${b.tr}</span><span class="bchev" aria-hidden="true">›</span></button><div class="bdet" data-d="${i}" hidden>${armyFull(b)}</div>`;
   const pb = wp.closest(".pgrid")?.querySelector(".pcol:not(.pa)");
-  (pb ? pb : wp).insertAdjacentHTML(pb ? "afterbegin" : "afterend", `<section class="card battc"><div class="card-h"><h2>Battles</h2><small style="color:var(--muted)">ranked · not part of war stats</small></div>
-    <div class="wform num"><div class="wf"><b>${att.length}</b><span>Attacks</span><small>last 24 hours</small></div><div class="wf"><b>${Math.round(att.filter((b) => b.stars === 3).length / att.length * 100)}%</b><span>Three stars</span><small>${att.filter((b) => b.stars === 3).length} of ${att.length}</small></div>
-      <div class="wf"><b>${def.filter((b) => b.stars < 3).length} of ${def.length}</b><span>Defenses held</span><small>not 3-starred</small></div><div class="wf"><b>+67</b><span>Trophies</span><small>today</small></div></div>
-    <h3 class="bh">Armies used</h3>${use.map((u) => `<div class="buse"><span class="bopp"><b>${ARMY[u.k].name}</b><small class="num">${u.n} attack${u.n > 1 ? "s" : ""} · 3★ in ${u.t3}</small></span>${armyRow(u.k)}</div>`).join("")}
-    <div class="seg bseg" role="tablist"><button type="button" class="on" data-bt="a" role="tab" aria-selected="true">Attacks</button><button type="button" data-bt="d" role="tab" aria-selected="false">Defenses</button></div>
-    <div class="blist" data-l="a">${att.map((b) => row(b, BATTLES.indexOf(b))).join("")}</div><div class="blist" data-l="d" hidden>${def.map((b) => row(b, BATTLES.indexOf(b))).join("")}</div>
-    <div class="gfoot">Tap a battle for heroes, equipment and the copy link. Demo data.</div></section>`);
+  (pb ? pb : wp).insertAdjacentHTML(pb ? "afterbegin" : "afterend", `<section class="card battc"><div class="card-h"><h2>Battles</h2><small style="color:var(--muted)">ranked · not in war stats</small></div>
+    <div class="bsum num"><div><b>${att.length}</b><small>attacks today</small></div><div><b>${Math.round(t3 / att.length * 100)}%</b><small>three stars</small></div><div><b>${def.filter((b) => b.stars < 3).length}/${def.length}</b><small>defenses held</small></div></div>
+    <div class="seg bseg" role="tablist"><button type="button" class="on" data-bt="a" role="tab" aria-selected="true">Attacks</button><button type="button" data-bt="d" role="tab" aria-selected="false">Defenses</button><button type="button" data-bt="u" role="tab" aria-selected="false">Armies</button></div>
+    <div class="blist" data-l="a">${head}${att.map((b) => row(b, BATTLES.indexOf(b))).join("")}</div>
+    <div class="blist" data-l="d" hidden>${head}${def.map((b) => row(b, BATTLES.indexOf(b))).join("")}</div>
+    <div class="blist" data-l="u" hidden><div class="buhead"><span>Army</span><span class="r">Attacks</span><span class="r">3★</span></div>${use.map((u) => `<div class="buse"><b>${ARMY[u.k].name}</b><span class="num r">${u.n}</span><span class="num r">${Math.round(u.t3 / u.n * 100)}%</span></div>`).join("")}</div>
+    <div class="gfoot">Tap a battle to see the army. Demo data.</div></section>`);
 }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-bt]"); if (t) { const c = t.closest(".battc"); c.querySelectorAll("[data-bt]").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); }); c.querySelectorAll(".blist").forEach((l) => l.hidden = l.dataset.l !== t.dataset.bt); return; }
-  const r = e.target.closest(".brow"); if (r) { const d = r.parentElement.querySelector(`[data-d="${r.dataset.b}"]`); if (d) { d.hidden = !d.hidden; r.classList.toggle("open", !d.hidden); } } });
+  const r = e.target.closest(".brow"); if (r) { const d = r.parentElement.querySelector(`[data-d="${r.dataset.b}"]`); if (d) { d.hidden = !d.hidden; r.setAttribute("aria-expanded", !d.hidden); } } });
 document.addEventListener("click", (e) => { const b = e.target.closest(".dbtn"); if (!b) return; const w = b.closest(".card").querySelector(".dwhy"); if (w) { w.hidden = false; w.textContent = b.dataset.w; } });
 new MutationObserver(() => { const v = document.getElementById("view-player"); if (v && v.querySelector(".strip")) enhance(v); }).observe(document.body, { childList: true, subtree: true });
 })();

@@ -325,6 +325,12 @@
   .donor { position: relative; overflow: hidden; }
   .donor b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .donor .val { display: flex; gap: 4px; font-size: 13px; }
+  /* clan sections as a sub-menu under Clan in the PC side menu; the page head and the section tabs go away there */
+  .csub { display: none; }
+  body.n3 .csub { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 8px 23px; padding-left: 10px; border-left: 1px solid var(--line); }
+  body.n3 .csub a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 9px; font: 600 13.5px/1.2 var(--font); color: var(--ink2); text-decoration: none; }
+  body.n3 .csub a:hover { background: #f3f6fa; } body.n3 .csub a[aria-current] { background: #eef3fc; color: var(--primary); }
+  body.n3 #clanHead, body.n3 #csec { display: none !important; }
   /* top loot (same rows as donors) */
   .lseg { margin: 0 0 10px; } .lseg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; } .rdot.g { background: #e2b335; } .rdot.e { background: #c24fd0; } .rdot.d { background: #3f3550; }
@@ -1765,7 +1771,13 @@ addEventListener("resize", lay); lay();
 const SEC = [["clan", "Clan"], ["activity", "Activity"], ["history", "History"], ["war", "Wars"], ["compare", "Compare"]];
 function markSec(view) {
   const s = $("csec"); s.hidden = view === "player";
-  s.innerHTML = SEC.map(([v, t]) => `<a href="#${v}" data-sec="${v}" ${v === view ? 'aria-current="page"' : ""}>${t}${v === "history" && ME.can_edit && PENDING ? `<span class="cnt hot">${PENDING}</span>` : ""}</a>`).join("");
+  const items = SEC.map(([v, t]) => `<a href="#${v}" data-sec="${v}" ${v === view ? 'aria-current="page"' : ""}>${t}${v === "history" && ME.can_edit && PENDING ? `<span class="cnt hot">${PENDING}</span>` : ""}</a>`).join("");
+  s.innerHTML = items;
+  // on PC the clan sections live in the side menu, right under "Clan"
+  let sub = document.getElementById("csub");
+  if (!sub) { const clanLink = document.querySelector('nav.tabs a[href="clan.html"]'); if (clanLink) { sub = document.createElement("div"); sub.id = "csub"; sub.className = "csub"; sub.setAttribute("aria-label", "Clan sections"); clanLink.after(sub);
+    sub.onclick = (e) => { const a = e.target.closest("[data-sec]"); if (!a) return; e.preventDefault(); if (!a.hasAttribute("aria-current") || view === "player") go(a.dataset.sec); }; } }
+  if (sub) sub.innerHTML = items;
 }
 $("csec").onclick = (e) => { const a = e.target.closest("[data-sec]"); if (!a) return; e.preventDefault(); if (!a.hasAttribute("aria-current")) go(a.dataset.sec); };
 

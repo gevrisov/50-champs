@@ -965,6 +965,12 @@ body.kviewing .kgrid,body.kviewing .ksecs{display:none!important}
 @media (min-width:900px){.khead,.kc summary{grid-template-columns:44px minmax(0,1fr) 96px 120px 16px!important;grid-template-areas:"b n m p v"!important}}
 @media (max-width:899.98px){.kn small .kli img{width:18px;height:18px}.kn small{overflow:hidden}}
 @media (max-width:560px){.kn small .kcn{display:none}}
+
+/* closed: flag, labels, war status. open: flag and country (labels and war status are inside) */
+.kn small .kcn{display:none!important}.kn small .kli{margin-left:4px}.kn small .kfq em{margin:0 5px}
+.kc[open] .kn small .kcn{display:inline!important}.kc[open] .kn small .kli,.kc[open] .kn small .kfq{display:none}
+.kdw{color:var(--ink2)}.kdw img{width:20px!important;height:20px!important}
+.kn small .kfq em{margin:0 4px 0 2px!important}
 </style></main>
 </div>
 <script>
@@ -1019,7 +1025,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-t]
     const w = why(c), ic = A.icon;
     return `<details class="kc" data-i="${c.i}"><summary>
       <span class="kb">${BD[c.b]}<i class="num">${c.lvl}</i></span>
-      <span class="kn"><b>${esc(c.n)}</b><small><img src="${flag(c.c)}" alt="${esc(c.c)}" title="${esc(c.c)}"><span class="kcn">${esc(c.c)}</span><em>·</em>${FR[c.f]}<span class="kli">${c.lab.map((l) => `<img src="${A.label[l]}" alt="${esc(l)}" title="${esc(l)}">`).join("")}</span></small>${w ? `<small class="kno">${w}</small>` : ""}</span>
+      <span class="kn"><b>${esc(c.n)}</b><small><img src="${flag(c.c)}" alt="${esc(c.c)}" title="${esc(c.c)}"><span class="kcn">${esc(c.c)}</span><span class="kli">${c.lab.map((l) => `<img src="${A.label[l]}" alt="${esc(l)}" title="${esc(l)}">`).join("")}</span><span class="kfq"><em>·</em>${FR[c.f]}</span></small>${w ? `<small class="kno">${w}</small>` : ""}</span>
       <span class="km num" title="${c.m} of 50 members">${c.m}/50</span>
       <span class="kp num"><img src="${ic.trophy}" alt="">${c.pts.toLocaleString("en-US")}</span>
 ${CHEV}</summary>
@@ -1028,7 +1034,7 @@ ${CHEV}</summary>
         <div><img src="${ic.war_star}" alt=""><b class="num">${c.streak}</b><small>Win streak</small></div>
         <div><img src="${A.cwl[c.lg]}" alt=""><b>${c.lg.replace(/(I+)$/, " $1")}</b><small>CWL</small></div>
         <div title="Town Hall ${c.req} or higher can join"><img src="${A.th[c.req] || ""}" alt=""><b>TH${c.req}+</b><small>Min Town Hall</small></div></div>
-        <div class="kdl">${c.lab.map((l) => `<span><img src="${A.label[l]}" alt="">${esc(l)}</span>`).join("")}</div>
+        <div class="kdl">${c.lab.map((l) => `<span><img src="${A.label[l]}" alt="">${esc(l)}</span>`).join("")}<span class="kdw"><img src="${ic.clash_sword}" alt="">Wars: ${FR[c.f]}</span></div>
         <p class="kdn">${c.type === "open" ? "Anyone can join" : c.type === "inviteOnly" ? "Invite only: send a request in the game" : "Closed to new members"} · ${c.log ? "Public war log" : "Private war log"}${c.fam ? " · Family friendly" : ""}${c.rtr ? " · " + c.rtr.toLocaleString("en-US") + " trophies needed" : ""}</p>
         <div class="kda"><button type="button" class="btn pri" data-view="${c.i}">View clan</button><a class="btn" href="https://link.clashofclans.com/en?action=OpenClanProfile&tag=${encodeURIComponent(c.tag.slice(1))}" target="_blank" rel="noopener">Open in game</a><button type="button" class="btn" data-copy="${c.tag}">Copy ${c.tag}</button></div></div></details>`;
   }

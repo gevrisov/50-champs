@@ -684,6 +684,19 @@ body.n3 nav.tabs .brand{display:none!important}
 
 @media (max-width: 899.98px) { .rbars { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); } }
 .whc small { margin-bottom: 10px !important; }
+/* results: one equal tile per war, newest on the right */
+.rtiles { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; max-width: 620px; }
+.rt { height: 28px; border-radius: 7px; display: grid; place-items: center; font: 800 11px/1 var(--font); cursor: default; background: #e8eefa; color: var(--primary); }
+.rt.l { background: #fbe9ea; color: var(--red); }
+.rt.d { background: #eef1f5; color: var(--ink2); }
+.rt:last-child { box-shadow: inset 0 0 0 1.5px currentColor; }
+/* month labels get their own line, so the last war of a month and the first of the next are still split */
+#wlist .wmon { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 0 !important; }
+#wlist .whh + .wmon { border-top: 0; padding-top: 4px; }
+@media (max-width: 899.98px) { .rtiles { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; } }
+#wlist summary.whr::before { background: var(--primary); }
+#wlist summary.whr.l::before { background: var(--red); } #wlist summary.whr.d::before { background: #b9c4d3; }
+@media (min-width: 900px) { .whr .wres { color: var(--primary) !important; } .whr.l .wres { color: var(--red) !important; } .whr.d .wres { color: var(--ink2) !important; } }
 </style></head>
 <body>
 <div class="demo">Concept demo, test data</div>

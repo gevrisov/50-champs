@@ -561,12 +561,13 @@ body.n3 .pg .card h3 small { font: 600 12px/1 var(--font) !important; color: var
 
 /* War · Now: score and your target on top, the lists under them */
 body.n3 #p-now .cols { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  grid-template-areas: "score score target" "latest latest left"; }
+  grid-template-areas: "score score target" "lineup latest left"; }
 body.n3 #p-now .stackv { display: contents !important; }
 body.n3 #p-now .stackv:first-child > :nth-child(1) { grid-area: score; }
 body.n3 #p-now .stackv:first-child > :nth-child(2) { grid-area: target; display: flex; flex-direction: column; }
 body.n3 #p-now .stackv:first-child > :nth-child(2) .note { margin-top: auto !important; padding-top: 10px; }
-body.n3 #p-now .stackv:first-child > :nth-child(3) { grid-area: latest; }
+body.n3 #p-now .stackv:first-child > :nth-child(3) { grid-area: lineup; }
+body.n3 #p-now .stackv:first-child > :nth-child(4) { grid-area: latest; }
 body.n3 #p-now .stackv:nth-child(2) > :nth-child(1) { grid-area: left; display: flex; flex-direction: column; }
 body.n3 #p-now .stackv:nth-child(2) > :nth-child(1) > :last-child { margin-top: auto; }
 
@@ -756,6 +757,24 @@ body.n2 .top, body.n2 .ntop { padding-top: 10px; }
 .rtiles[data-n="50"], .rtiles[data-n="75"] { --c: 25; }
 @media (max-width: 899.98px) { .rtiles { --c: 10 !important; gap: 5px !important; } }
 .rt:last-child { box-shadow: none !important; }
+
+/* War · Now: lineup, Town Hall count of both clans from the highest TH down */
+.lineup .luh, .lineup .lu { display: grid; grid-template-columns: 22px minmax(0, 1fr) 56px minmax(0, 1fr) 22px; align-items: center; column-gap: 8px; }
+.lineup .luh { grid-template-columns: 1fr auto 1fr; font: 700 11px/1.2 var(--font); color: var(--ink2); margin-bottom: 6px; }
+.lineup .luh b { font: 700 12px/1.2 var(--font); color: var(--ink); } .lineup .luh b:last-child { text-align: right; } .lineup .luh span { text-align: center; }
+.lineup .lu { padding: 4px 0; }
+.lineup .lc { font: 800 14px/1 var(--font); text-align: center; } .lineup .lc.z { color: #c3ccd8; font-weight: 600; }
+.lineup .lb { height: 10px; border-radius: 5px; background: #f1f4f8; position: relative; overflow: hidden; }
+.lineup .lb i { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+.lineup .lb.l i { right: 0; background: var(--primary); } .lineup .lb.r i { left: 0; background: #c8323e; opacity: .75; }
+.lineup .lth { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.lineup .lth img { width: 26px; height: 26px; } .lineup .lth b { font: 700 12px/1 var(--font); color: var(--ink2); min-width: 14px; }
+.lineup .luf { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.lineup .luf > div { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 6px; text-align: center; }
+.lineup .luf > div + div { border-left: 1px solid var(--line); }
+.lineup .luf b { font: 800 16px/1 var(--font); } .lineup .luf b:first-child { color: var(--primary); text-align: right; } .lineup .luf b:last-child { color: #c8323e; text-align: left; }
+.lineup .luf small { font: 700 11px/1.2 var(--font); color: var(--ink2); }
+body.n3 #lineup { display: flex; flex-direction: column; } body.n3 #lineup .luf { margin-top: auto; }
 </style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style></head>
 <body>
 <div class="demo">Concept demo, test data</div>

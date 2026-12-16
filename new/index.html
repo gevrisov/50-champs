@@ -452,6 +452,24 @@ body.n3 .main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)!important}
 .don .v{font:800 14px/1 var(--font)!important}
 .don li.me{margin:2px 0 0!important;padding:9px 8px!important;border-top:0!important;background:#eef3fc!important;border-radius:10px}
 .war.slim{border-radius:18px}
+
+/* PC: one grid, rows line up and cards in a row share one height */
+body.n3 .main:has(#clanC:not([hidden])){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto auto auto;
+  grid-template-areas:"move move clan" "todo soon you" "feed feed donors";gap:12px!important;align-items:stretch!important}
+body.n3 .main:has(#clanC:not([hidden])):has(#todoSec[hidden]){grid-template-areas:"move move clan" "soon you donors" "feed feed feed"}
+body.n3 .main:has(#todoSec[hidden]) .feed{grid-template-columns:repeat(3,1fr)!important;grid-template-rows:repeat(2,auto)!important}
+body.n3 .main:has(#clanC:not([hidden])) :is(.left,.band,.sub,.col,#zone){display:contents!important}
+body.n3 .main:has(#clanC:not([hidden])) > * , body.n3 .main:has(#clanC:not([hidden])) section{align-self:stretch!important;margin:0!important}
+body.n3 #move{grid-area:move;display:flex;flex-direction:column;justify-content:center}body.n3 #war{grid-area:war}body.n3 #todoSec{grid-area:todo}body.n3 #soon{grid-area:soon}
+body.n3 #you{grid-area:you;display:flex;flex-direction:column}body.n3 #feedSec{grid-area:feed}body.n3 #clanC{grid-area:clan;display:flex;flex-direction:column}body.n3 #donors{grid-area:donors}
+body.n3 #clanC,body.n3 #donors{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:18px!important;padding:14px!important;box-shadow:none}
+body.n3 #you .hfacts{flex:1}
+body.n3 #move{justify-content:flex-start!important;padding-bottom:0!important;overflow:hidden}
+body.n3 #move > #war{margin:auto -16px 0!important;padding-top:0;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background:none!important;position:relative;top:0}
+body.n3 #move > .act{margin-bottom:16px!important}
+body.n3 #donL li:nth-child(4),body.n3 #donL li:nth-child(5){display:none}
+body.n3 #todoSec,body.n3 #feedSec{display:flex;flex-direction:column}
+body.n3 #soonL .ev:nth-child(n+4){display:none}body.n3 .feed li{padding:9px 0!important}body.n3 .feed{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(3,1fr);grid-template-columns:1fr 1fr;column-gap:28px;flex:1;align-content:stretch}body.n3 .feed li{align-self:center}body.n3 .feed::before{display:none}body.n3 .feed li{break-inside:avoid}
 </style></head>
 <body>
 <div class="demo">Concept demo, test data
@@ -547,7 +565,7 @@ function war() {
 
 
 function move() {
-  const m = $("move");
+  const m = $("move"); { const w = $("war"); if (w && w.parentElement === m) $("band").appendChild(w); }
   const M = {
     battle: `<div class="tgt"><h1>Hit #2 <em>Raven</em></h1></div><p>Your planned target: <strong>TH17, attacked once for 1 star.</strong> Kira also has an attack left on it, so go first.</p>
       <div class="act"><a class="go" href="#">Open on the map</a><span class="pips"><i></i><i></i>2 attacks left</span></div>`,
@@ -709,6 +727,7 @@ function layout() {
   $("c2").hidden = n === 1 || !$("c2").querySelector(":scope > :not([hidden])");
   $("c3").hidden = n < 3;
   zone.hidden = ![...zone.children].some((c) => !c.hidden);
+  if (n === 3 && present("clanC")) $("move").appendChild($("war"));
   fitNames();
 }
 // clan names stay on one line exactly as written ("E L I T E S" must never break); long ones get smaller instead

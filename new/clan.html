@@ -2414,14 +2414,14 @@ css.textContent += `
 .bfhd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;background:#fff;border-bottom:1px solid #d5dce6}.bfhd b{font-size:13.5px}.bfhd small{display:none}
 .bcopy{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:9px;background:var(--accent,#2451b3);color:#fff;font-weight:650;font-size:12.5px;text-decoration:none;flex:none}
 .bsec{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:start;padding:7px 10px}.bsec+.bsec{border-top:1px solid #e3e8ef}
-.blab{font-size:11.5px;font-weight:700;padding-top:6px}.blab small{display:block;font-weight:500;color:var(--muted);font-size:10.5px;margin-top:3px}
-.bcap{display:grid;gap:3px;width:56px}.bcap .num{font-size:11.5px;font-weight:700;color:var(--text,#17243a)}.bcap i{font-style:normal;font-weight:500;color:var(--muted)}.bcbar{height:4px;border-radius:2px;background:#e1e6ee;overflow:hidden}.bcbar i{display:block;height:100%;background:#7c8ba1}.bcap.full .bcbar i{background:var(--ok,#2f8a5b)}
+.blab{font-size:11.5px;font-weight:700;padding-top:6px;min-width:0}.blab small{display:grid;gap:1px;font-weight:500;color:var(--muted);font-size:10.5px;margin-top:2px}
+.bcap{display:flex;gap:4px;align-items:baseline;line-height:1.3;white-space:nowrap}.bcap em{font-style:normal;font-weight:500;color:var(--muted)}.bcap .num{font-size:10.5px;font-weight:700;color:#7c8ba1}.bcap.full .num{color:var(--ok,#2f8a5b)}.bdiv{width:1px;align-self:stretch;background:#d5dce6;margin:2px 2px}
 .bheroes{display:flex;flex-wrap:wrap;gap:5px}
 .bhc{display:inline-flex;align-items:center;gap:4px;padding:3px 5px 3px 3px;border:1px solid #d5dce6;border-radius:10px;background:#fff}.bhi{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#eef2f8}
 .bheq{display:flex;gap:2px}.bm{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#f1ecfb;border:1px solid #ddd0f4}.bm.pet{background:#eef6f0;border-color:#cfe6d7}
 .bcells{display:flex;flex-wrap:wrap;gap:4px}
 .bc{display:grid;justify-items:center;gap:1px;width:42px;padding:3px 0 2px;border:1px solid #d5dce6;border-radius:8px;background:#fff}.bci{display:grid;place-items:center;width:32px;height:32px}.bc b{font:700 11px/1 inherit;color:var(--muted)}
-@media(max-width:560px){.bfacts{flex-wrap:nowrap}.bf{padding:6px 8px}.bfacts .bloot{gap:7px;font-size:12.5px}.bf b{font-size:12.5px}.bf.bwhen2{flex:none}.brow{grid-template-columns:26px minmax(0,1fr) 52px auto 40px 8px;column-gap:7px}.bth coc-icon{--coc-size:24px!important;width:24px!important;height:24px!important}.bnm{font-size:14px}.bago{font-size:11.5px}.brow .bstars{font-size:14px}.bpct{font-size:14px}.bsec{grid-template-columns:1fr;gap:4px}.blab{padding-top:0;display:flex;align-items:center;gap:8px}.blab small{display:inline-flex;margin:0}}
+@media(max-width:560px){.bfacts{flex-wrap:nowrap}.bf{padding:6px 8px}.bfacts .bloot{gap:7px;font-size:12.5px}.bf b{font-size:12.5px}.bf.bwhen2{flex:none}.brow{grid-template-columns:26px minmax(0,1fr) 52px auto 40px 8px;column-gap:7px}.bth coc-icon{--coc-size:24px!important;width:24px!important;height:24px!important}.bnm{font-size:14px}.bago{font-size:11.5px}.brow .bstars{font-size:14px}.bpct{font-size:14px}.bsec{grid-template-columns:1fr;gap:4px}.blab{padding-top:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.blab small{display:inline-flex;gap:8px;margin:0}}
 `;
 document.head.appendChild(css);
 
@@ -2462,13 +2462,13 @@ function enhance(v) {
 const H4 = { "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Spirit Fox"], "Archer Queen": ["Magic Mirror", "Frozen Arrow", "Unicorn"],
   "Grand Warden": ["Fireball", "Eternal Tome", "Electro Owl"], "Royal Champion": ["Electro Boots", "Rocket Spear", "Phoenix"] };
 const ARMY = {
-  rr: { name: "Root Rider smash", heroes: H4, troops: [["Root Rider", 10], ["Valkyrie", 12], ["Wall Breaker", 4], ["Headhunter", 2]], spells: [["Rage Spell", 3], ["Freeze Spell", 2], ["Overgrowth Spell", 1]], siege: "Wall Wrecker", code: "u10x110-6x10-4x5-2x82s3x2-2x5-1x110" },
-  dr: { name: "Dragon Rider", heroes: { ...H4, "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Unicorn"] }, troops: [["Dragon Rider", 9], ["Balloon", 4], ["Baby Dragon", 2]], spells: [["Rage Spell", 4], ["Freeze Spell", 3]], siege: "Battle Blimp", code: "u9x95-4x6-2x23s4x2-3x5" },
+  rr: { name: "Root Rider smash", heroes: H4, troops: [["Root Rider", 10], ["Valkyrie", 12], ["Wall Breaker", 4], ["Headhunter", 2]], spells: [["Rage Spell", 3], ["Freeze Spell", 2], ["Overgrowth Spell", 1]], siege: "Wall Wrecker", cc: [["Electro Titan", 1], ["Headhunter", 3]], ccs: [["Freeze Spell", 1], ["Rage Spell", 1]], code: "u10x110-6x10-4x5-2x82s3x2-2x5-1x110" },
+  dr: { name: "Dragon Rider", heroes: { ...H4, "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Unicorn"] }, troops: [["Dragon Rider", 9], ["Balloon", 4], ["Baby Dragon", 2]], spells: [["Rage Spell", 4], ["Freeze Spell", 3]], siege: "Battle Blimp", cc: [["Dragon Rider", 2]], ccs: [["Rage Spell", 1], ["Freeze Spell", 1]], code: "u9x95-4x6-2x23s4x2-3x5" },
   mix: { name: "Hybrid", heroes: { "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Spirit Fox"], "Archer Queen": ["Magic Mirror", "Frozen Arrow", "Unicorn"], "Grand Warden": ["Fireball", "Eternal Tome", "Electro Owl"], "Royal Champion": ["Electro Boots", "Rocket Spear", "Phoenix"] },
     troops: [["Miner", 12], ["Hog Rider", 10], ["Healer", 5], ["Bowler", 3], ["Wizard", 4], ["Baby Dragon", 2], ["Headhunter", 2], ["Ice Golem", 1], ["Wall Breaker", 4], ["Yeti", 1]],
-    spells: [["Rage Spell", 2], ["Healing Spell", 2], ["Freeze Spell", 1], ["Poison Spell", 1], ["Bat Spell", 1]], siege: "Log Launcher", cc: [["Electro Titan", 1], ["Headhunter", 1]], ccs: [["Freeze Spell", 1]], code: "u12x24-10x11-5x6s2x2-2x1-1x5" },
-  duo: { name: "Super Archer blimp", heroes: { "Archer Queen": ["Magic Mirror", "Frozen Arrow", "Unicorn"], "Grand Warden": ["Fireball", "Eternal Tome", ""] }, troops: [["Archer", 22], ["Balloon", 8]], spells: [["Invisibility Spell", 3], ["Rage Spell", 2]], siege: "Battle Blimp", code: "u22x1-8x6s3x35-2x2" },
-  ed: { name: "E-Drag spam", heroes: H4, troops: [["Electro Dragon", 11], ["Balloon", 3]], spells: [["Lightning Spell", 6], ["Rage Spell", 2]], siege: "Stone Slammer", code: "u11x59-3x6s6x0-2x2" } };
+    spells: [["Rage Spell", 2], ["Healing Spell", 2], ["Freeze Spell", 1], ["Poison Spell", 1], ["Bat Spell", 1]], siege: "Log Launcher", cc: [["Electro Titan", 1], ["Headhunter", 3]], ccs: [["Freeze Spell", 1], ["Poison Spell", 1]], code: "u12x24-10x11-5x6s2x2-2x1-1x5" },
+  duo: { name: "Super Archer blimp", heroes: { "Archer Queen": ["Magic Mirror", "Frozen Arrow", "Unicorn"], "Grand Warden": ["Fireball", "Eternal Tome", ""] }, troops: [["Archer", 22], ["Balloon", 8]], spells: [["Invisibility Spell", 3], ["Rage Spell", 2]], siege: "Battle Blimp", cc: [["Balloon", 10]], ccs: [["Invisibility Spell", 3]], code: "u22x1-8x6s3x35-2x2" },
+  ed: { name: "E-Drag spam", heroes: H4, troops: [["Electro Dragon", 11], ["Balloon", 3]], spells: [["Lightning Spell", 6], ["Rage Spell", 2]], siege: "Stone Slammer", cc: [["Electro Dragon", 1], ["Balloon", 4]], ccs: [["Freeze Spell", 3]], code: "u11x59-3x6s6x0-2x2" } };
 // mode: ranked (league battles, incl. legend) or village (regular Battles, no trophies). dur in seconds; loot [gold, elixir, dark]
 // mode: ranked (league battles, incl. legend) or village (regular Battles, no trophies). dur in seconds; loot [gold, elixir, dark]
 const BATTLES = [
@@ -2493,19 +2493,20 @@ const lootRow = (l, def) => l.some((x) => x) ? `<span class="bloot${def ? " lost
 const SPACE = { "Root Rider": 20, "Valkyrie": 8, "Wall Breaker": 2, "Headhunter": 6, "Dragon Rider": 25, "Balloon": 5, "Baby Dragon": 10, "Electro Dragon": 30, "Miner": 6, "Hog Rider": 5,
   "Healer": 14, "Bowler": 6, "Wizard": 4, "Ice Golem": 15, "Yeti": 18, "Archer": 1, "Electro Titan": 32,
   "Rage Spell": 2, "Freeze Spell": 1, "Overgrowth Spell": 2, "Lightning Spell": 1, "Healing Spell": 2, "Poison Spell": 1, "Bat Spell": 1, "Invisibility Spell": 1 };
-const CAPS = { troops: 320, spells: 11, cc: 50, ccs: 3 };
+const CAPS = { troops: 320, spells: 11, cc: 50, ccs: 3, siege: 1 };
 const used = (l) => (l || []).reduce((s, [n, c]) => s + (SPACE[n] || 0) * c, 0);
-const capTag = (u, m) => `<span class="bcap${u >= m ? " full" : ""}"><span class="num">${u}<i>/${m}</i></span><span class="bcbar"><i style="width:${Math.min(100, Math.round(u / m * 100))}%"></i></span></span>`;
+const capTag = (u, m, lab = "") => `<span class="bcap${u >= m ? " full" : ""}">${lab ? `<em>${lab}</em>` : ""}<span class="num">${u}/${m}</span></span>`;
 // opened battle: one framed panel, every section full width; only what was really in the army is shown, so nothing sits empty
 const cell = (t, n, c) => `<span class="bc" title="${n}"><span class="bci">${icon(t, n, 30)}</span><b class="num">×${c}</b></span>`;
 const armyFull = (b) => { const A = ARMY[b.army], units = A.troops.reduce((s, x) => s + x[1], 0), sp = A.spells.reduce((s, x) => s + x[1], 0);
   const sec = (lab, extra, body) => `<div class="bsec"><div class="blab">${lab}${extra ? `<small>${extra}</small>` : ""}</div>${body}</div>`;
   const cc = [...(A.cc || []).map(([n, c]) => cell("troop", n, c)), ...(A.ccs || []).map(([n, c]) => cell("spell", n, c))];
+  const ccCap = `${capTag(A.siege ? 1 : 0, CAPS.siege, "SM")}${capTag(used(A.cc), CAPS.cc, "CC")}${capTag(used(A.ccs), CAPS.ccs, "CC sp.")}`;
   return `<div class="bfull">
     ${sec("Heroes", Object.keys(A.heroes).length, `<div class="bheroes">${Object.entries(A.heroes).map(([h, g]) => `<div class="bhc" title="${h}"><span class="bhi">${icon("hero", h, 32)}</span>${g.some(Boolean) ? `<span class="bheq">${g.slice(0, 2).filter(Boolean).map((e) => `<span class="bm">${icon("equipment", e, 20)}</span>`).join("")}${g[2] ? `<span class="bm pet">${icon("pet", g[2], 20)}</span>` : ""}</span>` : ""}</div>`).join("")}</div>`)}
     ${sec("Troops", capTag(used(A.troops), CAPS.troops), `<div class="bcells">${A.troops.map(([n, c]) => cell("troop", n, c)).join("")}</div>`)}
     ${sec("Spells", capTag(used(A.spells), CAPS.spells), `<div class="bcells">${A.spells.map(([n, c]) => cell("spell", n, c)).join("")}</div>`)}
-    ${A.siege || cc.length ? sec("Siege · CC", cc.length ? capTag(used(A.cc), CAPS.cc) : "", `<div class="bcells">${A.siege ? cell("siege", A.siege, 1) : ""}${cc.join("")}</div>`) : ""}</div>`; };
+    ${A.siege || cc.length ? sec("Siege · CC", ccCap, `<div class="bcells">${A.siege ? cell("siege", A.siege, 1) + `<span class="bdiv"></span>` : ""}${cc.join("")}</div>`) : ""}</div>`; };
 function battles(v) {
   const wp = [...v.querySelectorAll("h2")].find((x) => x.textContent.trim() === "War performance")?.closest(".card");
   if (!wp || v.querySelector(".battc")) return;

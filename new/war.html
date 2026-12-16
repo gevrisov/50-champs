@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="robots" content="noindex"><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member"}catch(e){}</script>
+<head><meta name="robots" content="noindex"><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>War · 50 Champs</title>
@@ -1582,12 +1582,27 @@ document.getElementById("elx-scrim").onclick = close;
 
 })();</script><!--/elix-->
 <script id="drole">// Demo only: view the site as Leadership or as a Member. One choice for all pages, kept in this browser.
+// A player without a clan (chosen on Home) gets "Find a clan" as his Clan section on every page.
+(function () {
+  const noclan = !!window.__NOCLAN;
+  if (!document.getElementById("phase")) {
+    document.querySelectorAll("nav.tabs .dot").forEach((d) => { if (noclan) d.hidden = true; });
+    if (noclan && /clan\.html$/.test(location.pathname) && !location.hash.includes("player")) { location.replace("find.html"); return; }
+    document.querySelectorAll('nav.tabs a[href="war.html"]').forEach((a) => a.classList.toggle("off", noclan));
+    document.querySelectorAll('nav.tabs a[href="clan.html"]').forEach((a) => { if (noclan) a.setAttribute("href", "find.html"); });
+    if (/find\.html$/.test(location.pathname)) document.querySelectorAll('nav.tabs a[href="find.html"], nav.tabs a[href="clan.html"]').forEach((a) => a.setAttribute("aria-current", "page"));
+  } else {
+    // Home: start in the situation chosen last time when it was "no clan"
+    const ph = document.getElementById("phase"); if (noclan && ph.value !== "noclan") { ph.value = "noclan"; ph.dispatchEvent(new Event("change")); }
+  }
+})();
 (function () {
   let r = "lead"; try { if (localStorage.getItem("demoRole") === "member") r = "member"; } catch (e) {}
   const save = (v) => { try { localStorage.setItem("demoRole", v); } catch (e) {} };
   const paint = (v) => {
     document.body.classList.toggle("role-member", v === "member");
-    document.querySelectorAll(".acct .an small").forEach((s) => { if (/^(Co-Leader|Member)$/.test(s.textContent.trim())) s.textContent = v === "member" ? "Member" : "Co-Leader"; });
+    const nc = !!window.__NOCLAN;
+    if (!document.getElementById("phase")) document.querySelectorAll(".acct .an small").forEach((s) => { if (/^(Co-Leader|Member|No clan)$/.test(s.textContent.trim())) s.textContent = nc ? "No clan" : v === "member" ? "Member" : "Co-Leader"; });
     document.dispatchEvent(new CustomEvent("demorole", { detail: v }));
   };
   const home = document.getElementById("role");

@@ -410,6 +410,48 @@ html.swiping, html.swiping body { overflow-x: clip; touch-action: pan-y; }
 /* five tabs fit a phone without cutting the last one */
 @media (max-width: 480px) { .seg button, .csec a, .ptabs a, .ptabs button { padding: 0 8px !important; font-size: 13px !important; } }
 .seg button[hidden], .ptabs button[hidden] { display: none !important; }
+</style><style>
+/* ===== Home in the Clan page's design ===== */
+body.n3 .wrap{max-width:1500px!important;margin:0!important;padding:24px 24px 0!important}body.n3 .main{padding-top:0!important}
+body.n3 .main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)!important}
+.main,.left,.band,.sub,body.n3 .band,body.n3 .sub,body.n3 .col,.col{gap:12px!important}
+#todoSec,#feedSec,.move{background:var(--card);border:1px solid var(--line);border-radius:18px}
+#todoSec,#feedSec,.card.mod{padding:14px!important}
+.move{padding:16px!important}
+.move h1,body.n3 .move h1,.tgt h1,body.n3 .tgt h1{font:800 26px/1.1 var(--font)!important;font-stretch:100%!important;letter-spacing:0!important}
+.move p{font-size:14px;margin-top:6px;line-height:1.45}
+.move .act{margin-top:12px!important;gap:10px}
+.move .act .go,.move .act .btn,.move .act a.btn,.move .act button{display:inline-flex!important;align-items:center;height:38px!important;min-height:0!important;padding:0 14px!important;border-radius:11px!important;font:650 14px/1 var(--font)!important}
+.mod>h3{display:flex!important;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px!important;font:700 16px/1.2 var(--font)!important;font-stretch:100%!important}
+.mod>h3 small{font:600 12px/1 var(--font)!important;color:var(--ink2)}
+.todo .row{padding:10px 0;gap:10px}.todo .row b{font-size:14px;font-weight:700;line-height:1.3}.todo .row small{font-size:12px;line-height:1.35}
+.todo .row .btn,.todo .row button{height:32px!important;min-height:0!important;padding:0 12px!important;border-radius:9px!important;font:650 13px/1 var(--font)!important;border:0!important;background:#e8eefa!important;color:var(--primary)!important}
+.feed li{padding:6px 0}.feed .t{font-size:14px;line-height:1.35}.feed .t small{font-size:12px}.feed time{font-size:11px;font-weight:600}
+.ev{padding:10px 0}.ev b,.ev .eh b{font-size:14px;font-weight:700}.ev small{font-size:12px}.ev .when{font:700 13px/1.2 var(--font)!important}
+.ev .ic.art,.ev .ic.art img{width:28px!important;height:28px!important}
+.hfacts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+.hfacts>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px;min-width:0}
+.hfacts>div+div{border-left:1px solid var(--line)}
+.hfacts b{display:inline-flex;align-items:center;gap:5px;font:800 20px/1.15 var(--font);white-space:nowrap}
+.hfacts b img{width:20px;height:20px}
+.hfacts small{font:700 11px/1.2 var(--font);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hfacts.f4{grid-auto-flow:row;grid-template-columns:1fr 1fr;padding:0}
+.hfacts.f4>div{padding:10px 6px}.hfacts.f4>div:nth-child(odd){border-left:0}.hfacts.f4>div:nth-child(n+3){border-top:1px solid var(--line)}
+.hclan{display:grid!important;gap:0!important}.hclan .wdl{height:6px;margin:10px 0}
+.wdl .w{background:var(--green)!important}.wdl .d{background:#b9c4d3!important}.wdl .l{background:var(--red)!important}
+.hfacts.hplain{border-bottom:0;padding:6px 0 0}.hfacts.hplain b{font:650 13px/1.2 var(--font)}
+.clanhd{grid-template-columns:52px minmax(0,1fr)!important;margin-bottom:12px!important}
+.clanhd .ci b{font:800 20px/1.15 var(--font)!important;letter-spacing:.22em}
+.clanhd .ci small{font-size:12px!important;letter-spacing:0}
+.don li{grid-template-columns:24px minmax(0,1fr) auto!important;padding:9px 2px!important;border-top:1px solid var(--line)!important}
+.don li:first-child{border-top:0!important;padding-top:2px!important}
+.don .r{font:900 20px/1 var(--font)!important;color:var(--ink3)}
+.don li:nth-child(1) .r{color:#c8901a!important}.don li:nth-child(2) .r{color:#8b97a8!important}.don li:nth-child(3) .r{color:#b0703a!important}
+.don .n b{display:block;font:700 13.5px/1.25 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.don .hrole{display:block;font:800 11px/1.2 var(--font);color:var(--ink2)}.don .hrole.leader{color:#c8901a}.don .hrole.co{color:var(--primary)}.don .hrole.elder{color:var(--green)}
+.don .v{font:800 14px/1 var(--font)!important}
+.don li.me{margin:2px 0 0!important;padding:9px 8px!important;border-top:0!important;background:#eef3fc!important;border-radius:10px}
+.war.slim{border-radius:18px}
 </style></head>
 <body>
 <div class="demo">Concept demo, test data
@@ -613,25 +655,27 @@ function you() {
   // each number gets a label, a comparison and a bar, so it reads as a sentence and not as a pile of figures
   const IC = { "War stars": "star", "War attacks": "sword", "Donated": "troop", "Trophies": "season", "Town Hall 16 maxed": "th16", "Builders busy": "inferno" };
   const row = (l, v, note, pct, tone = "") => `<div class="mt"><div class="mt-h"><span>${IC[l] ? img(IC[l], 22, "mi") : ""}${l}</span><b class="num">${v}</b></div>${pct != null ? `<div class="mt-bar ${tone}"><i style="width:${pct}%"></i></div>` : ""}${note ? `<small>${note}</small>` : ""}</div>`;
+  const fc = (l, v, note) => `<div title="${note}"><b class="num">${IC[l] ? img(IC[l], 20, "mi") : ""}${v}</b><small>${l}</small></div>`;
+  $("youS").className = nc ? "hfacts" : "hfacts f4";
   $("youS").innerHTML = nc
-    ? row("Town Hall 16 maxed", "87%", "Heroes are what's left", 87) + row("Trophies", "5420", "+120 this season") + row("Builders busy", "3 of 5", "2 are free right now", 60)
-    : row("War stars", "18", "+5 last war · clan best is Devil with 26", 69) + row("War attacks", "9 of 10", "1 missed, in the war on Nov 12", 90) + row("Donated", "412", "#7 of 48 in the clan") + row("Trophies", "5420", "+120 this season");
+    ? fc("Town Hall 16 maxed", "87%", "Heroes are what's left") + fc("Trophies", "5420", "+120 this season") + fc("Builders busy", "3/5", "2 are free right now")
+    : fc("War stars", "18", "+5 last war · clan best is Devil with 26") + fc("War attacks", "9/10", "1 missed, in the war on Nov 12") + fc("Donated", "412", "#7 of 48 in the clan") + fc("Trophies", "5420", "+120 this season");
 }
 function donors() {
-  const top = [["Devil", 2510], ["Kira", 1984], ["Hopper", 1407], ["Mia", 1288], ["Orion", 905]];
-  $("donL").innerHTML = top.map(([n, v], i) => `<li><span class="r num">${i + 1}</span><span class="n">${n}</span><span class="v num">${v}</span></li>`).join("")
-    + `<li class="me"><span class="r num">7</span><span class="n">You, Leo</span><span class="v num">412</span></li>`;
+  const top = [["Devil", 2510, "Leader"], ["Kira", 1984, "Co-Leader"], ["Hopper", 1407, "Elder"], ["Mia", 1288, "Member"], ["Orion", 905, "Elder"]];
+  const rc = (r) => ({ "Leader": "leader", "Co-Leader": "co", "Elder": "elder" })[r] || "";
+  const li = (i, n, v, r, me) => `<li${me ? ' class="me"' : ""}><span class="r num">${i}</span><span class="n"><b>${n}</b><small class="hrole ${rc(r)}">${r}</small></span><span class="v num">${v.toLocaleString("en-US")}</span></li>`;
+  $("donL").innerHTML = top.map(([n, v, r], i) => li(i + 1, n, v, r)).join("") + li(7, "You, Leo", 412, "Co-Leader", true);
 }
 function clanC() {
   // the clan's identity lives here, in its own block, not in the page header
-  $("clanHd").innerHTML = `${badge(true, 8)}<span class="ci"><b>${US}</b><small>Level 8 · <span class="num">48/50</span> members</small></span>`;
+  $("clanHd").innerHTML = `${badge(true, 8)}<span class="ci"><b>ELITES</b><small>Level 8 · <span class="num">48/50</span> members</small></span>`;
   const W = 33, D = 8, L = 3, T = W + D + L;
+  $("clanS").className = "hclan";
   $("clanS").innerHTML = `
-    <div class="mt"><div class="mt-h"><span>${img("people", 22, "mi")}Active this week</span><b class="num">41 of 48</b></div><div class="mt-bar"><i style="width:85%"></i></div><small>7 players have not played for 7+ days</small></div>
-    <div class="mt"><div class="mt-h"><span>${img("sword", 22, "mi")}Wars won</span><b class="num">${Math.round(W / T * 100)}%</b></div>
-      <div class="wdl" aria-label="${W} won, ${D} draws, ${L} lost"><i class="w" style="flex:${W}"></i><i class="d" style="flex:${D}"></i><i class="l" style="flex:${L}"></i></div>
-      <small>${W} won · ${D} draws · ${L} lost · 4 wins in a row</small></div>
-    <div class="tags"><span>${img("cwl", 22)}Gold League I</span><span>${img("raid", 22)}Capital Hall 7</span></div>`;
+    <div class="hfacts"><div title="7 players have not played for 7+ days"><b class="num">41/48</b><small>Active</small></div><div><b class="num">${Math.round(W / T * 100)}%</b><small>Wars won</small></div><div><b class="num">4</b><small>Win streak</small></div></div>
+    <div class="wdl" aria-label="${W} won, ${D} draws, ${L} lost"><i class="w" style="flex:${W}"></i><i class="d" style="flex:${D}"></i><i class="l" style="flex:${L}"></i></div>
+    <div class="hfacts hplain"><div><b>${img("cwl", 20)}Gold League I</b></div><div><b>${img("raid", 20)}Capital Hall 7</b></div></div>`;
 }
 function vil() {
   const ups = [["Archer Queen", "95", "Done", true, "aq"], ["Inferno Tower", "11", "5h 12m", false, "inferno"], ["Electro Titan", "4", "1d 2h", false, "titan"]];

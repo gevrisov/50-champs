@@ -773,7 +773,13 @@ button.gt:hover { border-color: #93a7c4; }
   .gs .gt { width: 42px; height: 42px; } .gh .gt { width: 58px; height: 58px; } .side { gap: 8px; } .gm { gap: 16px; }
   .gs b { font-size: 14px; } .gh b { font-size: 18px; }
 }
-@container (min-width: 1100px) { .gg { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@container (min-width: 860px) {
+  .gg { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+  .gr, .gr:last-of-type { padding: 10px 6px 8px; }
+  .gn { margin-bottom: 8px; }
+  .gs .gt { width: 36px; height: 36px; } .gh .gt { width: 50px; height: 50px; } .side { gap: 5px; } .gm { gap: 12px; }
+  .gs b { font-size: 13px; } .gh b { font-size: 17px; }
+}
 .hduel .go2 { margin: 12px auto 0; width: 100%; max-width: 420px; display: block; }
 @media (max-width: 370px) { .gs .gt { width: 32px; height: 32px; } .gh .gt { width: 44px; height: 44px; } .side { gap: 4px; } .gm { gap: 8px; } }
 @media (max-width: 560px) {

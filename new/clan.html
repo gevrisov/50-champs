@@ -2384,23 +2384,16 @@ css.textContent += `
 .bsub{display:flex;gap:6px;margin:0 0 6px}.bsub button{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:none;font:600 13px/1 inherit;color:var(--muted);cursor:pointer}
 .bsub button.on{background:var(--text,#17243a);border-color:transparent;color:#fff}.bsub small{font-weight:500;opacity:.75;margin-left:3px}
 .bday{font-size:13px;font-weight:700;padding:14px 0 2px}
-.bthead,.brow{display:grid;grid-template-columns:58px 24px minmax(96px,1fr) 160px 46px 46px 40px 12px;column-gap:8px;align-items:center}
-.bthead.hastr,.brow.hastr{grid-template-columns:58px 24px minmax(96px,1fr) 160px 46px 46px 40px 40px 12px}
-.bthead{padding:6px 0 5px;border-bottom:1px solid var(--line)}.bthead>*{font-size:11px!important;font-weight:600!important;line-height:1.2;color:var(--muted)!important;letter-spacing:0}.bthead .bpct,.bthead .btr{font-weight:600;font-size:11px;color:var(--muted)}.bthead .bstars,.bthead .bloot,.bthead .bdur{font-size:11px;color:var(--muted);font-weight:600}.r{text-align:right}
-.brow{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.brow{display:grid;grid-template-columns:32px minmax(0,1fr) auto 50px 14px;column-gap:12px;align-items:center;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .brow:hover{background:rgba(var(--ink-rgb),.025)}.brow[aria-expanded=true]{border-bottom-color:transparent}.brow[aria-expanded=true] .bchev{transform:rotate(90deg)}
-.bat{font-size:13px;font-weight:650;white-space:nowrap}.bth{display:grid;place-items:center}.btag{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bpct,.btr{font-size:13.5px;font-weight:650;text-align:right}.btr.up{color:var(--ok,#2f8a5b)}.btr.dn{color:#a3462f}.bchev{color:var(--muted);font-size:18px;transition:transform .15s}
-.bstars{display:inline-flex;gap:1px;font-size:14px;line-height:1}.bstars i{font-style:normal;color:rgba(var(--ink-rgb),.18)}.bstars i.on{color:#d9a21b}
-.bdur{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted)}
-.bloot{display:flex;gap:8px;font-size:12.5px;font-weight:600;min-width:0;overflow:hidden}.bloot span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.bloot.lost{color:#a3462f}.bloot.none{color:var(--muted);font-weight:400}
+.bth{display:grid;place-items:center}.bnm{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpct{font-size:15px;font-weight:700;text-align:right}.bchev{color:var(--muted);font-size:18px;transition:transform .15s}
+.bstars{display:inline-flex;gap:2px;font-size:17px;line-height:1}.bstars i{font-style:normal;color:rgba(var(--ink-rgb),.18)}.bstars i.on{color:#d9a21b}
+.btr{font-weight:700}.btr.up{color:var(--ok,#2f8a5b)}.btr.dn{color:#a3462f}
+.bfacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0;background:#fff;border-bottom:1px solid #d5dce6}
+.bf{padding:9px 12px;border-right:1px solid #e3e8ef;border-bottom:1px solid #e3e8ef;min-width:0}.bf small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:3px}.bf b{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:650}.bf.wide{grid-column:1/-1;border-right:0;border-bottom:0}
+.bloot{display:flex;gap:14px;font-size:14px;font-weight:600;min-width:0;overflow:hidden}.bloot span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.bloot.lost{color:#a3462f}.bloot.none{color:var(--muted);font-weight:400}
 .bempty{color:var(--muted);font-size:13px;margin:10px 0}
-@media(max-width:700px){
-  .bthead,.brow,.bthead.hastr,.brow.hastr{grid-template-columns:58px 24px minmax(0,1fr) 50px 40px 10px;row-gap:6px;column-gap:8px}
-  .bthead{row-gap:3px}
-  .bthead>.bat,.brow>.bat{grid-area:1/1}.bthead>.bth,.brow>.bth{grid-area:1/2}.bthead>.btag,.brow>.btag{grid-area:1/3}.bthead>.bstars,.brow>.bstars{grid-area:1/4}.bthead>.bpct,.brow>.bpct{grid-area:1/5}.bthead>.bchev,.brow>.bchev{grid-area:1/6}
-  .bthead>.bloot,.brow>.bloot{grid-area:2/1/3/4}.bthead>.bdur,.brow>.bdur{grid-area:2/4}.bthead>.btr,.brow>.btr{grid-area:2/5}.btr{font-size:12.5px}
-}
 .rdot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.rdot.g{background:#e2b335}.rdot.e{background:#c24fd0}.rdot.d{background:#3f3550}
 .bdet{padding:2px 0 14px;border-bottom:1px solid var(--line)}
 .bfull{border:1px solid #d5dce6;border-radius:16px;overflow:hidden;background:#f6f8fb}
@@ -2464,16 +2457,16 @@ const ARMY = {
 // mode: ranked (league battles, incl. legend) or village (regular Battles, no trophies). dur in seconds; loot [gold, elixir, dark]
 // mode: ranked (league battles, incl. legend) or village (regular Battles, no trophies). dur in seconds; loot [gold, elixir, dark]
 const BATTLES = [
-  { m: "ranked", lg: "Legend II", a: 1, army: "rr", stars: 3, pct: 100, th: 16, tag: "#P2YQ8LUV0", dur: 161, day: "Today · Dec 16", ago: 95, tr: "+38", loot: [412300, 398200, 3100] },
-  { m: "ranked", lg: "Legend II", a: 1, army: "mix", stars: 2, pct: 91, th: 17, tag: "#8QLG0CJ2R", dur: 180, day: "Today · Dec 16", ago: 302, tr: "+24", loot: [301900, 288400, 2240] },
-  { m: "ranked", lg: "Legend II", a: 1, army: "dr", stars: 3, pct: 100, th: 16, tag: "#YV9R2PC8Q", dur: 142, day: "Yesterday · Dec 15", ago: 1118, tr: "+36", loot: [398100, 402700, 2980] },
-  { m: "ranked", lg: "Legend II", a: 1, army: "ed", stars: 1, pct: 64, th: 17, tag: "#V0L2J9QCP", dur: 177, day: "Yesterday · Dec 15", ago: 1273, tr: "+9", loot: [210400, 198300, 1100] },
-  { m: "ranked", lg: "Legend II", a: 0, army: "ed", stars: 2, pct: 78, th: 16, tag: "#2GQJ8V0LP", dur: 176, day: "Today · Dec 16", ago: 587, tr: "−18", loot: [-96000, -91200, -700] },
-  { m: "ranked", lg: "Legend II", a: 0, army: "rr", stars: 3, pct: 100, th: 16, tag: "#LQ0V8Y9C2", dur: 155, day: "Yesterday · Dec 15", ago: 980, tr: "−40", loot: [-180200, -176900, -1300] },
-  { m: "village", a: 1, army: "duo", stars: 1, pct: 64, th: 15, tag: "#9CQR2L0YJ", dur: 97, day: "Yesterday · Dec 15", ago: 1462, loot: [1204330, 1180220, 8420] },
-  { m: "village", a: 1, army: "dr", stars: 2, pct: 72, th: 16, tag: "#QV28LJ0P9", dur: 133, day: "Yesterday · Dec 15", ago: 1484, loot: [2412880, 2290040, 16880] },
-  { m: "village", a: 1, army: "mix", stars: 0, pct: 38, th: 14, tag: "#C9PJ0L2QV", dur: 180, day: "Dec 14", ago: 2025, loot: [0, 0, 0] },
-  { m: "village", a: 0, army: "rr", stars: 1, pct: 51, th: 16, tag: "#J0P9QV2L8", dur: 180, day: "Dec 14", ago: 2877, loot: [-180400, -175300, -1220] } ];
+  { m: "ranked", opp: "Kofi", lg: "Legend II", a: 1, army: "rr", stars: 3, pct: 100, th: 16, tag: "#P2YQ8LUV0", dur: 161, day: "Today · Dec 16", ago: 95, tr: "+38", loot: [412300, 398200, 3100] },
+  { m: "ranked", opp: "Nightfall", lg: "Legend II", a: 1, army: "mix", stars: 2, pct: 91, th: 17, tag: "#8QLG0CJ2R", dur: 180, day: "Today · Dec 16", ago: 302, tr: "+24", loot: [301900, 288400, 2240] },
+  { m: "ranked", opp: "Tornado", lg: "Legend II", a: 1, army: "dr", stars: 3, pct: 100, th: 16, tag: "#YV9R2PC8Q", dur: 142, day: "Yesterday · Dec 15", ago: 1118, tr: "+36", loot: [398100, 402700, 2980] },
+  { m: "ranked", opp: "Aster", lg: "Legend II", a: 1, army: "ed", stars: 1, pct: 64, th: 17, tag: "#V0L2J9QCP", dur: 177, day: "Yesterday · Dec 15", ago: 1273, tr: "+9", loot: [210400, 198300, 1100] },
+  { m: "ranked", opp: "Juno", lg: "Legend II", a: 0, army: "ed", stars: 2, pct: 78, th: 16, tag: "#2GQJ8V0LP", dur: 176, day: "Today · Dec 16", ago: 587, tr: "−18", loot: [-96000, -91200, -700] },
+  { m: "ranked", opp: "Mako", lg: "Legend II", a: 0, army: "rr", stars: 3, pct: 100, th: 16, tag: "#LQ0V8Y9C2", dur: 155, day: "Yesterday · Dec 15", ago: 980, tr: "−40", loot: [-180200, -176900, -1300] },
+  { m: "village", opp: "Rex", a: 1, army: "duo", stars: 1, pct: 64, th: 15, tag: "#9CQR2L0YJ", dur: 97, day: "Yesterday · Dec 15", ago: 1462, loot: [1204330, 1180220, 8420] },
+  { m: "village", opp: "Sora", a: 1, army: "dr", stars: 2, pct: 72, th: 16, tag: "#QV28LJ0P9", dur: 133, day: "Yesterday · Dec 15", ago: 1484, loot: [2412880, 2290040, 16880] },
+  { m: "village", opp: "Blaze", a: 1, army: "mix", stars: 0, pct: 38, th: 14, tag: "#C9PJ0L2QV", dur: 180, day: "Dec 14", ago: 2025, loot: [0, 0, 0] },
+  { m: "village", opp: "Vito", a: 0, army: "rr", stars: 1, pct: 51, th: 16, tag: "#J0P9QV2L8", dur: 180, day: "Dec 14", ago: 2877, loot: [-180400, -175300, -1220] } ];
 const STAR = (n) => `<span class="bstars" aria-label="${n} stars">${[0, 1, 2].map((i) => `<i class="${i < n ? "on" : ""}">★</i>`).join("")}</span>`;
 const k = (n) => { const a = Math.abs(n); return a >= 1e6 ? (a / 1e6).toFixed(2).replace(/0$/, "") + "M" : a >= 1e3 ? Math.round(a / 1e3) + "K" : String(a); };
 const since = (m) => m < 60 ? `${m}m` : m < 1440 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h`;
@@ -2494,13 +2487,16 @@ function battles(v) {
   if (!wp || v.querySelector(".battc")) return;
   const clock = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.4V6l1.8 1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
   // a row, in this order: when, town hall, tag, loot, battle time, stars, % (and trophies in ranked)
-  const row = (b, i) => `<button type="button" class="brow${b.tr ? " hastr" : ""}" data-b="${i}" aria-expanded="false">
-      <span class="bat num">${since(b.ago)}</span><span class="bth">${icon("building", "Town Hall " + b.th, 24)}</span><span class="btag num">${b.tag}</span>
-      ${lootRow(b.loot, !b.a)}<span class="bdur num">${clock}${mmss(b.dur)}</span>${STAR(b.stars)}<span class="num bpct">${b.pct}%</span>
-      ${b.tr ? `<span class="num btr ${b.tr.startsWith("+") ? "up" : "dn"}">${b.tr}</span>` : ""}<span class="bchev" aria-hidden="true">›</span></button><div class="bdet" data-d="${i}" hidden>${armyFull(b)}</div>`;
+  // outside: town hall, nickname, stars, %. Everything else opens inside
+  const fact = (lab, val) => `<div class="bf"><small>${lab}</small><b>${val}</b></div>`;
+  const facts = (b) => `<div class="bfacts">${fact("When", since(b.ago) + " ago")}${fact("Player tag", `<span class="num">${b.tag}</span>`)}${fact("Battle time", `<span class="num">${clock}${mmss(b.dur)}</span>`)}${b.tr ? fact("Trophies", `<span class="num btr ${b.tr.startsWith("+") ? "up" : "dn"}">${b.tr}</span>`) : ""}
+    <div class="bf wide"><small>${b.a ? "Loot" : "Lost"}</small><b>${lootRow(b.loot, !b.a)}</b></div></div>`;
+  const row = (b, i) => `<button type="button" class="brow" data-b="${i}" aria-expanded="false">
+      <span class="bth">${icon("building", "Town Hall " + b.th, 28)}</span><span class="bnm">${b.opp}</span>${STAR(b.stars)}<span class="num bpct">${b.pct}%</span><span class="bchev" aria-hidden="true">›</span></button>
+      <div class="bdet" data-d="${i}" hidden><div class="bfull">${facts(b)}${armyFull(b).replace(/^<div class="bfull">/, "").replace(/<\/div>$/, "")}</div></div>`;
   const hd = (tr) => `<div class="bthead${tr ? " hastr" : ""}" aria-hidden="true"><span class="bat">Ago</span><span class="bth">TH</span><span class="btag">Opponent</span><span class="bloot">Loot</span><span class="bdur">Battle</span><span class="bstars">Stars</span><span class="bpct">%</span>${tr ? `<span class="btr">Trophies</span>` : ""}<span class="bchev"></span></div>`;
   const list = (L) => { let day = "", h = "";
-    L.forEach((b) => { if (b.day !== day) { day = b.day; h += `<div class="bday">${day}</div>${hd(!!b.tr)}`; } h += row(b, BATTLES.indexOf(b)); });
+    L.forEach((b) => { if (b.day !== day) { day = b.day; h += `<div class="bday">${day}</div>`; } h += row(b, BATTLES.indexOf(b)); });
     return h || `<p class="bempty">No battles in the log yet.</p>`; };
   const pane = (m) => { const L = BATTLES.filter((b) => b.m === m), att = L.filter((b) => b.a), def = L.filter((b) => !b.a), t3 = att.filter((b) => b.stars === 3).length;
     const sum = m === "ranked"

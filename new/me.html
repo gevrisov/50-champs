@@ -663,6 +663,27 @@ body.n3 nav.tabs .brand{display:none!important}
 }
 #p-history, #p-history .card { min-width: 0; max-width: 100%; }
 .whfilt { box-sizing: border-box; max-width: 100%; }
+/* War history: results chart, one bar per war (wins up, losses down) */
+.whs .split, .whs .form { display: none; }
+.rbars { display: inline-grid; max-width: 100%; grid-template-columns: repeat(20, minmax(4px, 22px)); gap: 6px; height: 56px; background: linear-gradient(#c3ccd8, #c3ccd8) 0 50% / 100% 1px no-repeat; position: relative; justify-content: start; }
+
+.rb { position: relative; height: 100%; cursor: default; }
+.rb i { position: absolute; left: 0; right: 0; border-radius: 3px; }
+.rb.w i { bottom: 50%; height: calc(var(--h) / 2); background: var(--primary); border-radius: 3px 3px 1px 1px; }
+.rb.l i { top: 50%; height: calc(var(--h) / 2); background: var(--red); border-radius: 1px 1px 3px 3px; }
+.rb.d i { top: calc(50% - 2px); height: 4px; background: #b9c4d3; }
+
+.rb.w:last-child { color: var(--primary); } .rb.l:last-child { color: var(--red); } .rb.d:last-child { color: #b9c4d3; }
+.rb:hover i { opacity: .8; }
+.rlg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font: 600 11px/1.2 var(--font); color: var(--ink2); }
+.rlg span { display: inline-flex; align-items: center; gap: 5px; }
+.rlg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.rlg i.w { background: var(--primary); } .rlg i.d { background: #b9c4d3; } .rlg i.l { background: var(--red); }
+.rlg .rnote { color: var(--ink3, #9aa6b6); }
+@media (min-width: 900px) { .whx { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) !important; align-items: center; } }
+
+@media (max-width: 899.98px) { .rbars { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); } }
+.whc small { margin-bottom: 10px !important; }
 </style></head>
 <body>
 <div class="demo">Concept demo, test data</div>

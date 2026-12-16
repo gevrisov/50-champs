@@ -2122,7 +2122,7 @@ function drawDuel() {
   const key = ta + "|" + tb; if (DUEL.key !== key) { DUEL.key = key; DUEL.sel = {}; DUEL.pick = null; DUEL.info = null; }
   const hs = (a.heroes || []).filter((h) => h.village === "home" && FITS[h.name]);
   const nm = (t) => M.find((m) => m.tag === t)?.name || "Player";
-  const nb = nm(tb), na = isMine(ta) ? "You" : nm(ta), me = isMine(ta);
+  const nb = nm(tb), own = isMine(ta), na = own ? "You" : nm(ta), me = true;   // the left side is a what-if view, so it is editable for anyone
   const mine = (n) => { const [l, m] = lvlOf(a, n); return { name: n, level: l, maxLevel: m }; };
   const win = (x, y) => (x ?? -1) > (y ?? -1) ? " up" : "";
   const slot = (e, o, attrs) => e ? `<button type="button" class="gs${e.maxLevel > 18 ? " ep" : ""}" ${attrs}><span class="hgt">${icon("equipment", e.name, 30)}</span><b class="num${win(e.level, o?.level)}">${e.level || "—"}</b></button>` : `<button type="button" class="gs no" ${attrs}><span class="hgt">${me ? "+" : ""}</span><b>—</b></button>`;
@@ -2149,9 +2149,9 @@ function drawDuel() {
       <span class="side l">${slot(L[1], R[1], my(1))}${slot(L[0], R[0], my(0))}${hero(h.name, h.level, hb.level)}</span>
       <span class="side r">${hero(h.name, hb.level, h.level)}${slot(R[0], L[0], th(R[0]))}${slot(R[1], L[1], th(R[1]))}</span></div>${list}${note}${acts}</div>`; }).join("");
   const html = `<section class="hduel"><div class="gw"><span class="pl"><b>${esc(na)}</b><small class="num">${sa} hero levels</small></span><span class="pl"><b>${esc(nb)}</b><small class="num">${sb} hero levels</small></span></div>
-    ${me ? `<div class="gtip">${changed ? `Showing your picks, not what you wear. <button type="button" class="lnk" id="duelReset">Reset to mine</button>` : `Tap your slots to try other equipment. Their side is what they wear now.`}</div>` : ""}
+    ${me ? `<div class="gtip">${changed ? `Showing your picks, not what you wear. <button type="button" class="lnk" id="duelReset">Reset to mine</button>` : `Tap ${own ? "your" : esc(na) + "'s"} equipment on the left to try other picks. ${esc(nb)}'s side is what they wear now.`}</div>` : ""}
     <div class="hgg">${rows}</div>
-    ${me ? `<button class="go2" type="button" id="tryLoad">Try ${esc(nb)}'s loadout in Hero Lab</button>` : ""}</section>`;
+    ${own ? `<button class="go2" type="button" id="tryLoad">Try ${esc(nb)}'s loadout in Hero Lab</button>` : ""}</section>`;
   const body = $("view-compare").querySelector(".cm-body"), old = body.querySelector(".hduel");
   if (old) old.outerHTML = html; else body.insertAdjacentHTML("beforeend", html);
   const box = body.querySelector(".hduel");

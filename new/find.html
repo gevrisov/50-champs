@@ -955,6 +955,8 @@ body.kviewing .kgrid,body.kviewing .ksecs{display:none!important}
 @media (min-width:900px){.kc summary{grid-template-areas:"b n m p s v"!important}.kc summary .km{justify-content:center}}
 .klb i.no{display:none;margin-left:6px;align-self:center;font:700 11.5px/1 var(--font);font-style:normal;color:var(--red)}
 @media (max-width:899.98px){.kn small i.no,.kn small i.no+em,.kn small em:has(+i.no){display:none}.klb i.no{display:inline}}
+.kc summary .km{font:700 14px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--ink);min-width:46px;justify-content:flex-end!important;text-align:right}
+@media (min-width:900px){.kc summary .km{justify-content:center!important}}
 </style></main>
 </div>
 <script>
@@ -1010,7 +1012,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-t]
     return `<details class="kc" data-i="${c.i}"><summary>
       <span class="kb">${BD[c.b]}<i class="num">${c.lvl}</i></span>
       <span class="kn"><b>${esc(c.n)}</b><small><img src="${flag(c.c)}" alt="">${esc(c.c)}<em>·</em>${FR[c.f]}${w ? `<em>·</em><i class="no">${w}</i>` : ""}</small></span>
-      <span class="km num" title="${c.m} of 50 members"><img src="${ic.people}" alt="">${c.m}<small>/50</small></span>
+      <span class="km num" title="${c.m} of 50 members">${c.m}/50</span>
       <span class="kp num"><img src="${ic.trophy}" alt="">${c.pts.toLocaleString("en-US")}</span>
       <span class="klb">${c.lab.map((l) => `<img src="${A.label[l]}" alt="${esc(l)}" title="${esc(l)}">`).join("")}${w ? `<i class="no">${w}</i>` : ""}</span>${CHEV}</summary>
       <div class="kd"><div class="kdf">

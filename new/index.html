@@ -438,7 +438,7 @@ body.n3 .main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)!important}
 .hfacts.f4{grid-auto-flow:row;grid-template-columns:1fr 1fr;padding:0}
 .hfacts.f4>div{padding:10px 6px}.hfacts.f4>div:nth-child(odd){border-left:0}.hfacts.f4>div:nth-child(n+3){border-top:1px solid var(--line)}
 .hclan{display:grid!important;gap:0!important}.hclan .wdl{height:6px;margin:10px 0}
-.wdl .w{background:var(--green)!important}.wdl .d{background:#b9c4d3!important}.wdl .l{background:var(--red)!important}
+.wdl .w{background:var(--primary)!important}.wdl .d{background:#b9c4d3!important}.wdl .l{background:var(--red)!important}
 .hfacts.hplain{border-bottom:0;padding:6px 0 0}.hfacts.hplain b{font:650 13px/1.2 var(--font)}
 .clanhd{grid-template-columns:52px minmax(0,1fr)!important;margin-bottom:12px!important}
 .clanhd .ci b{font:800 20px/1.15 var(--font)!important;letter-spacing:.22em}
@@ -452,6 +452,15 @@ body.n3 .main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)!important}
 .don .v{font:800 14px/1 var(--font)!important}
 .don li.me{margin:2px 0 0!important;padding:9px 8px!important;border-top:0!important;background:#eef3fc!important;border-radius:10px}
 .war.slim{border-radius:18px}
+
+/* PC without a clan: same grid, other areas */
+body.n3 .main:has(#clanC[hidden]):not(:has(#gbar:not([hidden]))){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-areas:"move move war" "feed you soon";gap:12px!important;align-items:stretch!important}
+body.n3 .main:has(#clanC[hidden]) :is(.left,.band,.sub,.col,#zone){display:contents!important}
+body.n3 .main:has(#clanC[hidden]) > *, body.n3 .main:has(#clanC[hidden]) section{align-self:stretch!important;margin:0!important}
+body.n3 .main:has(#clanC[hidden]) #war{display:flex;flex-direction:column;justify-content:center}
+body.n3 .main:has(#clanC[hidden]) .feed{display:block!important}
+body.n3 .main:has(#clanC[hidden]) #soon{grid-area:soon}
+.soon-empty{margin:4px 0 0;font-size:13px;color:var(--ink2)}
 /* PC: no "50 Champs" label above the sections */
 body.n3 nav.tabs .brand{display:none!important}
 .top .who,.ntop .nwho,nav.tabs .brand{display:none!important}
@@ -664,14 +673,18 @@ const inT = (ms) => { const m = Math.max(0, Math.round(ms / 6e4)); if (m >= 2880
 const dateL = (t) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 function soon() {
   const now = Date.now();
-  $("soonL").innerHTML = events(now).slice(0, 4).map((e) => {
+  const evs = events(now).filter((e) => phase !== "noclan" || e.k === "season");
+  const tail = phase === "noclan" ? `<p class="soon-empty">Raids, Clan Games and wars show up here once you join a clan.</p>` : "";
+  if (!evs.length) { $("soonL").innerHTML = `<p class="soon-empty">Nothing planned for the next few weeks.</p>` + tail; return; }
+  $("soonL").innerHTML = evs.slice(0, 4).map((e) => {
     // one line each: "2d left", "in 1d 4h", "Dec 1"; the note gets the full width underneath
     const when = `<span class="when num">${e.live ? `${inT(e.end - now)} left` : e.start - now < 7 * 864e5 ? `in ${inT(e.start - now)}` : dateL(e.start)}</span>`;
     const pct = e.live ? (e.pct ?? Math.round((now - e.start) / (e.end - e.start) * 100)) : 0;
     return `<div class="ev ${e.live ? "live" : ""}"><span class="ic art"><img src="${EVI[e.k]}" alt="" width="40" height="40"></span><span class="et"><span class="eh"><b>${e.t}</b>${when}</span><small>${e.s}</small></span>${e.live ? `<span class="bar"><i style="width:${pct}%"></i></span>` : ""}</div>`;
-  }).join("");
+  }).join("") + tail /*SOONTAIL*/;
 }
 function you() {
+  { const m = document.querySelector("#more summary small"); if (m) m.textContent = phase === "noclan" ? "your progress" : "your season, clan, top donors"; }
   const nc = phase === "noclan";
   $("youH").firstChild.textContent = nc ? "Your progress " : "Your season ";
   // each number gets a label, a comparison and a bar, so it reads as a sentence and not as a pile of figures

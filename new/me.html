@@ -697,6 +697,26 @@ body.n3 nav.tabs .brand{display:none!important}
 #wlist summary.whr::before { background: var(--primary); }
 #wlist summary.whr.l::before { background: var(--red); } #wlist summary.whr.d::before { background: #b9c4d3; }
 @media (min-width: 900px) { .whr .wres { color: var(--primary) !important; } .whr.l .wres { color: var(--red) !important; } .whr.d .wres { color: var(--ink2) !important; } }
+/* attacks inside a war: target, stars, %, type each in its own fixed column */
+#wlist .att .tbl { width: 100%; table-layout: fixed; }
+#wlist .att .tbl th:first-child, #wlist .att .tbl td:first-child { width: 28%; }
+#wlist .att .hg { display: grid; grid-template-columns: 34px 46px 42px 34px; align-items: center; column-gap: 6px; white-space: nowrap; }
+#wlist .att .ht { font: 700 13px/1 var(--font); text-align: left; }
+#wlist .att .hs { line-height: 1; }
+#wlist .att .hp { font: 600 13px/1 var(--font); color: var(--ink2); text-align: right; }
+#wlist .att .hk { font: 600 11px/1 var(--font); color: var(--ink3, #9aa6b6); }
+#wlist .att .hmiss { grid-column: 1 / -1; font: 700 12px/1 var(--font); color: var(--red); padding-left: 0; }
+#wlist .att .miss { grid-column: 1 / -1; color: var(--ink3, #9aa6b6); padding-left: 0; }
+#wlist .att .hit small { display: none !important; }
+@media (max-width: 899.98px) {
+  #wlist .att .tbl th:first-child, #wlist .att .tbl td:first-child { width: 21%; }
+  #wlist .att .tbl td, #wlist .att .tbl th { padding: 7px 3px !important; }
+  #wlist .att .hg { grid-template-columns: 26px 32px 36px 8px; column-gap: 4px; }
+  #wlist .att .hs, #wlist .att .hs * { font-size: 10px !important; letter-spacing: 0 !important; }
+  #wlist .att .hk { font-size: 0; } #wlist .att .hk:not(:empty)::before { content: "L"; font: 700 10px/1 var(--font); }
+  #wlist .att .hp { font-size: 12px; }
+  #wlist .att::after { content: "L = loot attack, not for the assigned target"; display: block; font: 600 11px/1.3 var(--font); color: var(--ink2); padding: 8px 3px 0; }
+}
 </style></head>
 <body>
 <div class="demo">Concept demo, test data</div>

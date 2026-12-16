@@ -331,6 +331,7 @@
   body.n3 .csub a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 9px; font: 600 13.5px/1.2 var(--font); color: var(--ink2); text-decoration: none; }
   body.n3 .csub a:hover { background: #f3f6fa; } body.n3 .csub a[aria-current] { background: #eef3fc; color: var(--primary); }
   body.n3 #clanHead, body.n3 #csec { display: none !important; }
+  body.n3 [id^="view-"] { padding-top: 24px; } body.n3 .layout { height: calc(100dvh - var(--top, 64px) - 24px); }
   /* top loot (same rows as donors) */
   .lseg { margin: 0 0 10px; } .lseg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; } .rdot.g { background: #e2b335; } .rdot.e { background: #c24fd0; } .rdot.d { background: #3f3550; }
@@ -1777,7 +1778,10 @@ function markSec(view) {
   let sub = document.getElementById("csub");
   if (!sub) { const clanLink = document.querySelector('nav.tabs a[href="clan.html"]'); if (clanLink) { sub = document.createElement("div"); sub.id = "csub"; sub.className = "csub"; sub.setAttribute("aria-label", "Clan sections"); clanLink.after(sub);
     sub.onclick = (e) => { const a = e.target.closest("[data-sec]"); if (!a) return; e.preventDefault(); if (!a.hasAttribute("aria-current") || view === "player") go(a.dataset.sec); }; } }
-  if (sub) sub.innerHTML = items;
+  if (sub) sub.innerHTML = SEC.filter(([v]) => v !== "clan").map(([v, t]) => `<a href="#${v}" data-sec="${v}" ${v === view ? 'aria-current="page"' : ""}>${t}${v === "history" && ME.can_edit && PENDING ? `<span class="cnt hot">${PENDING}</span>` : ""}</a>`).join("");
+  // the main "Clan" item opens the clan overview
+  const cl = document.querySelector('nav.tabs a[href="clan.html"]');
+  if (cl && !cl.dataset.secHooked) { cl.dataset.secHooked = "1"; cl.addEventListener("click", (e) => { if (document.body.classList.contains("n3")) { e.preventDefault(); go("clan"); } }); }
 }
 $("csec").onclick = (e) => { const a = e.target.closest("[data-sec]"); if (!a) return; e.preventDefault(); if (!a.hasAttribute("aria-current")) go(a.dataset.sec); };
 

@@ -2471,13 +2471,13 @@ function enhance(v) {
 const H4 = { "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Spirit Fox"], "Archer Queen": ["Magic Mirror", "Frozen Arrow", "Unicorn"],
   "Grand Warden": ["Fireball", "Eternal Tome", "Electro Owl"], "Royal Champion": ["Electro Boots", "Rocket Spear", "Phoenix"] };
 const ARMY = {
-  rr: { name: "Root Rider smash", heroes: H4, troops: [["Root Rider", 10], ["Valkyrie", 12], ["Wall Breaker", 4], ["Headhunter", 2]], spells: [["Rage Spell", 3], ["Freeze Spell", 2], ["Overgrowth Spell", 1]], siege: "Wall Wrecker", cc: [["Electro Titan", 1], ["Headhunter", 3]], ccs: [["Freeze Spell", 1], ["Rage Spell", 1]], code: "u10x110-6x10-4x5-2x82s3x2-2x5-1x110" },
-  dr: { name: "Dragon Rider", heroes: { ...H4, "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Unicorn"] }, troops: [["Dragon Rider", 9], ["Balloon", 4], ["Baby Dragon", 2]], spells: [["Rage Spell", 4], ["Freeze Spell", 3]], siege: "Battle Blimp", cc: [["Dragon Rider", 2]], ccs: [["Rage Spell", 1], ["Freeze Spell", 1]], code: "u9x95-4x6-2x23s4x2-3x5" },
+  rr: { name: "Root Rider smash", heroes: H4, troops: [["Root Rider", 10], ["Valkyrie", 12], ["Wall Breaker", 4], ["Headhunter", 2]], spells: [["Rage Spell", 3], ["Freeze Spell", 2], ["Overgrowth Spell", 1]], siege: [["Wall Wrecker", 1], ["Log Launcher", 1]], ccsm: [["Battle Blimp", 1]], cc: [["Electro Titan", 1], ["Headhunter", 3]], ccs: [["Freeze Spell", 1], ["Rage Spell", 1]], code: "u10x110-6x10-4x5-2x82s3x2-2x5-1x110" },
+  dr: { name: "Dragon Rider", heroes: { ...H4, "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Unicorn"] }, troops: [["Dragon Rider", 9], ["Balloon", 4], ["Baby Dragon", 2]], spells: [["Rage Spell", 4], ["Freeze Spell", 3]], siege: [["Battle Blimp", 1]], ccsm: [["Stone Slammer", 1]], cc: [["Dragon Rider", 2]], ccs: [["Rage Spell", 1], ["Freeze Spell", 1]], code: "u9x95-4x6-2x23s4x2-3x5" },
   mix: { name: "Hybrid", heroes: { "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Spirit Fox"], "Archer Queen": ["Magic Mirror", "Frozen Arrow", "Unicorn"], "Grand Warden": ["Fireball", "Eternal Tome", "Electro Owl"], "Royal Champion": ["Electro Boots", "Rocket Spear", "Phoenix"] },
     troops: [["Miner", 12], ["Hog Rider", 10], ["Healer", 5], ["Bowler", 3], ["Wizard", 4], ["Baby Dragon", 2], ["Headhunter", 2], ["Ice Golem", 1], ["Wall Breaker", 4], ["Yeti", 1]],
-    spells: [["Rage Spell", 2], ["Healing Spell", 2], ["Freeze Spell", 1], ["Poison Spell", 1], ["Bat Spell", 1]], siege: "Log Launcher", cc: [["Electro Titan", 1], ["Headhunter", 3]], ccs: [["Freeze Spell", 1], ["Poison Spell", 1]], code: "u12x24-10x11-5x6s2x2-2x1-1x5" },
-  duo: { name: "Super Archer blimp", heroes: { "Archer Queen": ["Magic Mirror", "Frozen Arrow", "Unicorn"], "Grand Warden": ["Fireball", "Eternal Tome", ""] }, troops: [["Archer", 22], ["Balloon", 8]], spells: [["Invisibility Spell", 3], ["Rage Spell", 2]], siege: "Battle Blimp", cc: [["Balloon", 10]], ccs: [["Invisibility Spell", 3]], code: "u22x1-8x6s3x35-2x2" },
-  ed: { name: "E-Drag spam", heroes: H4, troops: [["Electro Dragon", 11], ["Balloon", 3]], spells: [["Lightning Spell", 6], ["Rage Spell", 2]], siege: "Stone Slammer", cc: [["Electro Dragon", 1], ["Balloon", 4]], ccs: [["Freeze Spell", 3]], code: "u11x59-3x6s6x0-2x2" } };
+    spells: [["Rage Spell", 2], ["Healing Spell", 2], ["Freeze Spell", 1], ["Poison Spell", 1], ["Bat Spell", 1]], siege: [["Log Launcher", 1], ["Wall Wrecker", 1]], ccsm: [["Siege Barracks", 1]], cc: [["Electro Titan", 1], ["Headhunter", 3]], ccs: [["Freeze Spell", 1], ["Poison Spell", 1]], code: "u12x24-10x11-5x6s2x2-2x1-1x5" },
+  duo: { name: "Super Archer blimp", heroes: { "Archer Queen": ["Magic Mirror", "Frozen Arrow", "Unicorn"], "Grand Warden": ["Fireball", "Eternal Tome", ""] }, troops: [["Archer", 22], ["Balloon", 8]], spells: [["Invisibility Spell", 3], ["Rage Spell", 2]], siege: [["Battle Blimp", 2]], ccsm: [["Battle Blimp", 1]], cc: [["Balloon", 10]], ccs: [["Invisibility Spell", 3]], code: "u22x1-8x6s3x35-2x2" },
+  ed: { name: "E-Drag spam", heroes: H4, troops: [["Electro Dragon", 11], ["Balloon", 3]], spells: [["Lightning Spell", 6], ["Rage Spell", 2]], siege: [["Stone Slammer", 1]], ccsm: [], cc: [["Electro Dragon", 1], ["Balloon", 4]], ccs: [["Freeze Spell", 3]], code: "u11x59-3x6s6x0-2x2" } };
 // mode: ranked (league battles, incl. legend) or village (regular Battles, no trophies). dur in seconds; loot [gold, elixir, dark]
 // mode: ranked (league battles, incl. legend) or village (regular Battles, no trophies). dur in seconds; loot [gold, elixir, dark]
 const BATTLES = [
@@ -2501,32 +2501,33 @@ const lootRow = (l, def) => l.some((x) => x) ? `<span class="bloot${def ? " lost
 // housing space per unit and the army limits (TH16 in the demo; real data takes them from the game data for the attacker's town hall)
 const LVL = { "Barbarian King": 95, "Archer Queen": 92, "Grand Warden": 70, "Royal Champion": 41, "Spiky Ball": 21, "Giant Gauntlet": 24, "Magic Mirror": 24, "Frozen Arrow": 27, "Fireball": 21, "Eternal Tome": 18, "Electro Boots": 21, "Rocket Spear": 24,
   "Spirit Fox": 10, "Unicorn": 10, "Electro Owl": 10, "Phoenix": 7, "Root Rider": 2, "Valkyrie": 10, "Wall Breaker": 11, "Headhunter": 2, "Dragon Rider": 4, "Balloon": 11, "Baby Dragon": 10, "Electro Dragon": 7, "Miner": 10, "Hog Rider": 13,
-  "Healer": 9, "Bowler": 7, "Wizard": 12, "Ice Golem": 8, "Yeti": 6, "Archer": 12, "Electro Titan": 2, "Wall Wrecker": 4, "Battle Blimp": 4, "Stone Slammer": 5, "Log Launcher": 4,
+  "Healer": 9, "Bowler": 7, "Wizard": 12, "Ice Golem": 8, "Yeti": 6, "Archer": 12, "Electro Titan": 2, "Wall Wrecker": 4, "Battle Blimp": 4, "Stone Slammer": 5, "Log Launcher": 4, "Siege Barracks": 5,
   "Rage Spell": 5, "Freeze Spell": 7, "Overgrowth Spell": 2, "Lightning Spell": 11, "Healing Spell": 10, "Poison Spell": 10, "Bat Spell": 6, "Invisibility Spell": 4 };
 const MAXL = { "Barbarian King": 95, "Archer Queen": 95, "Grand Warden": 70, "Royal Champion": 45, "Spiky Ball": 27, "Giant Gauntlet": 27, "Magic Mirror": 27, "Frozen Arrow": 27, "Fireball": 27, "Eternal Tome": 18, "Electro Boots": 27, "Rocket Spear": 27,
   "Spirit Fox": 10, "Unicorn": 10, "Electro Owl": 10, "Phoenix": 10, "Root Rider": 3, "Valkyrie": 11, "Wall Breaker": 12, "Headhunter": 3, "Dragon Rider": 4, "Balloon": 11, "Baby Dragon": 10, "Electro Dragon": 7, "Miner": 10, "Hog Rider": 13,
-  "Healer": 9, "Bowler": 7, "Wizard": 12, "Ice Golem": 8, "Yeti": 6, "Archer": 12, "Electro Titan": 3, "Wall Wrecker": 5, "Battle Blimp": 4, "Stone Slammer": 5, "Log Launcher": 5,
+  "Healer": 9, "Bowler": 7, "Wizard": 12, "Ice Golem": 8, "Yeti": 6, "Archer": 12, "Electro Titan": 3, "Wall Wrecker": 5, "Battle Blimp": 4, "Stone Slammer": 5, "Log Launcher": 5, "Siege Barracks": 5,
   "Rage Spell": 6, "Freeze Spell": 7, "Overgrowth Spell": 2, "Lightning Spell": 11, "Healing Spell": 10, "Poison Spell": 10, "Bat Spell": 6, "Invisibility Spell": 4 };
 const lv = (n) => LVL[n] ? `<em class="blv${LVL[n] >= (MAXL[n] || 99) ? " max" : ""}">${LVL[n]}</em>` : "";
 const isMax = (n) => LVL[n] && LVL[n] >= (MAXL[n] || 99);
 const SPACE = { "Root Rider": 20, "Valkyrie": 8, "Wall Breaker": 2, "Headhunter": 6, "Dragon Rider": 25, "Balloon": 5, "Baby Dragon": 10, "Electro Dragon": 30, "Miner": 6, "Hog Rider": 5,
   "Healer": 14, "Bowler": 6, "Wizard": 4, "Ice Golem": 15, "Yeti": 18, "Archer": 1, "Electro Titan": 32,
   "Rage Spell": 2, "Freeze Spell": 1, "Overgrowth Spell": 2, "Lightning Spell": 1, "Healing Spell": 2, "Poison Spell": 1, "Bat Spell": 1, "Invisibility Spell": 1 };
-const CAPS = { troops: 320, spells: 11, cc: 50, ccs: 3, siege: 1 };
+const CAPS = { troops: 320, spells: 11, cc: 50, ccs: 3, siege: 3, ccsm: 2 };   // demo: TH16; real limits come from the game data for the attacker's town hall
 const used = (l) => (l || []).reduce((s, [n, c]) => s + (SPACE[n] || 0) * c, 0);
 const capTag = (u, m, lab = "") => `<span class="bcap${u >= m ? " full" : ""}">${lab ? `<em>${lab}</em>` : ""}<span class="num">${u}/${m}</span></span>`;
 // opened battle: one framed panel, every section full width; only what was really in the army is shown, so nothing sits empty
 const cell = (t, n, c, mine = true) => `<span class="bc${mine && isMax(n) ? " mx" : ""}" title="${n}"><span class="bci">${icon(t, n, 30)}</span><b class="num bcnt">×${c}</b>${mine && LVL[n] ? `<b class="num bcl${isMax(n) ? " max" : ""}">Lv ${LVL[n]}</b>` : mine ? "" : `<b class="bcl na">CC</b>`}</span>`;
 const armyFull = (b) => { const A = ARMY[b.army], units = A.troops.reduce((s, x) => s + x[1], 0), sp = A.spells.reduce((s, x) => s + x[1], 0);
   const sec = (lab, extra, body) => `<div class="bsec"><div class="blab">${lab}${extra ? `<small>${extra}</small>` : ""}</div>${body}</div>`;
-  const cc = [...(A.cc || []).map(([n, c]) => cell("troop", n, c, false)), ...(A.ccs || []).map(([n, c]) => cell("spell", n, c, false))];   // clan castle units may be self-reinforced or donated; the log does not say which, so no level is shown
-  const ccCap = `${capTag(A.siege ? 1 : 0, CAPS.siege, "SM")}${capTag(used(A.cc), CAPS.cc, "CC")}${capTag(used(A.ccs), CAPS.ccs, "CC sp.")}`;
+  const cc = [...(A.ccsm || []).map(([n, c]) => cell("siege", n, c, false)), ...(A.cc || []).map(([n, c]) => cell("troop", n, c, false)), ...(A.ccs || []).map(([n, c]) => cell("spell", n, c, false))];   // clan castle units may be self-reinforced or donated; the log does not say which, so no level is shown
+  const n = (l) => (l || []).reduce((s, x) => s + x[1], 0);
+  const ccCap = `${capTag(n(A.siege), CAPS.siege, "SM")}${capTag(used(A.cc), CAPS.cc, "CC")}${capTag(n(A.ccsm), CAPS.ccsm, "CC SM")}${capTag(used(A.ccs), CAPS.ccs, "CC sp.")}`;
   return `<div class="bfull">
     <div class="blvbar"><span>${b.a ? "Levels from profile; potions aren't shown. CC units may be your own or donated, so their levels are unknown." : "The attacker's levels aren't in the battle log, so only the army is shown."}</span>${b.a ? `<button type="button" class="blvt" aria-pressed="false">Show levels</button>` : ""}</div>
     ${sec("Heroes", Object.keys(A.heroes).length, `<div class="bheroes">${Object.entries(A.heroes).map(([h, g]) => `<div class="bhc" title="${h}"><span class="bhw${isMax(h) ? " mx" : ""}"><span class="bhi">${icon("hero", h, 32)}</span>${lv(h)}</span>${g.some(Boolean) ? `<span class="bheq">${g.slice(0, 2).filter(Boolean).map((e) => `<span class="bmw"><span class="bm${isMax(e) ? " mx" : ""}">${icon("equipment", e, 20)}</span>${lv(e)}</span>`).join("")}${g[2] ? `<span class="bmw"><span class="bm pet${isMax(g[2]) ? " mx" : ""}">${icon("pet", g[2], 20)}</span>${lv(g[2])}</span>` : ""}</span>` : ""}</div>`).join("")}</div>`)}
     ${sec("Troops", capTag(used(A.troops), CAPS.troops), `<div class="bcells">${A.troops.map(([n, c]) => cell("troop", n, c)).join("")}</div>`)}
     ${sec("Spells", capTag(used(A.spells), CAPS.spells), `<div class="bcells">${A.spells.map(([n, c]) => cell("spell", n, c)).join("")}</div>`)}
-    ${A.siege || cc.length ? sec("Siege · CC", ccCap, `<div class="bcells">${A.siege ? cell("siege", A.siege, 1) + `<span class="bdiv"></span>` : ""}${cc.join("")}</div>`) : ""}</div>`; };
+    ${(A.siege || []).length || cc.length ? sec("Siege · CC", ccCap, `<div class="bcells">${(A.siege || []).map(([n, c]) => cell("siege", n, c)).join("")}${(A.siege || []).length && cc.length ? `<span class="bdiv"></span>` : ""}${cc.join("")}</div>`) : ""}</div>`; };
 function battles(v) {
   const wp = [...v.querySelectorAll("h2")].find((x) => x.textContent.trim() === "War performance")?.closest(".card");
   if (!wp || v.querySelector(".battc")) return;

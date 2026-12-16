@@ -1724,6 +1724,7 @@ function membershipCard(mb) {
     else if (h === "#wars") go("war", null, false);
     else if (h === "#history") go("history", null, false);
     else if (h === "#compare") go("compare", null, false);
+    else if (h.startsWith("#duel=")) compareWith(decodeURIComponent(h.slice(6)));
     else if (h === "#activity") go("activity", null, false);
   } catch (e) { showMsg(e.title || "Could not load", e.message); }
 })();

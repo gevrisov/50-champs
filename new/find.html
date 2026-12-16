@@ -1134,6 +1134,23 @@ ${CHEV}</summary>
         capital: { hall, league: "Crystal League III", districts: DIST.slice(0, nd).map((n, k) => ({ name: n, level: k ? Math.max(1, Math.min(5, Math.round(hall / 2 + r() * 1.5 - k * .2))) : hall })) } },
       members: members2, donors: {}, my_tags: [], me: { role: "member", can_edit: false, can_edit_date: false }, history_pending: 0,
       flag: c.c === "International" ? "" : A.flag[c.c] || "" };
+    // war: current war, war log, CWL (only with a public war log); raid weekends are always public
+    const oppOf = (k) => { const x = C[(c.i * 13 + k * 7 + 3) % C.length]; return { name: x.n, badge: "data:image/svg+xml," + encodeURIComponent(BD[x.b].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')) }; };
+    const size = Math.max(5, Math.min(30, Math.floor(c.m * .7 / 5) * 5));
+    if (c.log) {
+      const st = ["inWar", "inWar", "preparation", "notInWar"][Math.floor(r() * 4)];
+      const our = Math.round(size * (1.6 + r() * 1.1)), th = Math.round(size * (1.4 + r() * 1.1)), used = Math.round(size * (1.1 + r() * .8));
+      o.war_now = { state: st, size, opp: oppOf(99), stars: our, oppStars: th, attacks: used, oppAttacks: Math.round(used * (.8 + r() * .3)), destr: Math.round(60 + r() * 38), oppDestr: Math.round(55 + r() * 40), hours: 1 + Math.floor(r() * 22) };
+      const wrate = c.w / (c.w + losses + ties);
+      o.warlog = Array.from({ length: 10 }, (_, k) => {
+        const res = k < c.streak ? "w" : k === c.streak ? (r() < .8 ? "l" : "d") : r() < wrate ? "w" : r() < .85 ? "l" : "d", sz = [size, size, 15, 10][Math.floor(r() * 4)];
+        const a = Math.round(sz * (2 + r() * .9)), b = res === "w" ? a - 1 - Math.floor(r() * 6) : res === "l" ? a + 1 + Math.floor(r() * 6) : a;
+        const d = new Date(2026, 11, 14 - k * 3);
+        return { res, opp: oppOf(k), size: sz, stars: Math.min(sz * 3, a), oppStars: Math.max(0, Math.min(sz * 3, b)), destr: Math.round(70 + r() * 29), date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) };
+      });
+    }
+    const raiders = [...members2].sort(() => r() - .5).slice(0, 3).map((m) => ({ m, v: Math.round(18000 + r() * 30000) })).sort((x, y) => y.v - x.v);
+    o.raid = { dates: "Dec 12 – 15", loot: Math.round(300000 + r() * 900000), raids: 4 + Math.floor(r() * 3), attacks: 120 + Math.floor(r() * 80), districts: 18 + Math.floor(r() * 20), medals: 900 + Math.floor(r() * 800), raiders };
     try { sessionStorage.setItem("guestClan", JSON.stringify(o)); } catch (e) {}
     location.href = "clan.html?guest=" + encodeURIComponent(c.tag);
   }

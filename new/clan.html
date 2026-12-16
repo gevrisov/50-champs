@@ -985,6 +985,38 @@ html.guest #csec,html.guest #pagebar,html.guest #clanHead,html.guest #lootC,html
 html.guest #wperf,html.guest .battc{display:none!important}
 .gacts .btn.pri{background:rgba(36,81,179,.08);color:#2451b3;border-color:rgba(36,81,179,.2)}.gacts .btn.pri:hover{background:rgba(36,81,179,.13)}
 #cMeta img.gflag{width:20px;height:14px;object-fit:cover;border-radius:2px;margin-right:6px;vertical-align:-2px}
+</style><style id="guestcss2">
+.gcard .wld{border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important}
+.gcard .donor{border:0!important;border-radius:0!important;background:none!important;margin:0!important;padding-left:2px;padding-right:2px}
+.gcard .donor+.donor{border-top:1px solid var(--line)!important}
+.gcard .chips,.gfacts{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0!important;margin:10px 0 0;text-align:center}
+.gcard .chips>div,.gfacts>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px;min-width:0;background:none!important;border:0!important;border-radius:0!important}
+.gcard .chips>div+div,.gfacts>div+div{border-left:1px solid var(--line)!important}
+.gcard .chips b,.gfacts b{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap}
+.gcard .chips small,.gfacts small{font-size:11px;font-weight:700;color:var(--muted);line-height:1.2;white-space:nowrap}
+.gfacts{margin:4px 0 0!important;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gfacts b{font-size:20px;font-weight:800}
+.gsub{border-top:0!important;padding-top:0!important}
+.gnote{color:var(--muted,#6b7686);font:600 12px/1.2 var(--font)}
+.gopp{display:inline-flex;align-items:center;gap:6px;font:700 13px/1.2 var(--font);min-width:0;max-width:60%}
+.gopp img{width:22px;height:22px;flex:none}
+.gempty{margin:6px 0 2px;color:var(--muted,#6b7686);font-size:13px;line-height:1.45}
+.gtiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:4px 0 12px}
+.gtiles i,.gwr>i{font:800 11px/1 var(--font);font-style:normal;color:#fff;display:grid;place-items:center;height:26px;border-radius:5px;background:#9aa4b2}
+.gtiles i.w,.gwr>i.w{background:#2451b3}.gtiles i.l,.gwr>i.l{background:#c8323e}
+.gwl{border-top:1px solid var(--line,#e6ebf1)}
+.gwr{display:grid;grid-template-columns:26px 26px minmax(0,1fr) 78px 44px;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,#e6ebf1)}
+.gwr:last-child{border-bottom:0}
+.gwr>img{width:26px;height:26px}
+.gwr span{display:flex;flex-direction:column;min-width:0}.gwr span b{font:700 13.5px/1.2 var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gwr span small{color:var(--muted,#6b7686);font:600 11.5px/1.3 var(--font)}
+.gst{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;font-size:13.5px}.gst img{width:16px;height:16px}.gst em{font-style:normal;color:var(--muted,#6b7686);margin:0 1px}
+.gd{text-align:right;font:700 13px/1 var(--font);color:var(--muted,#6b7686)}
+.gths{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.gths>div{display:grid;grid-template-columns:28px minmax(0,1fr) 26px;align-items:center;gap:10px}
+.gths span{height:4px;border-radius:2px;background:rgba(36,81,179,.1);overflow:hidden}.gths span i{display:block;height:100%;background:#2451b3;border-radius:2px}
+.gths b{text-align:right;font-size:13.5px}
+.gsub{font:700 12px/1.2 var(--font);color:var(--muted,#6b7686);margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line,#e6ebf1)}
 </style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style></head>
 <body>
 <div class="demo">Concept demo, test data · viewing as Leadership</div>
@@ -2491,6 +2523,46 @@ document.addEventListener("click", (e) => { const t = e.target.closest("#tryLoad
         clan: { tag: c.tag, name: c.name, clanLevel: c.level, badgeUrls: { small: c.badge, medium: c.badge, large: c.badge } } });
       window.__FIX.player = P;
     }, true);
+  })();
+})();</script><script id="guestwar">(function () {
+  const G = window.__GUEST; if (!G) return;
+  const $ = (id) => document.getElementById(id), f = (n) => Number(n).toLocaleString("en-US");
+  const mc = ["#d9a52b", "#9aa4b2", "#c27a4a"];
+  const row = (i, m, v) => `<div class="donor" style="--mc:${mc[i]}"><span class="medal">${i + 1}</span><span class="lg">${icon("league_tier", m.league || "", 32)}</span><div style="min-width:0"><b>${esc(m.name)}</b><span class="role ${roleCls(m.role)}">${esc(m.role)}</span></div><b class="num" style="font-size:14px">${v}</b></div>`;
+  const sec = (h, right, body, cls = "") => `<section class="card gcard ${cls}"><div class="card-h"><h2>${h}</h2>${right}</div>${body}</section>`;
+  const note = (t) => `<small class="gnote">${t}</small>`;
+  const tag = (o) => `<span class="gopp"><img src="${o.badge}" alt="">${esc(o.name)}</span>`;
+  (function wait() {
+    if (!$("wWld") || !$("wWld").innerHTML || !$("donors").innerHTML) return setTimeout(wait, 150);
+    if (document.querySelector(".gcard")) return;
+    const c = G.clan, M = G.members, W = G.war_now, L = G.warlog;
+    let a = "", b = "";
+    if (W) {
+      // current war
+      if (W.state === "inWar") a = sec("Current war", tag(W.opp), `<div class="wld num"><div><b class="w">${W.stars}</b><small>Stars</small></div><div><b>${W.attacks}/${W.size * 2}</b><small>Attacks</small></div><div><b class="l">${W.oppStars}</b><small>Their stars</small></div></div>
+        <div class="split"><i style="flex:${W.stars}"></i><i style="flex:0"></i><i style="flex:${W.oppStars}"></i></div>
+        <div class="chips"><div><b>${W.destr}%</b><small>Destruction</small></div><div><b>${W.size}&thinsp;/&thinsp;${W.size}</b><small>Team size</small></div><div><b>${W.hours} h</b><small>Battle day ends</small></div></div>`);
+      else if (W.state === "preparation") a = sec("Current war", tag(W.opp), `<div class="wld num"><div><b>${W.size}</b><small>Team size</small></div><div><b>Preparation</b><small>War state</small></div><div><b>${W.hours} h</b><small>Battle starts in</small></div></div>`);
+      else a = sec("Current war", note("not in a war"), `<p class="gempty">The clan is not in a war right now. The next one shows here as soon as it starts.</p>`);
+      // war history
+      b = sec("War history", note("last " + L.length), `<div class="gtiles">${L.map((w) => `<i class="${w.res}" title="${w.res.toUpperCase()} · ${esc(w.opp.name)} · ${w.date}">${w.res.toUpperCase()}</i>`).join("")}</div>
+        <div class="gwl">${L.slice(0, 5).map((w) => `<div class="gwr"><i class="${w.res}">${w.res.toUpperCase()}</i><img src="${w.opp.badge}" alt=""><span><b>${esc(w.opp.name)}</b><small>${w.date} · ${w.size}&thinsp;/&thinsp;${w.size}</small></span><b class="num gst"><img src="${UI.bbstar}" alt="">${w.stars}<em>–</em>${w.oppStars}</b><span class="num gd">${w.destr}%</span></div>`).join("")}</div>`);
+    } else {
+      // private war log: what the member list still tells about war
+      const IN = M.filter((m) => m.warPreference === "in"), by = {};
+      IN.forEach((m) => { by[m.th] = (by[m.th] || 0) + 1; });
+      const ths = Object.keys(by).map(Number).sort((x, y) => y - x), mx = Math.max(...Object.values(by));
+      const avg = IN.length ? (IN.reduce((s, m) => s + m.th, 0) / IN.length).toFixed(1) : "–";
+      a = sec("War roster", note("war log is private"), `<div class="wld num"><div><b class="w">${IN.length}</b><small>In war</small></div><div><b class="l">${M.length - IN.length}</b><small>Out</small></div><div><b>${avg}</b><small>Avg TH in war</small></div></div>
+        <div class="gths">${ths.map((t) => `<div>${icon("building", "Town Hall " + t, 28)}<span><i style="width:${by[t] / mx * 100}%"></i></span><b class="num">${by[t]}</b></div>`).join("")}</div>`);
+      const top = [...M].sort((x, y) => y.warStars - x.warStars).slice(0, 3);
+      b = sec("Top war stars", note("all time"), `<div id="gstars">${top.map((m, i) => row(i, m, f(m.warStars))).join("")}</div>`);
+    }
+    const R = G.raid;
+    const r = sec("Raid weekend", note(R.dates), `<div class="gfacts num"><div><b>${f(R.loot)}</b><small>Capital loot</small></div><div><b>${R.raids}</b><small>Raids</small></div><div><b>${R.districts}</b><small>Districts</small></div></div>
+      <div class="gsub">Top raiders</div>${R.raiders.map((x, i) => row(i, x.m, f(x.v))).join("")}`);
+    $("wWld").closest("section").insertAdjacentHTML("afterend", a);
+    $("donors").closest("section").insertAdjacentHTML("afterend", b + r);
   })();
 })();</script><script>(function sub(){ const n = document.getElementById("cName"), m = [...document.querySelectorAll("h2")].find((h) => /^Members/.test(h.textContent));
   if (!n || !n.textContent.trim()) return setTimeout(sub, 300);

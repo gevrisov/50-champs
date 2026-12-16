@@ -739,6 +739,12 @@ body.n2 .top, body.n2 .ntop { padding-top: 10px; }
 #wlist details.flash > summary { animation: wflash 1.6s ease-out; }
 @keyframes wflash { 0%, 30% { background: #dfe8fa; } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { #wlist details.flash > summary { animation: none; background: #eef3fc; } }
+.wone { display: none; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 8px 10px 8px 12px; border-radius: 11px; background: #eef3fc; font: 600 13px/1.2 var(--font); color: var(--primary); }
+.wone .btn { height: 32px; padding: 0 12px; border-radius: 9px; font: 650 13px/1 var(--font); }
+#wlist.one .wone { display: flex; }
+#wlist.one .whfilt button.on { background: none; box-shadow: none; color: var(--ink2); }
+.rt.on { outline: 2px solid currentColor; outline-offset: 2px; }
+#wlist { scroll-margin-top: 16px; }
 </style></head>
 <body>
 <div class="demo">Concept demo, test data</div>

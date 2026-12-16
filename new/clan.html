@@ -2401,7 +2401,7 @@ css.textContent += `
 .rdot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.rdot.g{background:#e2b335}.rdot.e{background:#c24fd0}.rdot.d{background:#3f3550}
 .bdet{padding:2px 0 14px;border-bottom:1px solid var(--line)}
 .bfull{border:1px solid #d5dce6;border-radius:14px;overflow:hidden;background:#f7f9fc;margin-top:2px}
-.bwho{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 10px;background:#fff;border-bottom:1px solid #e3e8ef}.bwdur{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:650;color:var(--text,inherit)}.bwdur svg{color:var(--muted)}.bf.bfa{display:flex;align-items:center;margin-left:auto}
+.bwho{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 10px;background:#fff;border-bottom:1px solid #e3e8ef}.bwdur{margin-left:auto;display:inline-flex;align-items:center;gap:8px}.bwdur small{font-size:11px;font-weight:600;color:var(--muted)}.bwdur .num{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;font-weight:650}.bwdur svg{color:var(--muted)}.bf.bfa{display:flex;align-items:center;margin-left:auto}
 .bwho small{display:inline;font-size:11px;font-weight:600;color:var(--muted);margin-right:6px}.btagx{font-size:15px;font-weight:700;letter-spacing:.02em;user-select:all;-webkit-user-select:all}
 .bcp{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #c9d3e0;background:#f4f7fb;color:var(--accent,#2451b3);cursor:pointer}
 .bcp.ok{color:var(--ok,#2f8a5b);border-color:#bfe0cc;background:#eef8f2}.bwhen{grid-column:1;font-size:11.5px;color:var(--muted)}
@@ -2503,7 +2503,7 @@ function battles(v) {
   // inside: tag with an icon copy button in one corner, Copy army in the other; then trophies / loot / battle time; then the army
   const cpi = `<svg width="15" height="15" viewBox="0 0 14 14" aria-hidden="true"><rect x="4.5" y="4.5" width="7.5" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 2.5V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
   const facts = (b) => `<div class="bwho"><span class="btagx num">${b.tag}</span><button type="button" class="bcp" data-copy="${b.tag}" aria-label="Copy player tag ${b.tag}" title="Copy tag">${cpi}</button>
-      <span class="bwdur num" title="Battle time">${clock}${mmss(b.dur)}</span></div>
+      <span class="bwdur"><small>Battle time</small><span class="num">${clock}${mmss(b.dur)}</span></span></div>
     <div class="bfacts">${b.tr ? fact("Trophies", `<span class="num btr ${b.tr.startsWith("+") ? "up" : "dn"}">${b.tr}</span>`) : ""}<div class="bf grow"><small>${b.a ? "Loot" : "Lost"}</small><b>${lootRow(b.loot, !b.a)}</b></div><div class="bf bfa"><a class="bcopy" href="https://link.clashofclans.com/en?action=CopyArmy&army=${ARMY[b.army].code}" target="_blank" rel="noopener">Copy army</a></div></div>`;
   const row = (b, i) => `<button type="button" class="brow" data-b="${i}" aria-expanded="false">
       <span class="bth">${icon("building", "Town Hall " + b.th, 28)}</span><span class="bnm">${b.opp}</span><span class="bago num">${since(b.ago)} ago</span>${STAR(b.stars)}<span class="num bpct">${b.pct}%</span><span class="bchev" aria-hidden="true">›</span></button>

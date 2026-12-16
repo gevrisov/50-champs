@@ -816,7 +816,9 @@ body.n3 #lineup { display: flex; flex-direction: column; } body.n3 #lineup .luf 
     <div class="khead"><span></span><span>Clan</span><span>Members</span><span>Clan points</span><span></span></div>
     <div id="klist"></div><p class="note kapi">Results come from the official Clash of Clans clan search. Join requirements and sorting are checked on our side.</p></section>
 </section></div>
-<section class="kview" id="kview" hidden></section><style>.kgrid{display:grid;gap:12px}
+<section class="kview" id="kview" hidden></section>
+<section class="kcmpv" id="kcmpv" hidden></section>
+<div class="ktray" id="ktray" hidden><div class="ktb" id="ktb"></div><span class="ktn" id="ktn"></span><button type="button" class="klnk" id="ktclr">Clear</button><button type="button" class="btn pri" id="ktgo">Compare</button></div><style>.kgrid{display:grid;gap:12px}
 .kffh{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.kffh b{font:700 16px/1.2 var(--font)}
 .klnk{border:0;background:none;color:var(--primary);font:650 13px/1 var(--font);cursor:pointer;padding:4px}
 .kq{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink2)}
@@ -1086,6 +1088,47 @@ body.kviewing .kgrid,body.kviewing .ksecs{display:none!important}
 .kinf i{font-style:normal}.kinf i.ok{color:#2f8a5b}.kinf i.mid{color:#b07c12}.kinf i.no{color:#c8323e}.kinf i.pub{color:#2451b3}.kinf i.off{color:var(--ink2)}
 .kinf i{display:inline!important;font-style:normal}.kinf i.kq1{color:#2f8a5b}.kinf i.kq2{color:#b07c12}.kinf i.kq3{color:#c8323e}.kinf i.kq4{color:#2451b3}.kinf i.kq5{color:var(--ink2)}
 @media(min-width:900px){.kc[open] .kact a.btn:not(.pri){color:var(--ink)!important}.kc[open] .kact a.btn:not(.pri):hover{color:#2451b3!important}}
+/* ---------- compare ---------- */
+.kcmpa,.kcmpb{cursor:pointer}
+.kcmpb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 4px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:#2451b3;font:700 13.5px/1 var(--font)}
+.kcmpb svg{width:18px;height:18px}
+.kcmpb.on,.kcmpa.on{color:#2f8a5b!important}
+.kact .kcmpa{display:none!important}
+@media(min-width:900px){.kc[open] .kact .kcmpa{display:inline-flex!important;color:var(--ink)!important}.kc[open] .kact .kcmpa:hover{color:#2451b3!important}.kc[open] .kact .kcmpa.on{color:#2f8a5b!important}.kcmpb{display:none}}
+#klist .kc.kpick>summary{box-shadow:inset 3px 0 0 #2451b3}
+.ktray{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(23,36,58,.16);max-width:calc(100vw - 24px)}
+.ktray[hidden]{display:none}
+.ktb{display:flex}.ktb .kb{width:30px;height:30px;margin-right:-6px}.ktb .kb svg{width:30px;height:30px}
+.ktn{font:650 13px/1.2 var(--font);color:var(--ink2);white-space:nowrap;margin-left:6px}
+.ktray .btn{height:36px;padding:0 16px;border-radius:10px;font:700 13.5px/1 var(--font)}
+.ktray .btn:disabled{opacity:.45;cursor:default}
+@media(max-width:899px){.ktray{bottom:calc(76px + env(safe-area-inset-bottom));left:12px;right:12px;transform:none}.ktn{margin-right:auto}}
+body.kcmping .kgrid,body.kcmping .ksecs{display:none!important}
+.kcmp h3{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
+.kcmp h3 small{font:600 12px/1.2 var(--font);color:var(--ink2)}
+.kcmp h4{margin:18px 0 2px;font:800 13px/1.2 var(--font);color:var(--ink)}
+.kcc{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.kcc>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:6px 6px;min-width:0}
+.kcc>div+div{border-left:1px solid var(--line)}
+.kcr{border-top:1px solid var(--line);padding:6px 0 4px}
+.kcr>small{display:block;text-align:center;font:700 11.5px/1.2 var(--font);color:var(--ink2);margin-bottom:2px}
+.kcr b{font:700 14px/1.2 var(--font);overflow-wrap:anywhere}
+.kcr img{width:22px;height:22px;object-fit:contain}.kcr img.kfl2{width:22px;height:15px;object-fit:cover;border-radius:2px}
+.kcr .kcl{display:flex;gap:4px;justify-content:center}.kcr .kcl img{width:24px;height:24px}
+.kcr .kbest b{color:#2451b3;font-weight:800}
+.kyes{color:#2f8a5b!important}.kno2{color:#c8323e!important}
+.kchead{position:sticky;top:0;z-index:2;background:var(--card,#fff);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.kchead>div{position:relative;padding-top:10px}
+.kchead .kb{width:48px;height:48px}.kchead .kb svg{width:48px;height:48px}
+.kchead b{font:800 14px/1.2 var(--font);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kchead small{font:700 11.5px/1.2 var(--font);color:#2451b3}
+.kcx{position:absolute;top:0;right:2px;width:24px;height:24px;border:0;background:none;color:var(--ink2);font:400 20px/1 var(--font);cursor:pointer}
+.kcx:hover{color:#c8323e}
+.kcfoot{border-top:1px solid var(--line);margin-top:4px}.kcfoot .klnk{font:700 13.5px/1 var(--font);color:#2451b3;background:none;border:0;padding:10px 0;cursor:pointer}
+.kcmpb .kchk,.kcmpb.on .kplus{display:none}.kcmpb.on .kchk{display:block}
+.ktray{z-index:120}
+@media(min-width:900px){.kcmp{max-width:980px;margin:0 auto}#kcmpv .kvtop{max-width:980px;margin:0 auto 12px}}
+.ktray .btn.pri{background:rgba(36,81,179,.08)!important;color:#2451b3!important;border:1px solid rgba(36,81,179,.2)!important}.ktray .btn.pri:hover{background:rgba(36,81,179,.13)!important}.ktray .klnk{color:var(--ink2);background:none;border:0;font:650 13px/1 var(--font);cursor:pointer}
 </style></main>
 </div>
 <script>
@@ -1135,6 +1178,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-t]
     const n = [S.loc !== "Worldwide", !!S.f, min > 1 || max < 50, pts > 0, lvl > 1, S.lab.length > 0, S.me].filter(Boolean).length;
     $("ffn").textContent = n || "";
     L.innerHTML = r.length ? r.map(row).join("") : `<p class="kempty">No clans match. Try fewer labels or another country.</p>`;
+    cmpMark();
   }
   function row(c) {
     const w = why(c), ic = A.icon;
@@ -1144,7 +1188,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-t]
       <span class="km num" title="${c.m} of 50 members">${c.m}/50</span>
       <span class="kp num"><img src="${ic.trophy}" alt="">${c.pts.toLocaleString("en-US")}</span>
       <span class="kinf"><span>${[c.type === "open" ? '<i class="kq1">Anyone can join</i>' : c.type === "inviteOnly" ? '<i class="kq2">Invite only</i>' : '<i class="kq3">Closed</i>', c.log ? '<i class="kq4">Public war log</i>' : '<i class="kq5">Private war log</i>', c.fam && '<i class="kq4">Family friendly</i>', c.rtr && '<i class="kq2">' + c.rtr.toLocaleString("en-US") + ' trophies needed</i>'].filter(Boolean).join("<em>·</em>")}</span></span>
-      <span class="kact"><button type="button" class="ktag" data-copy="${c.tag}" title="Copy ${c.tag}">${c.tag}<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 9V2h7"/></svg></button><button type="button" class="btn" data-copy="${c.tag}" title="Copy ${c.tag}" aria-label="Copy tag"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="9" height="9" rx="2"/><path d="M3 12V4a1 1 0 0 1 1-1h8"/></svg><span>Copy tag</span></button><a class="btn" href="https://link.clashofclans.com/en?action=OpenClanProfile&tag=${encodeURIComponent(c.tag.slice(1))}" target="_blank" rel="noopener" title="Open in game" aria-label="Open in game"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h5v5M15 3 8 10M13 11v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3"/></svg><span>Open in game</span></a><button type="button" class="btn pri" data-view="${c.i}">View clan</button></span>
+      <span class="kact"><button type="button" class="ktag" data-copy="${c.tag}" title="Copy ${c.tag}">${c.tag}<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 9V2h7"/></svg></button><button type="button" class="btn" data-copy="${c.tag}" title="Copy ${c.tag}" aria-label="Copy tag"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="9" height="9" rx="2"/><path d="M3 12V4a1 1 0 0 1 1-1h8"/></svg><span>Copy tag</span></button><button type="button" class="btn kcmpa" data-cmp="${c.i}"><span>Compare</span></button><a class="btn" href="https://link.clashofclans.com/en?action=OpenClanProfile&tag=${encodeURIComponent(c.tag.slice(1))}" target="_blank" rel="noopener" title="Open in game" aria-label="Open in game"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h5v5M15 3 8 10M13 11v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3"/></svg><span>Open in game</span></a><button type="button" class="btn pri" data-view="${c.i}">View clan</button></span>
 ${CHEV}</summary>
       <div class="kd"><div class="kdf kdf6">
         <div><img src="${ic.people}" alt=""><b class="num">${c.m}/50</b><small>Members</small></div>
@@ -1155,7 +1199,7 @@ ${CHEV}</summary>
         <div class="kth6" title="Town Hall ${c.req} or higher can join"><img src="${A.th[c.req] || ""}" alt=""><b>TH${c.req}+</b><small>Min Town Hall</small></div></div>
         <div class="kdl" style="--n:${c.lab.length + 1};--n5:${c.lab.length + 2}">${c.lab.map((l) => `<span><img src="${A.label[l]}" alt="">${esc(l)}</span>`).join("")}<span class="kdw"><img src="${ic.war}" alt="">Wars: ${FR[c.f]}</span><span class="kth5" title="Town Hall ${c.req} or higher can join"><img src="${A.th[c.req] || ""}" alt="">Min TH${c.req}+</span></div>
         <p class="kdn"><span class="num">${c.tag}</span> · ${c.type === "open" ? "Anyone can join" : c.type === "inviteOnly" ? "Invite only: send a request in the game" : "Closed to new members"} · ${c.log ? "Public war log" : "Private war log"}${c.fam ? " · Family friendly" : ""}${c.rtr ? " · " + c.rtr.toLocaleString("en-US") + " trophies needed" : ""}</p>
-</div></details>`;
+<button type="button" class="kcmpb" data-cmp="${c.i}"><svg class="kplus" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 3v12M3 9h12"/></svg><svg class="kchk" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 9.5 3.5 3.5 7.5-8"/></svg><span>Compare</span></button></div></details>`;
   }
   let tm; const soon = () => { clearTimeout(tm); tm = setTimeout(draw, 250); };
   ["fq", "fmin", "fmax", "fpts", "flvl"].forEach((id) => $(id).addEventListener("input", soon));
@@ -1262,6 +1306,70 @@ ${CHEV}</summary>
     const v = e.target.closest("[data-view]"); if (v) { e.preventDefault(); guestOpen(v.dataset.view); return; }
     const cp = e.target.closest("#kview [data-copy]"); if (cp) { navigator.clipboard?.writeText(cp.dataset.copy); toast("Copied " + cp.dataset.copy); }
   });
+
+  // ---------- compare clans: pick up to 4, see them side by side before joining ----------
+  document.body.appendChild($("ktray"));
+  let CMP = []; try { CMP = JSON.parse(sessionStorage.getItem("kcmp") || "[]"); } catch (e) {}
+  function cmpMark() {
+    document.querySelectorAll("[data-cmp]").forEach((b) => { const on = CMP.includes(+b.dataset.cmp); b.classList.toggle("on", on); b.querySelector("span").textContent = on ? "In compare" : "Compare"; });
+    document.querySelectorAll("#klist .kc").forEach((d) => d.classList.toggle("kpick", CMP.includes(+d.dataset.i)));
+    const t = $("ktray"); t.hidden = !CMP.length || document.body.classList.contains("kcmping");
+    $("ktb").innerHTML = CMP.map((i) => { const c = C.find((x) => x.i === i); return `<span class="kb" title="${esc(c.n)}">${BD[c.b]}</span>`; }).join("");
+    $("ktn").textContent = CMP.length === 1 ? "1 clan · pick one more" : CMP.length + " clans";
+    $("ktgo").disabled = CMP.length < 2;
+  }
+  function cmpSet(next) { CMP = next; try { sessionStorage.setItem("kcmp", JSON.stringify(CMP)); } catch (e) {} cmpMark(); }
+  function cmpToggle(i) { if (CMP.includes(i)) return cmpSet(CMP.filter((x) => x !== i)); if (CMP.length >= 4) { toast("Compare up to 4 clans"); return; } cmpSet([...CMP, i]); }
+  $("klist").addEventListener("click", (e) => { const b = e.target.closest("[data-cmp]"); if (b) cmpToggle(+b.dataset.cmp); });
+  $("ktclr").onclick = () => cmpSet([]);
+  $("ktgo").onclick = () => openCmp();
+  function openCmp() {
+    const cs = CMP.map((i) => C.find((x) => x.i === i)).filter(Boolean); if (cs.length < 2) return;
+    const n = cs.length, ic = A.icon, ms = cs.map(members);
+    const avgTh = ms.map((m) => m.reduce((s, x) => s + x.th, 0) / m.length);
+    const don = ms.map((m) => m.reduce((s, x) => s + x.d, 0));
+    const CWLR = ["Bronze", "Silver", "Gold", "Crystal", "Master", "Champion"];
+    const cwlRank = (lg) => { const m = lg.match(/^([A-Za-z]+?)(I+)$/); return CWLR.indexOf(m[1]) * 3 + (4 - m[2].length); };
+    const FQR = { always: 4, moreThanOncePerWeek: 3, oncePerWeek: 2, lessThanOncePerWeek: 1, never: 0 };
+    const canJoin = (c) => c.type !== "closed" && c.req <= ME.th && c.rtr <= ME.tr;
+    // rows: label, cell html, score for "best" (higher wins), or null when there is no better/worse
+    const G = [
+      ["Fit for you", [
+        ["Can you join", (c) => canJoin(c) ? `<b class="kyes">Yes</b>` : `<b class="kno2">${c.type === "closed" ? "Closed" : c.req > ME.th ? "Needs TH" + c.req : "Needs " + c.rtr.toLocaleString("en-US") + " trophies"}</b>`, (c) => canJoin(c) ? 1 : 0],
+        ["Min Town Hall", (c) => `<img src="${A.th[c.req] || ""}" alt=""><b>TH${c.req}+</b>`, null],
+        ["Trophies needed", (c) => `<img src="${ic.trophy}" alt=""><b class="num">${c.rtr ? c.rtr.toLocaleString("en-US") : "Any"}</b>`, null],
+        ["Join", (c) => `<b>${c.type === "open" ? "Anyone can join" : c.type === "inviteOnly" ? "Invite only" : "Closed"}</b>`, null]]],
+      ["Clan", [
+        ["Members", (c) => `<img src="${ic.people}" alt=""><b class="num">${c.m}/50</b>`, (c) => c.m],
+        ["Clan points", (c) => `<img src="${ic.trophy}" alt=""><b class="num">${c.pts.toLocaleString("en-US")}</b>`, (c) => c.pts],
+        ["Clan level", (c) => `<img src="${ic.xp}" alt=""><b class="num">${c.lvl}</b>`, (c) => c.lvl],
+        ["Avg Town Hall", (c, k) => `<b class="num">TH ${avgTh[k].toFixed(1)}</b>`, (c, k) => avgTh[k]],
+        ["Donations this season", (c, k) => `<b class="num">${don[k].toLocaleString("en-US")}</b>`, (c, k) => don[k]],
+        ["Location", (c) => `<img class="kfl2" src="${flag(c.c)}" alt=""><b>${esc(c.c)}</b>`, null],
+        ["Labels", (c) => `<span class="kcl">${c.lab.map((l) => `<img src="${A.label[l]}" alt="${esc(l)}" title="${esc(l)}">`).join("")}</span>`, null]]],
+      ["War", [
+        ["War wins", (c) => `<img src="${ic.clash_sword}" alt=""><b class="num">${c.w}</b>`, (c) => c.w],
+        ["Win streak", (c) => `<img src="${ic.war_star}" alt=""><b class="num">${c.streak}</b>`, (c) => c.streak],
+        ["CWL", (c) => `<img src="${A.cwl[c.lg]}" alt=""><b>${c.lg.replace(/(I+)$/, " $1")}</b>`, (c) => cwlRank(c.lg)],
+        ["Wars", (c) => `<img src="${ic.war}" alt=""><b>${FR[c.f]}</b>`, (c) => FQR[c.f]],
+        ["War log", (c) => `<b>${c.log ? "Public" : "Private"}</b>`, null]]]];
+    const best = cs.map(() => 0);
+    const rowsH = G.map(([g, rows]) => `<h4>${g}</h4>` + rows.map(([lab, cell, score]) => {
+      let win = [];
+      if (score) { const v = cs.map((c, k) => score(c, k)), mx = Math.max(...v); if (v.some((x) => x !== mx)) win = v.map((x) => x === mx); }
+      win.forEach((w, k) => { if (w) best[k]++; });
+      return `<div class="kcr"><small>${lab}</small><div class="kcc" style="--n:${n}">${cs.map((c, k) => `<div class="${win[k] ? "kbest" : ""}">${cell(c, k)}</div>`).join("")}</div></div>`;
+    }).join("")).join("");
+    const head = `<div class="kcc kchead" style="--n:${n}">${cs.map((c, k) => `<div><button type="button" class="kcx" data-cx="${c.i}" aria-label="Remove ${esc(c.n)}">×</button><span class="kb">${BD[c.b]}<i class="num">${c.lvl}</i></span><b>${esc(c.n)}</b><small>Best in ${best[k]}</small></div>`).join("")}</div>`;
+    const foot = `<div class="kcc kcfoot" style="--n:${n}">${cs.map((c) => `<div><button type="button" class="klnk" data-view="${c.i}">View clan</button></div>`).join("")}</div>`;
+    $("kcmpv").innerHTML = `<div class="kvtop"><button type="button" class="btn kback" id="kcback">${CHEV.replace('class="kcv"', 'class="kcv back"')}Back to results</button></div>
+      <section class="card box kcmp"><h3>Compare clans <small>blue = best in the row</small></h3>${head}${rowsH}${foot}</section>`;
+    document.body.classList.add("kcmping"); $("kcmpv").hidden = false; $("ktray").hidden = true; window.scrollTo({ top: 0 });
+    $("kcback").onclick = closeCmp;
+    $("kcmpv").querySelectorAll("[data-cx]").forEach((b) => b.onclick = () => { cmpSet(CMP.filter((x) => x !== +b.dataset.cx)); if (CMP.length < 2) closeCmp(); else openCmp(); });
+  }
+  function closeCmp() { document.body.classList.remove("kcmping"); $("kcmpv").hidden = true; cmpMark(); }
+  cmpMark();
   // ---------- in a clan: Find a clan is one of the clan sections; leadership also sees where former members went ----------
   const NC = !!window.__NOCLAN;
   $("kours").hidden = !NC; $("kex").hidden = NC;

@@ -2349,6 +2349,26 @@ css.textContent = `.hcap{display:flex;justify-content:space-between;gap:8px;marg
 }
 .wform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}@media(max-width:560px){.wform{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wf{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(var(--ink-rgb),.025)}.wf b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.wf span{display:block;font-size:13px;font-weight:600}.wf small{display:block;font-size:12px;color:var(--muted);margin-top:1px}`;
+css.textContent += `
+.battc .bh{font-size:14px;margin:14px 0 6px}
+.buse{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.bopp{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:center;min-width:0}.bopp b{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bopp small{grid-column:1/-1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buse .bopp{grid-template-columns:minmax(0,1fr)}
+.barmy{display:flex;align-items:flex-end;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}.barmy::-webkit-scrollbar{display:none}
+.bu{display:grid;justify-items:center;gap:1px;flex:none}.bu b{font:650 11px/1 inherit;color:var(--muted)}.bsep{width:1px;align-self:stretch;background:var(--line);margin:0 3px;flex:none}
+.bseg{margin:14px 0 4px}.seg.bseg button{flex:1}
+.brow{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.brow .bopp{padding-right:84px}
+.brow:hover{background:rgba(var(--ink-rgb),.025)}.brow.open{border-bottom-color:transparent}
+.bres{display:grid;gap:3px;justify-items:start}.bres small{font-size:12px;color:var(--muted)}
+.bstars{display:inline-flex;gap:1px;font-size:15px;line-height:1}.bstars i{font-style:normal;color:rgba(var(--ink-rgb),.18)}.bstars i.on{color:#d9a21b}
+.bmid{display:grid;gap:5px;min-width:0}.bend{position:absolute;right:0;top:10px;display:flex;gap:8px;font-size:12px;color:var(--muted)}.bend small:first-child{font-weight:650;color:var(--text,inherit)}
+.bdet{padding:4px 0 12px;border-bottom:1px solid var(--line)}
+.bfull{background:rgba(var(--ink-rgb),.035);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
+.bfh{display:flex;flex-wrap:wrap;gap:12px}.bhero{display:flex;align-items:center;gap:4px}.bheq{display:flex;gap:2px}
+.bfr{display:flex;flex-wrap:wrap;gap:6px}
+.bcopy{justify-self:start;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--line);font-weight:650;font-size:13px;color:var(--accent,#2451b3);text-decoration:none;background:var(--panel,#fff)}
+@media(max-width:560px){.buse{grid-template-columns:1fr;gap:6px}.brow{grid-template-columns:52px minmax(0,1fr);gap:8px}}
+`;
 document.head.appendChild(css);
 
 function enhance(v) {
@@ -2382,7 +2402,50 @@ function enhance(v) {
     rows.forEach((r, i) => { if (r.classList.contains("dx")) return; const [n, w] = DIFF[i % DIFF.length]; r.classList.add("dx");
       r.lastElementChild.insertAdjacentHTML("beforebegin", `<button type="button" class="dbtn" data-w="Difficulty ${n}/5 · ${w}" aria-label="Difficulty ${n} of 5">${bar(n)}</button>`); });
     if (rows.length && !wp.querySelector(".dwhy")) rows[rows.length - 1].insertAdjacentHTML("afterend", `<div class="dwhy" hidden></div>`); }
+  battles(v);
 }
+// ---------- Battles (from the game's battle log): ranked attacks and defenses, kept apart from war stats ----------
+const H4 = { "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Spirit Fox"], "Archer Queen": ["Magic Mirror", "Frozen Arrow", "Unicorn"],
+  "Grand Warden": ["Fireball", "Eternal Tome", "Electro Owl"], "Royal Champion": ["Electro Boots", "Rocket Spear", "Phoenix"] };
+const ARMY = {
+  rr: { name: "Root Rider smash", heroes: H4, troops: [["Root Rider", 10], ["Valkyrie", 6], ["Wall Breaker", 4], ["Headhunter", 2]], spells: [["Rage Spell", 3], ["Freeze Spell", 2], ["Overgrowth Spell", 1]], siege: "Wall Wrecker", code: "u10x110-6x10-4x5-2x82s3x2-2x5-1x110" },
+  dr: { name: "Dragon Rider", heroes: { ...H4, "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Unicorn"] }, troops: [["Dragon Rider", 9], ["Balloon", 4], ["Baby Dragon", 2]], spells: [["Rage Spell", 4], ["Freeze Spell", 3]], siege: "Battle Blimp", code: "u9x95-4x6-2x23s4x2-3x5" },
+  ed: { name: "E-Drag spam", heroes: H4, troops: [["Electro Dragon", 11], ["Balloon", 3]], spells: [["Lightning Spell", 6], ["Rage Spell", 2]], siege: "Stone Slammer", code: "u11x59-3x6s6x0-2x2" } };
+const BATTLES = [
+  { a: 1, army: "rr", stars: 3, pct: 100, th: 16, opp: "Kofi", ago: "2 h", type: "Ranked", tr: "+38" },
+  { a: 1, army: "rr", stars: 2, pct: 91, th: 17, opp: "Nightfall", ago: "3 h", type: "Ranked", tr: "+24" },
+  { a: 1, army: "dr", stars: 3, pct: 100, th: 16, opp: "Tornado", ago: "5 h", type: "Ranked", tr: "+36" },
+  { a: 1, army: "ed", stars: 1, pct: 64, th: 17, opp: "Aster", ago: "yesterday", type: "Ranked", tr: "+9" },
+  { a: 0, army: "rr", stars: 3, pct: 100, th: 16, opp: "Mako", ago: "4 h", type: "Ranked", tr: "−40" },
+  { a: 0, army: "ed", stars: 2, pct: 78, th: 16, opp: "Juno", ago: "6 h", type: "Ranked", tr: "−18" },
+  { a: 0, army: "dr", stars: 1, pct: 47, th: 17, opp: "Rex", ago: "yesterday", type: "Ranked", tr: "−6" } ];
+const STAR = (n) => `<span class="bstars" aria-label="${n} stars">${[0, 1, 2].map((i) => `<i class="${i < n ? "on" : ""}">★</i>`).join("")}</span>`;
+const unit = (t, [n, c]) => `<span class="bu">${icon(t, n, 30)}<b class="num">${c}</b></span>`;
+const armyRow = (k) => { const A = ARMY[k]; return `<span class="barmy">${A.troops.map((x) => unit("troop", x)).join("")}<span class="bsep"></span>${A.spells.map((x) => unit("spell", x)).join("")}</span>`; };
+const armyFull = (k) => { const A = ARMY[k];
+  return `<div class="bfull"><div class="bfh">${Object.entries(A.heroes).map(([h, [e1, e2, pet]]) => `<span class="bhero">${icon("hero", h, 34)}<span class="bheq">${icon("equipment", e1, 22)}${icon("equipment", e2, 22)}${icon("pet", pet, 22)}</span></span>`).join("")}</div>
+    <div class="bfr">${A.troops.map((x) => unit("troop", x)).join("")}${unit("siege", [A.siege, 1])}</div><div class="bfr">${A.spells.map((x) => unit("spell", x)).join("")}</div>
+    <a class="bcopy" href="https://link.clashofclans.com/en?action=CopyArmy&army=${A.code}" target="_blank" rel="noopener">Copy army to the game</a></div>`; };
+function battles(v) {
+  const wp = [...v.querySelectorAll("h2")].find((x) => x.textContent.trim() === "War performance")?.closest(".card");
+  if (!wp || v.querySelector(".battc")) return;
+  const att = BATTLES.filter((b) => b.a), def = BATTLES.filter((b) => !b.a);
+  const use = Object.keys(ARMY).map((k) => { const l = att.filter((b) => b.army === k); return { k, n: l.length, t3: l.filter((b) => b.stars === 3).length }; }).filter((x) => x.n).sort((a, b) => b.n - a.n);
+  const row = (b, i) => `<div class="brow" data-b="${i}"><span class="bres">${STAR(b.stars)}<small class="num">${b.pct}%</small></span>
+    <span class="bmid"><span class="bopp">${icon("building", "Town Hall " + b.th, 22)}<b>${b.opp}</b><small>${ARMY[b.army].name}</small></span>${armyRow(b.army)}</span>
+    <span class="bend"><small class="num">${b.tr}</small><small>${b.ago}</small></span></div><div class="bdet" data-d="${i}" hidden>${armyFull(b.army)}</div>`;
+  const pb = wp.closest(".pgrid")?.querySelector(".pcol:not(.pa)");
+  (pb ? pb : wp).insertAdjacentHTML(pb ? "afterbegin" : "afterend", `<section class="card battc"><div class="card-h"><h2>Battles</h2><small style="color:var(--muted)">ranked · not part of war stats</small></div>
+    <div class="wform num"><div class="wf"><b>${att.length}</b><span>Attacks</span><small>last 24 hours</small></div><div class="wf"><b>${Math.round(att.filter((b) => b.stars === 3).length / att.length * 100)}%</b><span>Three stars</span><small>${att.filter((b) => b.stars === 3).length} of ${att.length}</small></div>
+      <div class="wf"><b>${def.filter((b) => b.stars < 3).length} of ${def.length}</b><span>Defenses held</span><small>not 3-starred</small></div><div class="wf"><b>+67</b><span>Trophies</span><small>today</small></div></div>
+    <h3 class="bh">Armies used</h3>${use.map((u) => `<div class="buse"><span class="bopp"><b>${ARMY[u.k].name}</b><small class="num">${u.n} attack${u.n > 1 ? "s" : ""} · 3★ in ${u.t3}</small></span>${armyRow(u.k)}</div>`).join("")}
+    <div class="seg bseg" role="tablist"><button type="button" class="on" data-bt="a" role="tab" aria-selected="true">Attacks</button><button type="button" data-bt="d" role="tab" aria-selected="false">Defenses</button></div>
+    <div class="blist" data-l="a">${att.map((b) => row(b, BATTLES.indexOf(b))).join("")}</div><div class="blist" data-l="d" hidden>${def.map((b) => row(b, BATTLES.indexOf(b))).join("")}</div>
+    <div class="gfoot">Tap a battle for heroes, equipment and the copy link. Demo data.</div></section>`);
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-bt]"); if (t) { const c = t.closest(".battc"); c.querySelectorAll("[data-bt]").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); }); c.querySelectorAll(".blist").forEach((l) => l.hidden = l.dataset.l !== t.dataset.bt); return; }
+  const r = e.target.closest(".brow"); if (r) { const d = r.parentElement.querySelector(`[data-d="${r.dataset.b}"]`); if (d) { d.hidden = !d.hidden; r.classList.toggle("open", !d.hidden); } } });
 document.addEventListener("click", (e) => { const b = e.target.closest(".dbtn"); if (!b) return; const w = b.closest(".card").querySelector(".dwhy"); if (w) { w.hidden = false; w.textContent = b.dataset.w; } });
 new MutationObserver(() => { const v = document.getElementById("view-player"); if (v && v.querySelector(".strip")) enhance(v); }).observe(document.body, { childList: true, subtree: true });
 })();

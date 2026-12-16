@@ -2390,8 +2390,12 @@ css.textContent += `
 .bpct{font-size:15px;font-weight:700;text-align:right}.bchev{color:var(--muted);font-size:18px;transition:transform .15s}
 .bstars{display:inline-flex;gap:2px;font-size:17px;line-height:1}.bstars i{font-style:normal;color:rgba(var(--ink-rgb),.18)}.bstars i.on{color:#d9a21b}
 .btr{font-weight:700}.btr.up{color:var(--ok,#2f8a5b)}.btr.dn{color:#a3462f}
-.bfacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0;background:#fff;border-bottom:1px solid #d5dce6}
-.bf{padding:9px 12px;border-right:1px solid #e3e8ef;border-bottom:1px solid #e3e8ef;min-width:0}.bf small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:3px}.bf b{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:650}.bf.wide{grid-column:1/-1;border-right:0;border-bottom:0}
+.bwho{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 12px;background:#fff;border-bottom:1px solid #e3e8ef}
+.bwho small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px}.btagx{font-size:16px;font-weight:700;letter-spacing:.02em;user-select:all;-webkit-user-select:all}
+.bcp{grid-row:1/3;grid-column:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:10px;border:1px solid #c9d3e0;background:#f4f7fb;color:var(--accent,#2451b3);font:650 13px/1 inherit;cursor:pointer}
+.bcp.ok{color:var(--ok,#2f8a5b);border-color:#bfe0cc;background:#eef8f2}.bwhen{grid-column:1;font-size:12px;color:var(--muted)}
+.bfacts{display:flex;flex-wrap:wrap;background:#fff;border-bottom:1px solid #d5dce6}.bf.grow{flex:1 1 180px}
+.bf{padding:9px 12px;border-right:1px solid #e3e8ef;min-width:0;flex:0 0 auto}.bf:last-child{border-right:0}.bf small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:3px}.bf b{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:650}
 .bloot{display:flex;gap:14px;font-size:14px;font-weight:600;min-width:0;overflow:hidden}.bloot span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.bloot.lost{color:#a3462f}.bloot.none{color:var(--muted);font-weight:400}
 .bempty{color:var(--muted);font-size:13px;margin:10px 0}
 .rdot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.rdot.g{background:#e2b335}.rdot.e{background:#c24fd0}.rdot.d{background:#3f3550}
@@ -2406,7 +2410,7 @@ css.textContent += `
 .bhn{font-size:12px;font-weight:650}.bheq{display:flex;gap:4px;padding-top:6px;border-top:1px solid #e6ebf1}.bm{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#f1ecfb;border:1px solid #ddd0f4}.bm.pet{background:#eef6f0;border-color:#cfe6d7}
 .bcells{display:flex;flex-wrap:wrap;gap:6px}.bc{width:56px}
 .bc{display:grid;justify-items:center;gap:3px;padding:5px 2px 4px;border:1px solid #d5dce6;border-radius:10px;background:#fff}.bci{display:grid;place-items:center;width:40px;height:40px}.bc b{font:700 12px/1 inherit;color:var(--muted)}
-@media(max-width:560px){.bheroes{grid-template-columns:repeat(2,minmax(0,1fr))}.bc{width:calc((100% - 30px) / 6);min-width:44px}.bci{width:34px;height:34px}}
+@media(max-width:560px){.bfacts{display:grid;grid-template-columns:1fr 1fr}.bf.grow{grid-column:1/-1;order:3;border-top:1px solid #e3e8ef;border-right:0}.bf:not(.grow):nth-last-child(2){border-right:1px solid #e3e8ef}.bheroes{grid-template-columns:repeat(2,minmax(0,1fr))}.bc{width:calc((100% - 30px) / 6);min-width:44px}.bci{width:34px;height:34px}}
 `;
 document.head.appendChild(css);
 
@@ -2489,8 +2493,11 @@ function battles(v) {
   // a row, in this order: when, town hall, tag, loot, battle time, stars, % (and trophies in ranked)
   // outside: town hall, nickname, stars, %. Everything else opens inside
   const fact = (lab, val) => `<div class="bf"><small>${lab}</small><b>${val}</b></div>`;
-  const facts = (b) => `<div class="bfacts">${fact("When", since(b.ago) + " ago")}${fact("Player tag", `<span class="num">${b.tag}</span>`)}${fact("Battle time", `<span class="num">${clock}${mmss(b.dur)}</span>`)}${b.tr ? fact("Trophies", `<span class="num btr ${b.tr.startsWith("+") ? "up" : "dn"}">${b.tr}</span>`) : ""}
-    <div class="bf wide"><small>${b.a ? "Loot" : "Lost"}</small><b>${lootRow(b.loot, !b.a)}</b></div></div>`;
+  // inside, by priority: who it was (tag + copy, when), what it gave (trophies or loot), how long it took; then the army
+  const facts = (b) => `<div class="bwho"><div><small>Opponent</small><span class="btagx num">${b.tag}</span></div>
+      <button type="button" class="bcp" data-copy="${b.tag}" aria-label="Copy player tag ${b.tag}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="4.5" y="4.5" width="7.5" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 2.5V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy tag</span></button>
+      <span class="bwhen">${since(b.ago)} ago</span></div>
+    <div class="bfacts">${b.tr ? fact("Trophies", `<span class="num btr ${b.tr.startsWith("+") ? "up" : "dn"}">${b.tr}</span>`) : ""}<div class="bf grow"><small>${b.a ? "Loot" : "Lost"}</small><b>${lootRow(b.loot, !b.a)}</b></div>${fact("Battle time", `<span class="num">${clock}${mmss(b.dur)}</span>`)}</div>`;
   const row = (b, i) => `<button type="button" class="brow" data-b="${i}" aria-expanded="false">
       <span class="bth">${icon("building", "Town Hall " + b.th, 28)}</span><span class="bnm">${b.opp}</span>${STAR(b.stars)}<span class="num bpct">${b.pct}%</span><span class="bchev" aria-hidden="true">›</span></button>
       <div class="bdet" data-d="${i}" hidden><div class="bfull">${facts(b)}${armyFull(b).replace(/^<div class="bfull">/, "").replace(/<\/div>$/, "")}</div></div>`;
@@ -2514,6 +2521,8 @@ function battles(v) {
 }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-bt]"); if (t) { const c = t.closest(".battc"); c.querySelectorAll("[data-bt]").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); }); c.querySelectorAll(".bpane").forEach((l) => l.hidden = l.dataset.p !== t.dataset.bt); return; }
+  const cp = e.target.closest("[data-copy]"); if (cp) { const done = () => { const l = cp.querySelector("span"); l.textContent = "Copied"; cp.classList.add("ok"); setTimeout(() => { l.textContent = "Copy tag"; cp.classList.remove("ok"); }, 1500); };
+    try { navigator.clipboard.writeText(cp.dataset.copy).then(done, () => {}); } catch { /* old browser: the tag text can still be selected */ } return; }
   const ad = e.target.closest("[data-ad]"); if (ad) { const p = ad.closest(".bpane"); p.querySelectorAll("[data-ad]").forEach((x) => { x.classList.toggle("on", x === ad); x.setAttribute("aria-selected", x === ad); }); p.querySelectorAll(".blist").forEach((l) => l.hidden = l.dataset.l !== ad.dataset.ad); return; }
   const r = e.target.closest(".brow"); if (r) { const d = r.parentElement.querySelector(`[data-d="${r.dataset.b}"]`); if (d) { d.hidden = !d.hidden; r.setAttribute("aria-expanded", !d.hidden); } } });
 document.addEventListener("click", (e) => { const b = e.target.closest(".dbtn"); if (!b) return; const w = b.closest(".card").querySelector(".dwhy"); if (w) { w.hidden = false; w.textContent = b.dataset.w; } });

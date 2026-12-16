@@ -750,6 +750,11 @@ body.n2 .top, body.n2 .ntop { padding-top: 10px; }
 .wsrc { margin: 12px 0 0 !important; font-size: 12px !important; color: var(--ink2) !important; }
 .wso-n { margin: 0 0 10px 14px !important; font-size: 12px !important; }
 #wlist details.so summary.whr { cursor: pointer; }
+/* result tiles use the full card width: 20 in one row, 50 and 75 in rows of 25 */
+.whx { display: block !important; }
+.rtiles { max-width: none !important; grid-template-columns: repeat(var(--c, 20), minmax(0, 1fr)) !important; gap: 6px !important; }
+.rtiles[data-n="50"], .rtiles[data-n="75"] { --c: 25; }
+@media (max-width: 899.98px) { .rtiles { --c: 10 !important; gap: 5px !important; } }
 </style></head>
 <body>
 <div class="demo">Concept demo, test data</div>

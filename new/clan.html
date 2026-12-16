@@ -333,7 +333,7 @@
   body.n3 #clanHead, body.n3 #csec { display: none !important; }
   body.n3 [id^="view-"] { padding-top: 24px; } body.n3 .layout { height: calc(100dvh - var(--top, 64px) - 24px); }
   /* top loot (same rows as donors) */
-  .lseg { margin: 0 0 10px; } .lseg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .lseg { margin: 0 0 10px; display: flex !important; width: 100% !important; max-width: none !important; box-sizing: border-box; } .lseg button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; } .rdot.g { background: #e2b335; } .rdot.e { background: #c24fd0; } .rdot.d { background: #3f3550; }
   .lsub { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .donor .lval { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; } .rico { display: inline-block; flex: none; object-fit: contain; } .lri { display: inline-flex; }

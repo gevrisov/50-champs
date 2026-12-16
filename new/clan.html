@@ -351,6 +351,21 @@
   body:not(.n3) #csec { margin-top: 16px !important; }
   body.n3 #csec { display: none !important; }
   body.n3 [id^="view-"] { padding-top: 24px; } body.n3 .layout { height: calc(100dvh - var(--top, 64px) - 24px); }
+  /* calmer clan page: lines instead of boxes around text */
+  #view-clan .chip { border: 0 !important; background: rgba(23,36,58,.05); }
+  #view-clan .card-h .chip { background: none; padding-left: 0; padding-right: 0; }
+  #cStats, #wWld { border: 0 !important; border-top: 1px solid var(--line) !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; }
+  #view-clan .district, #view-clan .thchip { border: 0 !important; background: rgba(23,36,58,.045) !important; }
+  #view-clan .district em { border: 0 !important; }
+  #donors .donor, #loot .donor { border: 0 !important; border-radius: 0 !important; background: none !important; margin: 0 !important; padding-left: 2px; padding-right: 2px; }
+  #donors .donor + .donor, #loot .donor + .donor { border-top: 1px solid var(--line) !important; }
+  #view-clan .list { gap: 0 !important; }
+  #view-clan .row { border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; padding-top: 10px; padding-bottom: 10px; }
+  #view-clan .row + .row { border-top: 1px solid var(--line) !important; }
+  #view-clan .row:hover { background: rgba(23,36,58,.03) !important; }
+  #view-clan .row.me { background: #eef3fc !important; border-radius: 10px !important; }
+  #view-clan .row.me + .row { border-top-color: transparent !important; }
+  #view-clan .row .pill { border: 0 !important; background: none !important; }
   /* top loot (same rows as donors) */
   .lseg { margin: 0 0 10px; display: flex !important; width: 100% !important; max-width: none !important; box-sizing: border-box; } #lootC .lseg button { flex: 1 1 0 !important; min-width: 0; display: inline-flex !important; align-items: center; justify-content: center !important; gap: 6px; }
   .rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; } .rdot.g { background: #e2b335; } .rdot.e { background: #c24fd0; } .rdot.d { background: #3f3550; }

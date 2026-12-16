@@ -1020,6 +1020,16 @@ body.kviewing .kgrid,body.kviewing .ksecs{display:none!important}
   .kd .kdl>.kth5{display:flex}
   .kd .kdl{grid-template-columns:repeat(var(--n5,5),minmax(0,1fr))}
 }
+/* PC: join info and tag sit in the name row, tag next to Copy tag */
+.kact .kinf{display:none}
+@media(min-width:900px){
+  .kc[open] summary{grid-template-columns:44px auto minmax(0,1fr) 16px!important;grid-template-areas:"b n a v" "b s s v"!important}
+  .kc[open] .kact{min-width:0;gap:8px}
+  .kact .kinf{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:var(--ink2);font:600 12.5px/1.2 var(--font);margin-right:4px}
+  .kact .kinf b{font-weight:700;color:var(--ink);margin-left:10px}
+  .kc[open] .kd .kdn{display:none}
+  .kc[open] .kd .kdl{border-bottom:0}
+}
 </style></main>
 </div>
 <script>
@@ -1077,7 +1087,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-t]
       <span class="kn"><b>${esc(c.n)}</b><small><img src="${flag(c.c)}" alt="${esc(c.c)}" title="${esc(c.c)}"><span class="kcn">${esc(c.c)}</span><span class="kli">${c.lab.map((l) => `<img src="${A.label[l]}" alt="${esc(l)}" title="${esc(l)}">`).join("")}</span><span class="kfq"><em>·</em>${FR[c.f]}</span></small>${w ? `<small class="kno">${w}</small>` : ""}</span>
       <span class="km num" title="${c.m} of 50 members">${c.m}/50</span>
       <span class="kp num"><img src="${ic.trophy}" alt="">${c.pts.toLocaleString("en-US")}</span>
-      <span class="kact"><button type="button" class="btn" data-copy="${c.tag}" title="Copy ${c.tag}" aria-label="Copy tag"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="9" height="9" rx="2"/><path d="M3 12V4a1 1 0 0 1 1-1h8"/></svg><span>Copy tag</span></button><a class="btn" href="https://link.clashofclans.com/en?action=OpenClanProfile&tag=${encodeURIComponent(c.tag.slice(1))}" target="_blank" rel="noopener" title="Open in game" aria-label="Open in game"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h5v5M15 3 8 10M13 11v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3"/></svg><span>Open in game</span></a><button type="button" class="btn pri" data-view="${c.i}">View clan</button></span>
+      <span class="kact"><span class="kinf">${c.type === "open" ? "Anyone can join" : c.type === "inviteOnly" ? "Invite only" : "Closed"} · ${c.log ? "Public war log" : "Private war log"}${c.fam ? " · Family friendly" : ""}${c.rtr ? " · " + c.rtr.toLocaleString("en-US") + " trophies needed" : ""}<b class="num">${c.tag}</b></span><button type="button" class="btn" data-copy="${c.tag}" title="Copy ${c.tag}" aria-label="Copy tag"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="9" height="9" rx="2"/><path d="M3 12V4a1 1 0 0 1 1-1h8"/></svg><span>Copy tag</span></button><a class="btn" href="https://link.clashofclans.com/en?action=OpenClanProfile&tag=${encodeURIComponent(c.tag.slice(1))}" target="_blank" rel="noopener" title="Open in game" aria-label="Open in game"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h5v5M15 3 8 10M13 11v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3"/></svg><span>Open in game</span></a><button type="button" class="btn pri" data-view="${c.i}">View clan</button></span>
 ${CHEV}</summary>
       <div class="kd"><div class="kdf kdf6">
         <div><img src="${ic.people}" alt=""><b class="num">${c.m}/50</b><small>Members</small></div>

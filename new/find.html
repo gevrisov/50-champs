@@ -1041,6 +1041,15 @@ body.kviewing .kgrid,body.kviewing .ksecs{display:none!important}
   .kact .kinf>b{flex:none}
   .kact .btn,.kact button.btn,.kact a.btn{font:650 12.5px/1 var(--font)!important}
 }
+/* PC: actions as plain text links, no button chrome */
+@media(min-width:900px){
+  .kact .btn,.kact .btn.pri{background:none!important;border:0!important;box-shadow:none!important;height:auto!important;padding:4px 2px!important;color:#2451b3!important;font:700 13.5px/1.2 var(--font)!important;border-radius:0!important}
+  .kact .btn:hover,.kact .btn.pri:hover{background:none!important;text-decoration:underline;text-underline-offset:3px}
+  .kact .btn:not(.pri){color:var(--ink2)!important;font-weight:650!important}
+  .kc[open] .kact{gap:18px}
+  .kact .kinf{margin-right:0}
+}
+@media(min-width:900px){.kact .btn:not(.pri){color:#2451b3!important;font-weight:700!important}}
 </style></main>
 </div>
 <script>

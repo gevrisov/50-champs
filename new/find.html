@@ -813,7 +813,7 @@ body.n3 #lineup { display: flex; flex-direction: column; } body.n3 #lineup .luf 
   <section class="card box kours" id="kours"><h3>Your last clan and ours <small>clans on 50 Champs</small></h3><div class="kc ours"><span class="kb"><svg viewBox="0 0 58 56" aria-hidden="true"><path d="M29 2 54 9v17c0 14-10 23-25 28C14 49 4 40 4 26V9L29 2Z" fill="#e7c24a" stroke="#c49a1d" stroke-width="2"/><path d="m33 12-12 18h9l-5 15 13-19h-9l4-14Z" fill="#fff8d6"/></svg><i class="num">8</i></span><span class="kn"><b>ELITES</b><small>Your last clan · 48/50 members · TH14+</small></span><a class="btn pri kgo" href="https://link.clashofclans.com/en?action=OpenClanProfile&tag=2RCV0GQJU" target="_blank" rel="noopener">Rejoin in game</a></div><div class="kc ours"><span class="kb"><svg viewBox="0 0 58 56" aria-hidden="true"><path d="M29 2 54 9v17c0 14-10 23-25 28C14 49 4 40 4 26V9L29 2Z" fill="#4f7be0" stroke="#2451b3" stroke-width="2"/><path d="m33 12-12 18h9l-5 15 13-19h-9l4-14Z" fill="#e8efff"/></svg><i class="num">5</i></span><span class="kn"><b>ELITES 2</b><small>Our second clan for CWL · 31/50 members · TH12+</small></span><a class="btn  kgo" href="https://link.clashofclans.com/en?action=OpenClanProfile&tag=2C9R2L0VV" target="_blank" rel="noopener">Open in game</a></div></section>
   <section class="card box kex" id="kex"><h3>Where our former members play <small>Leadership only</small></h3><div id="kexl"></div></section>
   <section class="card box klistc"><h3><span id="fcount"></span><span class="ksort"><span class="kqi" id="kqi"><input id="fq2" type="search" placeholder="Clan name or #tag" autocomplete="off" aria-label="Search clans"></span><button type="button" class="btn kicon" id="kqbtn" aria-label="Search by name or tag" title="Search by name or tag"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button type="button" class="btn kffbtn" id="kffbtn">Filters <b id="ffn"></b></button><select id="ksort" aria-label="Sort"><option value="pts">Clan points</option><option value="lvl">Clan level</option><option value="w">War wins</option><option value="m">Members</option><option value="fit">Best fit for me</option></select></span></h3>
-    <div class="khead"><span></span><span>Clan</span><span>Members</span><span>Clan points</span><span>Labels</span><span></span></div>
+    <div class="khead"><span></span><span>Clan</span><span>Members</span><span>Clan points</span><span></span></div>
     <div id="klist"></div><p class="note kapi">Results come from the official Clash of Clans clan search. Join requirements and sorting are checked on our side.</p></section>
 </section></div>
 <section class="kview" id="kview" hidden></section><style>.kgrid{display:grid;gap:12px}
@@ -957,6 +957,14 @@ body.kviewing .kgrid,body.kviewing .ksecs{display:none!important}
 @media (max-width:899.98px){.kn small i.no,.kn small i.no+em,.kn small em:has(+i.no){display:none}.klb i.no{display:inline}}
 .kc summary .km{font:700 14px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--ink);min-width:46px;justify-content:flex-end!important;text-align:right}
 @media (min-width:900px){.kc summary .km{justify-content:center!important}}
+
+/* country, war frequency and labels in one line under the clan name */
+.kc summary{grid-template-areas:"b n m v"!important;grid-template-rows:auto}
+.kn small .kli{display:inline-flex;gap:3px;margin-left:6px;flex:none}.kn small .kli img{width:20px;height:20px;box-shadow:none;border-radius:0;object-fit:contain}
+.kn small.kno{font-weight:700;color:var(--red);margin-top:2px}
+@media (min-width:900px){.khead,.kc summary{grid-template-columns:44px minmax(0,1fr) 96px 120px 16px!important;grid-template-areas:"b n m p v"!important}}
+@media (max-width:899.98px){.kn small .kli img{width:18px;height:18px}.kn small{overflow:hidden}}
+@media (max-width:560px){.kn small .kcn{display:none}}
 </style></main>
 </div>
 <script>
@@ -1011,10 +1019,10 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-t]
     const w = why(c), ic = A.icon;
     return `<details class="kc" data-i="${c.i}"><summary>
       <span class="kb">${BD[c.b]}<i class="num">${c.lvl}</i></span>
-      <span class="kn"><b>${esc(c.n)}</b><small><img src="${flag(c.c)}" alt="">${esc(c.c)}<em>·</em>${FR[c.f]}${w ? `<em>·</em><i class="no">${w}</i>` : ""}</small></span>
+      <span class="kn"><b>${esc(c.n)}</b><small><img src="${flag(c.c)}" alt="${esc(c.c)}" title="${esc(c.c)}"><span class="kcn">${esc(c.c)}</span><em>·</em>${FR[c.f]}<span class="kli">${c.lab.map((l) => `<img src="${A.label[l]}" alt="${esc(l)}" title="${esc(l)}">`).join("")}</span></small>${w ? `<small class="kno">${w}</small>` : ""}</span>
       <span class="km num" title="${c.m} of 50 members">${c.m}/50</span>
       <span class="kp num"><img src="${ic.trophy}" alt="">${c.pts.toLocaleString("en-US")}</span>
-      <span class="klb">${c.lab.map((l) => `<img src="${A.label[l]}" alt="${esc(l)}" title="${esc(l)}">`).join("")}${w ? `<i class="no">${w}</i>` : ""}</span>${CHEV}</summary>
+${CHEV}</summary>
       <div class="kd"><div class="kdf">
         <div><img src="${ic.clash_sword}" alt=""><b class="num">${c.w}</b><small>War wins</small></div>
         <div><img src="${ic.war_star}" alt=""><b class="num">${c.streak}</b><small>Win streak</small></div>

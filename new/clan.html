@@ -696,7 +696,7 @@ body.n3 #view-player .pcol { gap: 20px; }
 .go2 { height: 38px; padding: 0 14px; border-radius: 11px; border: 0; background: var(--primary); color: #fff; font: 650 14px/1 var(--font); cursor: pointer; }
 .go2.ghost2 { background: #e8eefa; color: var(--primary); }
 @media (min-width: 900px) {
-  .idcard { display: grid; grid-template-columns: minmax(260px, 1.2fr) minmax(220px, 1fr) minmax(0, 1.3fr) auto; gap: 8px 24px; align-items: center; }
+  .idcard { display: grid; grid-template-columns: minmax(240px, 1.4fr) minmax(170px, 1fr) minmax(170px, 1fr) auto; gap: 14px 24px; align-items: center; }
   .idcard > * { margin: 0 !important; }
   .idcard .pacts2 { justify-self: end; }
 }
@@ -1382,21 +1382,21 @@ async function openProfile(tag, push = true) {
   const ach = p.achievements || [];
   const achStars = ach.reduce((s, a) => s + (a.stars || 0), 0), achDone = ach.filter((a) => a.stars >= 3).length;
   const league = p.leagueTier || p.league || {};
+  const lgShort = (n) => String(n || "").replace(/_/g, " ").replace(/\s*league\s*/i, " ").trim().replace(/\b\w/g, (c) => c.toUpperCase());
   const roleName = { leader: "Leader", coLeader: "Co-Leader", admin: "Elder", member: "Member" }[p.role] || m.role || "";
   vp.innerHTML = `
   <div class="topbar"><button class="back" id="pback" aria-label="Back">${svgBack}</button><b>${esc(p.name)}</b></div>
   <div class="pgrid">
     <div class="pcol pa">
       <section class="card">
-        <div class="ph">${icon("building", "Town Hall " + p.townHallLevel, 84)}
-          <div style="min-width:0"><h1>${esc(p.name)}</h1>
+        <div class="ph">${icon("building", "Town Hall " + p.townHallLevel, 72)}
+          <div style="min-width:0"><div class="pname"><span class="xp" title="Experience level"><img src="${UI.xp}" alt=""><b>${p.expLevel}</b></span><h1>${esc(p.name)}</h1></div>
             <button class="tag" id="ptag">${esc(p.tag)} <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 9V2h7"/></svg></button>
             <div class="labels" style="margin-top:8px">${(p.labels || []).map((l) => `<img src="${esc(l.iconUrls?.small || l.iconUrls?.medium || "")}" width="30" height="30" alt="${esc(l.name)}" title="${esc(l.name)}" style="border-radius:8px">`).join("")}</div></div>
-          <div class="ph-side"><span class="xp" style="width:48px;height:48px"><img src="${UI.xp}" alt=""><b style="font-size:13px">${p.expLevel}</b></span></div>
         </div>
         <div class="lrow">
-          <div class="lbox">${icon("league_tier", league.name || "", 42, league.iconUrls?.medium || league.iconUrls?.small || "")}<div><b class="num"><img class="i" src="${UI.trophy}" width="16" height="16" alt="">${fmt(p.trophies)}</b><small>${esc(league.name || "")}<br>Best ${fmt(p.bestTrophies)}</small></div></div>
-          ${p.builderHallLevel ? `<div class="lbox">${icon("building", "Builder Hall " + p.builderHallLevel, 42)}<div><b class="num">${icon("builder_league", p.builderBaseLeague?.name || "", 18)}${fmt(p.builderBaseTrophies)}</b><small>Best ${fmt(p.bestBuilderBaseTrophies)}</small></div></div>` : ""}
+          <div class="lbox">${icon("league_tier", league.name || "", 44, league.iconUrls?.medium || league.iconUrls?.small || "")}<div><b class="num"><img class="i" src="${UI.trophy}" width="16" height="16" alt="">${fmt(p.trophies)}</b><small>${esc(lgShort(league.name))}</small><small>Best ${fmt(p.bestTrophies)}</small></div></div>
+          ${p.builderHallLevel ? `<div class="lbox">${icon("building", "Builder Hall " + p.builderHallLevel, 44)}<div><b class="num"><img class="i" src="${UI.trophy}" width="16" height="16" alt="">${fmt(p.builderBaseTrophies)}</b><small>${esc(lgShort(p.builderBaseLeague?.name) || "Builder Base")}</small><small>Best ${fmt(p.bestBuilderBaseTrophies)}</small></div></div>` : ""}
         </div>
         <div class="strip">${LV.heroes.map((h) => tile("hero", h)).join("")}</div>
       </section>
@@ -2386,7 +2386,41 @@ css.textContent = `.hcap{display:flex;justify-content:space-between;gap:8px;marg
 .strip .tile{padding:4px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1}
 .strip .tile em{position:static;background:none;color:var(--text);font:700 13px/1 var(--font,inherit);font-style:normal;padding:0;min-width:0;height:auto}
 .strip .tile .pb{position:static;width:calc(100% - 4px);margin-top:1px}
-#view-player .lrow .lbox:first-child coc-icon{--coc-size:56px!important;width:56px!important;height:56px!important}
+/* player header card: one set of sizes, tuned for phone and PC */
+#view-player .idcard .ph{grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
+#view-player .idcard .ph>coc-icon{--coc-size:64px!important;width:64px!important;height:64px!important}
+#view-player .idcard .pname{display:flex;align-items:center;gap:8px;min-width:0}
+#view-player .idcard .pname h1{margin:0;font-size:20px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-player .idcard .pname .xp{flex:none;width:30px;height:30px}
+#view-player .idcard .pname .xp b{font-size:10.5px}
+#view-player .idcard .tag{margin-top:4px}
+#view-player .idcard .labels:empty{display:none}
+#view-player .idcard .lrow{grid-template-columns:1fr 1fr;gap:0;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line,#e3e8ef)}
+#view-player .idcard .lbox{gap:10px}
+#view-player .idcard .lrow .lbox+.lbox{padding-left:14px;border-left:1px solid var(--line,#e3e8ef)}
+#view-player .idcard .lbox coc-icon{--coc-size:44px!important;width:44px!important;height:44px!important;flex:none}
+#view-player .idcard .lbox>div{min-width:0}
+#view-player .idcard .lbox b{font-size:16px;font-weight:700;gap:5px;line-height:1.2}
+#view-player .idcard .lbox small{font-size:11.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-player .idcard .hstats{margin:14px 0 0!important}
+#view-player .idcard .hstats .two{gap:8px}
+#view-player .idcard .hstats .box{display:flex;gap:10px;padding:9px 12px;min-height:0;border-radius:12px}
+#view-player .idcard .hstats .box img{width:24px;height:24px;flex:none}
+#view-player .idcard .hstats .box b{font-size:16px;font-weight:700;line-height:1.2}
+#view-player .idcard .hstats .box small{font-size:11.5px;font-weight:600;line-height:1.3;margin:0;white-space:nowrap}
+#view-player .idcard .pacts2{margin-top:14px}
+@media(max-width:899.98px){#view-player .idcard .pacts2 .go2{width:100%;height:42px}}
+@media(min-width:900px){
+#view-player .idcard{padding:18px 22px}
+#view-player .idcard .ph{grid-template-columns:72px minmax(0,1fr)}
+#view-player .idcard .ph>coc-icon{--coc-size:72px!important;width:72px!important;height:72px!important}
+#view-player .idcard .pname h1{font-size:22px}
+#view-player .idcard .lrow{display:contents}
+#view-player .idcard .lrow .lbox{padding:4px 0 4px 20px!important;border-left:1px solid var(--line,#e3e8ef);margin:0}
+#view-player .idcard .lbox coc-icon{--coc-size:48px!important;width:48px!important;height:48px!important}
+#view-player .idcard .hstats{margin:0!important;padding-top:14px;border-top:1px solid var(--line,#e3e8ef)}
+#view-player .idcard .hstats .box{padding:10px 14px}
+}
 /* members list, tablet and desktop column: the player's level gets its own column again */
 @container (min-width: 440px) and (max-width: 719.98px) {
   .row, .head { grid-template-columns: 30px 36px minmax(0,1fr) 76px 76px 76px !important; }

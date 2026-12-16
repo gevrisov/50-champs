@@ -416,6 +416,7 @@
   #view-activity .afull .acells { border-top: 0; padding-top: 0; }
   #view-player .card.merged .box { background: none !important; border: 0 !important; border-radius: 0 !important; border-top: 1px solid var(--line) !important; padding-left: 0 !important; padding-right: 0 !important; margin: 0 !important; }
   @media (max-width: 560px) { #view-player .hstats .two > .box:nth-child(odd) { border-left: 0 !important; } #view-player .hstats .two > .box:nth-child(n+3) { border-top: 1px solid var(--line) !important; } }
+  body.n3 nav.tabs .brand { display: none !important; }
   /* top loot (same rows as donors) */
   .lseg { margin: 0 0 10px; display: flex !important; width: 100% !important; max-width: none !important; box-sizing: border-box; } #lootC .lseg button { flex: 1 1 0 !important; min-width: 0; display: inline-flex !important; align-items: center; justify-content: center !important; gap: 6px; }
   .rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; } .rdot.g { background: #e2b335; } .rdot.e { background: #c24fd0; } .rdot.d { background: #3f3550; }
@@ -1853,7 +1854,7 @@ function membershipCard(mb) {
 // ================================================================== new shell: layout classes, section tabs
 function lay() { const w = innerWidth, n = w >= 1240 ? 3 : w >= 700 ? 2 : 1; document.body.classList.remove("n1", "n2", "n3"); document.body.classList.add("n" + n); }
 addEventListener("resize", lay); lay();
-const SEC = [["clan", "Clan"], ["activity", "Activity"], ["history", "History"], ["war", "Wars"], ["compare", "Compare"]];
+const SEC = [["clan", "Clan"], ["activity", "Activity"], ["history", "History"], ["compare", "Compare"]];
 function markSec(view) {
   const s = $("csec"); s.hidden = view === "player";
   const items = SEC.map(([v, t]) => `<a href="#${v}" data-sec="${v}" ${v === view ? 'aria-current="page"' : ""}>${t}${v === "history" && ME.can_edit && PENDING ? `<span class="cnt hot">${PENDING}</span>` : ""}</a>`).join("");

@@ -1050,6 +1050,16 @@ body.kviewing .kgrid,body.kviewing .ksecs{display:none!important}
   .kact .kinf{margin-right:0}
 }
 @media(min-width:900px){.kact .btn:not(.pri){color:#2451b3!important;font-weight:700!important}}
+/* PC: tag with the copy icon sits right after the name, in a fixed column */
+.kc .ktag{display:none}
+@media(min-width:900px){
+  .kc[open] summary{grid-template-columns:44px 250px auto minmax(0,1fr) 16px!important;grid-template-areas:"b n t a v" "b s s s v"!important}
+  .kc[open] .ktag{grid-area:t;display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;cursor:pointer;color:var(--ink2);font:700 13px/1 var(--font);font-variant-numeric:tabular-nums}
+  .kc[open] .ktag:hover{color:#2451b3}
+  .kc[open] .kn{min-width:0}.kc[open] .kn>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .kact [data-copy],.kact .kinf>b{display:none!important}
+}
+@media(min-width:900px) and (max-width:1199px){.kc[open] summary{grid-template-columns:44px 200px auto minmax(0,1fr) 16px!important}}
 </style></main>
 </div>
 <script>
@@ -1107,6 +1117,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-t]
       <span class="kn"><b>${esc(c.n)}</b><small><img src="${flag(c.c)}" alt="${esc(c.c)}" title="${esc(c.c)}"><span class="kcn">${esc(c.c)}</span><span class="kli">${c.lab.map((l) => `<img src="${A.label[l]}" alt="${esc(l)}" title="${esc(l)}">`).join("")}</span><span class="kfq"><em>·</em>${FR[c.f]}</span></small>${w ? `<small class="kno">${w}</small>` : ""}</span>
       <span class="km num" title="${c.m} of 50 members">${c.m}/50</span>
       <span class="kp num"><img src="${ic.trophy}" alt="">${c.pts.toLocaleString("en-US")}</span>
+      <button type="button" class="ktag" data-copy="${c.tag}" title="Copy ${c.tag}">${c.tag}<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M2 9V2h7"/></svg></button>
       <span class="kact"><span class="kinf"><span>${c.type === "open" ? "Anyone can join" : c.type === "inviteOnly" ? "Invite only" : "Closed"} · ${c.log ? "Public war log" : "Private war log"}${c.fam ? " · Family friendly" : ""}${c.rtr ? " · " + c.rtr.toLocaleString("en-US") + " trophies needed" : ""}</span><b class="num">${c.tag}</b></span><button type="button" class="btn" data-copy="${c.tag}" title="Copy ${c.tag}" aria-label="Copy tag"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="9" height="9" rx="2"/><path d="M3 12V4a1 1 0 0 1 1-1h8"/></svg><span>Copy tag</span></button><a class="btn" href="https://link.clashofclans.com/en?action=OpenClanProfile&tag=${encodeURIComponent(c.tag.slice(1))}" target="_blank" rel="noopener" title="Open in game" aria-label="Open in game"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h5v5M15 3 8 10M13 11v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3"/></svg><span>Open in game</span></a><button type="button" class="btn pri" data-view="${c.i}">View clan</button></span>
 ${CHEV}</summary>
       <div class="kd"><div class="kdf kdf6">
@@ -1133,7 +1144,7 @@ ${CHEV}</summary>
     $("flab").querySelectorAll("button").forEach((x) => x.classList.toggle("on", S.lab.includes(x.dataset.l))); $("flabn").textContent = S.lab.length + " of 3"; draw(); };
   $("freset").onclick = () => { $("fq").value = ""; setLoc("United States"); $("fmin").value = 10; $("fmax").value = 50; $("fpts").value = 0; $("flvl").value = 1; $("fme").checked = true; S.f = ""; S.lab = [];
     $("ffreq").querySelectorAll("button").forEach((x) => x.classList.toggle("on", !x.dataset.f)); $("flab").querySelectorAll("button").forEach((x) => x.classList.remove("on")); $("flabn").textContent = "0 of 3"; draw(); };
-  $("klist").addEventListener("click", (e) => { const k = e.target.closest(".kact"); if (!k) return; e.preventDefault(); const l = e.target.closest("a[href]"); if (l) window.open(l.href, "_blank", "noopener"); }, true);
+  $("klist").addEventListener("click", (e) => { const k = e.target.closest(".kact, .ktag"); if (!k) return; e.preventDefault(); const l = e.target.closest("a[href]"); if (l) window.open(l.href, "_blank", "noopener"); }, true);
   $("klist").addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (!b) return; navigator.clipboard?.writeText(b.dataset.copy).catch(() => {}); toast("Copied " + b.dataset.copy); });
   const ff = $("kff"), home = ff.parentElement, after = ff.nextElementSibling;
   $("kffbtn").onclick = () => { document.body.appendChild(ff); document.body.classList.add("fopen"); };

@@ -2376,27 +2376,37 @@ css.textContent = `.hcap{display:flex;justify-content:space-between;gap:8px;marg
 .wform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}@media(max-width:560px){.wform{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wf{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(var(--ink-rgb),.025)}.wf b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.wf span{display:block;font-size:13px;font-weight:600}.wf small{display:block;font-size:12px;color:var(--muted);margin-top:1px}`;
 css.textContent += `
-.bsum{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border:1px solid var(--line);border-radius:13px;padding:10px 0;margin:2px 0 12px}
-.bsum div+div{border-left:1px solid var(--line)}.bsum b{display:block;font-size:18px}.bsum small{color:var(--muted);font-size:12px}
-.seg.bseg{margin:0 0 6px}.seg.bseg button{flex:1}
-.bthead,.brow{display:grid;grid-template-columns:52px 44px minmax(0,1fr) 64px 14px;gap:10px;align-items:center}
-.bthead,.buhead{font-size:11.5px;color:var(--muted);font-weight:600;padding:6px 0;border-bottom:1px solid var(--line)}.r{text-align:right}
-.brow{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.bseg{margin:0 0 12px}.seg.bseg{display:flex;width:100%}.seg.bseg button{flex:1;font-weight:650;white-space:nowrap}
+.bnote{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.bmode{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:7px;font:700 11.5px/1 inherit;color:#5b3fb0;background:#efe9fb;border:1px solid #d9ccf5}.bmode.v{color:#2c6a45;background:#e7f4ec;border-color:#c6e4d1}
+.bsum{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border:1px solid var(--line);border-radius:13px;padding:10px 0;margin:0 0 12px}
+.bsum div+div{border-left:1px solid var(--line)}.bsum b{display:inline-flex;align-items:center;gap:6px;font-size:18px}.bsum small{display:block;color:var(--muted);font-size:12px}
+.bthead,.brow{display:grid;grid-template-columns:52px 46px minmax(0,1fr) 60px 12px;column-gap:10px;align-items:center}
+.bthead{font-size:11.5px;color:var(--muted);font-weight:600;padding:6px 0;border-bottom:1px solid var(--line)}.r{text-align:right}
+.brow{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:10px 0;row-gap:6px;border-bottom:1px solid var(--line);cursor:pointer}
 .brow:hover{background:rgba(var(--ink-rgb),.025)}.brow[aria-expanded=true]{border-bottom-color:transparent}.brow[aria-expanded=true] .bchev{transform:rotate(90deg)}
-.brow .num{font-size:14px;font-weight:650}.btr.up{color:var(--ok,#2f8a5b)}.btr.dn{color:var(--muted)}.bchev{color:var(--muted);font-size:18px;transition:transform .15s}
+.bpct,.btr{font-size:14px;font-weight:650}.btr.up{color:var(--ok,#2f8a5b)}.bchev{color:var(--muted);font-size:18px;transition:transform .15s}
+.brow>.bstars{grid-area:1/1}.brow>.bpct{grid-area:1/2}.brow>.bopp{grid-area:1/3}.brow>.btr{grid-area:1/4}.brow>.bchev{grid-area:1/5}.brow>.bdur{grid-area:2/1/3/3}.brow>.bloot{grid-area:2/3}.brow>.bago{grid-area:2/4/3/6}
 .bstars{display:inline-flex;gap:1px;font-size:15px;line-height:1}.bstars i{font-style:normal;color:rgba(var(--ink-rgb),.18)}.bstars i.on{color:#d9a21b}
-.bopp{display:flex;align-items:center;gap:8px;min-width:0}.bopp>span{display:grid;min-width:0}.bopp b{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bopp small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bdet{padding:2px 0 12px;border-bottom:1px solid var(--line)}
-.bfull{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:12px;background:rgba(var(--ink-rgb),.02)}
-.blab{font-size:11.5px;font-weight:650;color:var(--muted);margin-bottom:6px}
-.bheroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bh1{display:grid;justify-items:center;gap:4px}.bheq{display:flex;gap:2px}
-.bgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}.bgrid>div+div{border-left:1px solid var(--line);padding-left:12px}
-.btiles{display:flex;flex-wrap:wrap;gap:6px}.bt{display:grid;justify-items:center;gap:2px;width:38px}.bt b{font:650 12px/1 inherit;color:var(--muted)}
-.bact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bact small{color:var(--muted);font-size:12px}
-.bcopy{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:10px;background:var(--accent,#2451b3);color:#fff;font-weight:650;font-size:13px;text-decoration:none}
-.buhead,.buse{display:grid;grid-template-columns:minmax(0,1fr) 64px 56px;gap:10px;align-items:center}.buse{padding:9px 0;border-bottom:1px solid var(--line)}.buse b{font-size:14px;font-weight:650}.buse .num{font-size:14px;font-weight:650}
-@media(max-width:560px){.bthead,.brow{grid-template-columns:46px 38px minmax(0,1fr) 50px 8px;gap:8px}
-  .bgrid{grid-template-columns:1fr}.bgrid>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}.bheroes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.bopp{display:flex;align-items:center;gap:8px;min-width:0}.btag{font-size:14px;font-weight:650;letter-spacing:.01em}
+.bdef{font-style:normal;font-size:11px;font-weight:700;color:#a3462f;background:#fbeee9;border-radius:6px;padding:3px 6px}
+.bdur{grid-column:1/3;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}
+.bloot{grid-column:3;display:flex;gap:12px;font-size:12.5px;font-weight:600;min-width:0;overflow:hidden}.bloot span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.bloot.lost{color:#a3462f}.bloot.none{color:var(--muted);font-weight:400}
+.bago{grid-column:4/6;text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}
+.rdot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.rdot.g{background:#e2b335}.rdot.e{background:#c24fd0}.rdot.d{background:#3f3550}
+.bdet{padding:2px 0 14px;border-bottom:1px solid var(--line)}
+.bfull{border:1px solid #d5dce6;border-radius:16px;overflow:hidden;background:#f6f8fb}
+.bfhd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:#fff;border-bottom:1px solid #d5dce6}.bfhd b{display:block;font-size:14px}.bfhd small{font-size:12px;color:var(--muted)}
+.bcopy{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:10px;background:var(--accent,#2451b3);color:#fff;font-weight:650;font-size:13px;text-decoration:none;flex:none}
+.bsec{padding:12px}.bsec+.bsec{border-top:1px solid #d5dce6}.bsec.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0;padding:0}.bsec.two>div{padding:12px}.bsec.two>div+div{border-left:1px solid #d5dce6}
+.blab{font-size:12px;font-weight:700;margin-bottom:8px}.blab small{font-weight:500;color:var(--muted);margin-left:4px}
+.bheroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bhc{display:grid;justify-items:center;gap:6px;padding:8px 4px;border:1px solid #d5dce6;border-radius:12px;background:#fff}.bhi{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:#eef2f8}
+.bhn{font-size:12px;font-weight:650}.bheq{display:flex;gap:4px;padding-top:6px;border-top:1px solid #e6ebf1}.bm{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#f1ecfb;border:1px solid #ddd0f4}.bm.pet{background:#eef6f0;border-color:#cfe6d7}
+.bcells{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.bc{display:grid;justify-items:center;gap:3px;padding:5px 2px 4px;border:1px solid #d5dce6;border-radius:10px;background:#fff}.bci{display:grid;place-items:center;width:40px;height:40px}.bc b{font:700 12px/1 inherit;color:var(--muted)}
+@media(max-width:560px){.bthead,.brow{grid-template-columns:46px 40px minmax(0,1fr) 40px 8px;column-gap:8px}.btag{font-size:13px}.bloot{gap:8px;font-size:12px}
+  .bheroes{grid-template-columns:repeat(2,minmax(0,1fr))}.bsec.two{grid-template-columns:1fr}.bsec.two>div+div{border-left:0;border-top:1px solid #d5dce6}}
 `;
 document.head.appendChild(css);
 
@@ -2440,43 +2450,51 @@ const ARMY = {
   rr: { name: "Root Rider smash", heroes: H4, troops: [["Root Rider", 10], ["Valkyrie", 6], ["Wall Breaker", 4], ["Headhunter", 2]], spells: [["Rage Spell", 3], ["Freeze Spell", 2], ["Overgrowth Spell", 1]], siege: "Wall Wrecker", code: "u10x110-6x10-4x5-2x82s3x2-2x5-1x110" },
   dr: { name: "Dragon Rider", heroes: { ...H4, "Barbarian King": ["Spiky Ball", "Giant Gauntlet", "Unicorn"] }, troops: [["Dragon Rider", 9], ["Balloon", 4], ["Baby Dragon", 2]], spells: [["Rage Spell", 4], ["Freeze Spell", 3]], siege: "Battle Blimp", code: "u9x95-4x6-2x23s4x2-3x5" },
   ed: { name: "E-Drag spam", heroes: H4, troops: [["Electro Dragon", 11], ["Balloon", 3]], spells: [["Lightning Spell", 6], ["Rage Spell", 2]], siege: "Stone Slammer", code: "u11x59-3x6s6x0-2x2" } };
+// mode: ranked (league battles, incl. legend) or village (regular Battles, no trophies). dur in seconds; loot [gold, elixir, dark]
 const BATTLES = [
-  { a: 1, army: "rr", stars: 3, pct: 100, th: 16, opp: "Kofi", ago: "2 h", type: "Ranked", tr: "+38" },
-  { a: 1, army: "rr", stars: 2, pct: 91, th: 17, opp: "Nightfall", ago: "3 h", type: "Ranked", tr: "+24" },
-  { a: 1, army: "dr", stars: 3, pct: 100, th: 16, opp: "Tornado", ago: "5 h", type: "Ranked", tr: "+36" },
-  { a: 1, army: "ed", stars: 1, pct: 64, th: 17, opp: "Aster", ago: "yesterday", type: "Ranked", tr: "+9" },
-  { a: 0, army: "rr", stars: 3, pct: 100, th: 16, opp: "Mako", ago: "4 h", type: "Ranked", tr: "−40" },
-  { a: 0, army: "ed", stars: 2, pct: 78, th: 16, opp: "Juno", ago: "6 h", type: "Ranked", tr: "−18" },
-  { a: 0, army: "dr", stars: 1, pct: 47, th: 17, opp: "Rex", ago: "yesterday", type: "Ranked", tr: "−6" } ];
+  { m: "ranked", lg: "Legend II", a: 1, army: "rr", stars: 3, pct: 100, th: 16, tag: "#P2YQ8LUV0", dur: 161, ago: "2 h", tr: "+38", loot: [412300, 398200, 3100] },
+  { m: "ranked", lg: "Legend II", a: 1, army: "rr", stars: 2, pct: 91, th: 17, tag: "#8QLG0CJ2R", dur: 180, ago: "3 h", tr: "+24", loot: [301900, 288400, 2240] },
+  { m: "ranked", lg: "Legend II", a: 1, army: "dr", stars: 3, pct: 100, th: 16, tag: "#YV9R2PC8Q", dur: 142, ago: "5 h", tr: "+36", loot: [398100, 402700, 2980] },
+  { m: "ranked", lg: "Legend II", a: 0, army: "ed", stars: 2, pct: 78, th: 16, tag: "#2GQJ8V0LP", dur: 176, ago: "6 h", tr: "−18", loot: [0, 0, 0] },
+  { m: "ranked", lg: "Legend II", a: 0, army: "rr", stars: 3, pct: 100, th: 16, tag: "#LQ0V8Y9C2", dur: 155, ago: "4 h", tr: "−40", loot: [0, 0, 0] },
+  { m: "village", a: 1, army: "ed", stars: 1, pct: 64, th: 15, tag: "#9CQR2L0YJ", dur: 97, ago: "yesterday", loot: [1204330, 1180220, 8420] },
+  { m: "village", a: 1, army: "dr", stars: 2, pct: 72, th: 16, tag: "#QV28LJ0P9", dur: 133, ago: "yesterday", loot: [2412880, 2290040, 16880] },
+  { m: "village", a: 0, army: "rr", stars: 1, pct: 51, th: 16, tag: "#J0P9QV2L8", dur: 180, ago: "2 days", loot: [-180400, -175300, -1220] } ];
 const STAR = (n) => `<span class="bstars" aria-label="${n} stars">${[0, 1, 2].map((i) => `<i class="${i < n ? "on" : ""}">★</i>`).join("")}</span>`;
-const tile = (t, n, c) => `<span class="bt">${icon(t, n, 34)}<b class="num">${c}</b></span>`;
-// one battle opened: heroes in a row (each with its two pieces of equipment and pet under it), then troops | spells side by side
-const armyFull = (b) => { const A = ARMY[b.army];
-  return `<div class="bfull">
-    <div class="blab">Heroes</div><div class="bheroes">${Object.entries(A.heroes).map(([h, [e1, e2, pet]]) => `<span class="bh1">${icon("hero", h, 40)}<span class="bheq">${icon("equipment", e1, 22)}${icon("equipment", e2, 22)}${icon("pet", pet, 22)}</span></span>`).join("")}</div>
-    <div class="bgrid"><div><div class="blab">Troops</div><div class="btiles">${A.troops.map(([n, c]) => tile("troop", n, c)).join("")}${tile("siege", A.siege, 1)}</div></div>
-      <div><div class="blab">Spells</div><div class="btiles">${A.spells.map(([n, c]) => tile("spell", n, c)).join("")}</div></div></div>
-    <div class="bact"><a class="bcopy" href="https://link.clashofclans.com/en?action=CopyArmy&army=${A.code}" target="_blank" rel="noopener">Copy army</a><small>${A.name} · ${b.ago} ago</small></div></div>`; };
+const k = (n) => { const a = Math.abs(n); return a >= 1e6 ? (a / 1e6).toFixed(2).replace(/0$/, "") + "M" : a >= 1e3 ? Math.round(a / 1e3) + "K" : String(a); };
+const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+const lootRow = (l, def) => l.some((x) => x) ? `<span class="bloot${def ? " lost" : ""}">${["g", "e", "d"].map((r, i) => `<span><i class="rdot ${r}"></i>${def ? "−" : ""}${k(l[i])}</span>`).join("")}</span>` : `<span class="bloot none">no loot</span>`;
+// opened battle: one framed panel; each hero is its own card, each unit its own cell with the count under the picture
+const cell = (t, n, c) => `<span class="bc"><span class="bci">${icon(t, n, 36)}</span><b class="num">×${c}</b></span>`;
+const armyFull = (b) => { const A = ARMY[b.army], units = A.troops.reduce((s, x) => s + x[1], 0), sp = A.spells.reduce((s, x) => s + x[1], 0);
+  return `<div class="bfull"><div class="bfhd"><span><b>${A.name}</b><small>${b.a ? "used in this attack" : "used against this base"}</small></span><a class="bcopy" href="https://link.clashofclans.com/en?action=CopyArmy&army=${A.code}" target="_blank" rel="noopener">Copy army</a></div>
+    <div class="bsec"><div class="blab">Heroes</div><div class="bheroes">${Object.entries(A.heroes).map(([h, [e1, e2, pet]]) => `<div class="bhc"><span class="bhi">${icon("hero", h, 44)}</span><span class="bhn">${h.split(" ").pop()}</span><span class="bheq"><span class="bm">${icon("equipment", e1, 24)}</span><span class="bm">${icon("equipment", e2, 24)}</span><span class="bm pet">${icon("pet", pet, 24)}</span></span></div>`).join("")}</div></div>
+    <div class="bsec two"><div><div class="blab">Troops <small>${units} units</small></div><div class="bcells">${A.troops.map(([n, c]) => cell("troop", n, c)).join("")}${cell("siege", A.siege, 1)}</div></div>
+      <div><div class="blab">Spells <small>${sp}</small></div><div class="bcells">${A.spells.map(([n, c]) => cell("spell", n, c)).join("")}</div></div></div></div>`; };
 function battles(v) {
   const wp = [...v.querySelectorAll("h2")].find((x) => x.textContent.trim() === "War performance")?.closest(".card");
   if (!wp || v.querySelector(".battc")) return;
-  const att = BATTLES.filter((b) => b.a), def = BATTLES.filter((b) => !b.a), t3 = att.filter((b) => b.stars === 3).length;
-  const use = Object.keys(ARMY).map((k) => { const l = att.filter((b) => b.army === k); return { k, n: l.length, t3: l.filter((b) => b.stars === 3).length }; }).filter((x) => x.n).sort((a, b) => b.n - a.n);
-  const head = `<div class="bthead"><span>Result</span><span class="r">%</span><span>Opponent</span><span class="r">Trophies</span><span></span></div>`;
-  const row = (b, i) => `<button type="button" class="brow" data-b="${i}" aria-expanded="false">${STAR(b.stars)}<span class="num r">${b.pct}%</span>
-    <span class="bopp">${icon("building", "Town Hall " + b.th, 20)}<span><b>${b.opp}</b><small>${ARMY[b.army].name} · ${b.ago}</small></span></span>
-    <span class="num r btr ${b.tr.startsWith("+") ? "up" : "dn"}">${b.tr}</span><span class="bchev" aria-hidden="true">›</span></button><div class="bdet" data-d="${i}" hidden>${armyFull(b)}</div>`;
+  const head = (m) => `<div class="bthead"><span>Result</span><span class="r">%</span><span>Opponent</span><span class="r">${m === "ranked" ? "Trophies" : ""}</span><span></span></div>`;
+  const row = (b, i) => `<button type="button" class="brow" data-b="${i}" aria-expanded="false">
+      ${STAR(b.stars)}<span class="num r bpct">${b.pct}%</span>
+      <span class="bopp">${icon("building", "Town Hall " + b.th, 22)}<span class="btag num">${b.tag}</span>${b.a ? "" : `<em class="bdef">defense</em>`}</span>
+      <span class="num r btr ${b.tr && b.tr.startsWith("+") ? "up" : ""}">${b.tr || ""}</span><span class="bchev" aria-hidden="true">›</span>
+      <span class="bdur num"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.4V6l1.8 1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>${mmss(b.dur)}</span>
+      ${lootRow(b.loot, !b.a)}<span class="bago">${b.ago}</span></button><div class="bdet" data-d="${i}" hidden>${armyFull(b)}</div>`;
+  const pane = (m) => { const L = BATTLES.filter((b) => b.m === m), att = L.filter((b) => b.a), def = L.filter((b) => !b.a), t3 = att.filter((b) => b.stars === 3).length;
+    const sum = m === "ranked"
+      ? `<div><b>${att.length}</b><small>attacks</small></div><div><b>${att.length ? Math.round(t3 / att.length * 100) : 0}%</b><small>three stars</small></div><div><b>+${att.reduce((s, b) => s + parseInt(b.tr), 0) + def.reduce((s, b) => s + parseInt(b.tr.replace("−", "-")), 0)}</b><small>trophies today</small></div>`
+      : `<div><b>${att.length}</b><small>attacks</small></div>${["g", "e", "d"].slice(0, 2).map((r, i) => `<div><b><i class="rdot ${r}"></i>${k(att.reduce((s, b) => s + b.loot[i], 0))}</b><small>${["gold", "elixir"][i]} looted</small></div>`).join("")}`;
+    return `<div class="bpane" data-p="${m}"${m === "ranked" ? "" : " hidden"}>
+      ${m === "ranked" ? `<div class="bnote"><span class="bmode">${L[0]?.lg || "Ranked"}</span>league battles · trophies count</div>` : `<div class="bnote"><span class="bmode v">Village</span>regular battles · no trophies</div>`}
+      <div class="bsum num">${sum}</div>${head(m)}${L.map((b) => row(b, BATTLES.indexOf(b))).join("")}</div>`; };
   const pb = wp.closest(".pgrid")?.querySelector(".pcol:not(.pa)");
-  (pb ? pb : wp).insertAdjacentHTML(pb ? "afterbegin" : "afterend", `<section class="card battc"><div class="card-h"><h2>Battles</h2><small style="color:var(--muted)">ranked · not in war stats</small></div>
-    <div class="bsum num"><div><b>${att.length}</b><small>attacks today</small></div><div><b>${Math.round(t3 / att.length * 100)}%</b><small>three stars</small></div><div><b>${def.filter((b) => b.stars < 3).length}/${def.length}</b><small>defenses held</small></div></div>
-    <div class="seg bseg" role="tablist"><button type="button" class="on" data-bt="a" role="tab" aria-selected="true">Attacks</button><button type="button" data-bt="d" role="tab" aria-selected="false">Defenses</button><button type="button" data-bt="u" role="tab" aria-selected="false">Armies</button></div>
-    <div class="blist" data-l="a">${head}${att.map((b) => row(b, BATTLES.indexOf(b))).join("")}</div>
-    <div class="blist" data-l="d" hidden>${head}${def.map((b) => row(b, BATTLES.indexOf(b))).join("")}</div>
-    <div class="blist" data-l="u" hidden><div class="buhead"><span>Army</span><span class="r">Attacks</span><span class="r">3★</span></div>${use.map((u) => `<div class="buse"><b>${ARMY[u.k].name}</b><span class="num r">${u.n}</span><span class="num r">${Math.round(u.t3 / u.n * 100)}%</span></div>`).join("")}</div>
-    <div class="gfoot">Tap a battle to see the army. Demo data.</div></section>`);
+  (pb ? pb : wp).insertAdjacentHTML(pb ? "afterbegin" : "afterend", `<section class="card battc"><div class="card-h"><h2>Battle log</h2><small style="color:var(--muted)">not part of war stats</small></div>
+    <div class="seg bseg" role="tablist"><button type="button" class="on" data-bt="ranked" role="tab" aria-selected="true">Ranked</button><button type="button" data-bt="village" role="tab" aria-selected="false">Village battles</button></div>
+    ${pane("ranked")}${pane("village")}<div class="gfoot">Tap a battle to see the army. Demo data.</div></section>`);
 }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-bt]"); if (t) { const c = t.closest(".battc"); c.querySelectorAll("[data-bt]").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); }); c.querySelectorAll(".blist").forEach((l) => l.hidden = l.dataset.l !== t.dataset.bt); return; }
+  const t = e.target.closest("[data-bt]"); if (t) { const c = t.closest(".battc"); c.querySelectorAll("[data-bt]").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); }); c.querySelectorAll(".bpane").forEach((l) => l.hidden = l.dataset.p !== t.dataset.bt); return; }
   const r = e.target.closest(".brow"); if (r) { const d = r.parentElement.querySelector(`[data-d="${r.dataset.b}"]`); if (d) { d.hidden = !d.hidden; r.setAttribute("aria-expanded", !d.hidden); } } });
 document.addEventListener("click", (e) => { const b = e.target.closest(".dbtn"); if (!b) return; const w = b.closest(".card").querySelector(".dwhy"); if (w) { w.hidden = false; w.textContent = b.dataset.w; } });
 new MutationObserver(() => { const v = document.getElementById("view-player"); if (v && v.querySelector(".strip")) enhance(v); }).observe(document.body, { childList: true, subtree: true });

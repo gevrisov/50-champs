@@ -1260,7 +1260,7 @@ function drawLoot() {
   const byTag = new Map(M.map((m) => [m.tag, m])), mc = ["#d9a52b", "#9aa4b2", "#c27a4a"];
   box.innerHTML = LOOT[lootRes].map(([tag, v, army, th, day], i) => { const m = byTag.get(tag) || { name: tag, league: "", leagueIcon: "" };
     return `<div class="donor" style="--mc:${mc[i]}"><span class="medal">${i + 1}</span><span class="lg">${icon("league_tier", m.league || "", 32, m.leagueIcon)}</span>
-      <div style="min-width:0"><b>${esc(m.name)}</b><small class="lsub">${esc(army)} · vs TH${th} · ${day}</small></div><b class="num lval">${lrico(lootRes, 18)}${v.toLocaleString("en-US")}</b></div>`; }).join("");
+      <div style="min-width:0"><b>${esc(m.name)}</b><span class="role ${roleCls(m.role || "")}">${esc(m.role || "")}</span></div><b class="num" style="font-size:14px">${v.toLocaleString("en-US")}</b></div>`; }).join("");
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-res]"); if (!b) return; lootRes = b.dataset.res;
   b.parentElement.querySelectorAll("[data-res]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); drawLoot(); });

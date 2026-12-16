@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-theme="light">
-<head><meta name="robots" content="noindex">
+<head><meta name="robots" content="noindex"><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
@@ -973,7 +973,7 @@ html.swiping, html.swiping body { overflow-x: clip; touch-action: pan-y; }
 /* five tabs fit a phone without cutting the last one */
 @media (max-width: 480px) { .seg button, .csec a, .ptabs a, .ptabs button { padding: 0 8px !important; font-size: 13px !important; } }
 .seg button[hidden], .ptabs button[hidden] { display: none !important; }
-</style></head>
+</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style></head>
 <body>
 <div class="demo">Concept demo, test data · viewing as Leadership</div>
 <div class="ntop"><div class="nwho"><span class="logo">50</span><b>50 Champs</b></div><nav class="tabs" aria-label="Sections"><span class="brand"><span class="logo">50</span>50 Champs</span>
@@ -3184,5 +3184,27 @@ document.getElementById("elx-scrim").onclick = close;
   after.after(o); Mi = fit("elx-mini"); })();
 
 })();</script><!--/elix-->
-</body>
+<script id="drole">// Demo only: view the site as Leadership or as a Member. One choice for all pages, kept in this browser.
+(function () {
+  let r = "lead"; try { if (localStorage.getItem("demoRole") === "member") r = "member"; } catch (e) {}
+  const save = (v) => { try { localStorage.setItem("demoRole", v); } catch (e) {} };
+  const paint = (v) => {
+    document.body.classList.toggle("role-member", v === "member");
+    document.querySelectorAll(".acct .an small").forEach((s) => { if (/^(Co-Leader|Member)$/.test(s.textContent.trim())) s.textContent = v === "member" ? "Member" : "Co-Leader"; });
+    document.dispatchEvent(new CustomEvent("demorole", { detail: v }));
+  };
+  const home = document.getElementById("role");
+  if (home) {                       // Home already has its own Leadership / Member select
+    if (home.value !== r) { home.value = r; home.dispatchEvent(new Event("change")); }
+    home.addEventListener("change", () => { save(home.value); paint(home.value); });
+    paint(r); return;
+  }
+  const bar = document.querySelector(".demo"); if (!bar) return;
+  bar.innerHTML = bar.innerHTML.replace(/\s*·\s*viewing as Leadership/, "");
+  bar.insertAdjacentHTML("beforeend", ' <select id="drole" aria-label="View as"><option value="lead">Leadership</option><option value="member">Member</option></select>');
+  const sel = document.getElementById("drole"); sel.value = r;
+  sel.onchange = () => { save(sel.value); if (window.__FIX) { location.reload(); return; } paint(sel.value); };
+  paint(r);
+})();
+</script></body>
 </html>

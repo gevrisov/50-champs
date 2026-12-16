@@ -717,6 +717,14 @@ body.n3 nav.tabs .brand{display:none!important}
   #wlist .att .hp { font-size: 12px; }
   #wlist .att::after { content: "L = loot attack, not for the assigned target"; display: block; font: 600 11px/1.3 var(--font); color: var(--ink2); padding: 8px 3px 0; }
 }
+/* light zebra so a player's two attacks read as one line */
+#wlist .att .tbl tbody tr:nth-child(even) td { background: rgba(23,36,58,.035); }
+#wlist .att .tbl td { border-bottom: 0 !important; }
+#wlist .att .tbl tbody tr td:first-child { border-radius: 8px 0 0 8px; } #wlist .att .tbl tbody tr td:last-child { border-radius: 0 8px 8px 0; }
+@media (max-width: 899.98px) {
+  #wlist .att .tbl th:first-child, #wlist .att .tbl td:first-child { width: 19%; padding-left: 6px !important; }
+  #wlist .att .hg { grid-template-columns: 24px 31px 34px 10px; column-gap: 3px; }
+}
 </style></head>
 <body>
 <div class="demo">Concept demo, test data</div>

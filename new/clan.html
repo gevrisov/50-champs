@@ -175,6 +175,22 @@
     .row.me > .rank { border-color: var(--accent); box-shadow: inset 1px 0 0 var(--accent), inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); }
     .head > .hrank { position: absolute; left: 0; width: 30px; text-align: center; }
   }
+  /* all widths: row is one card like on the phone — rank is the first column, war preference is the coloured edge */
+  @container (min-width: 440px) {
+    .list { padding-left: 0 !important; }
+    .head { padding-left: 10px !important; }
+    .row > .rank { position: static; transform: none; width: auto; min-height: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none !important; }
+    .row > .rank::before, .row > .rank::after { display: none; }
+    .head > .hrank { position: static; width: auto; }
+    .row::before { display: block !important; }
+    .row, .head { grid-template-columns: 22px 36px minmax(0,1fr) 80px 80px 80px; }
+  }
+  @container (min-width: 720px) {
+    .row, .head { grid-template-columns: 22px 32px 40px minmax(0,1fr) 82px 82px 82px; }
+    .mid, .row > .wp, .row > .ws { display: none !important; }
+    .wsp { display: grid !important; } .head > .wsp { display: block !important; }
+    .row > .lgc, .head > .lgc { order: 3; } .row > .wsp, .head > .wsp { order: 4; } .row > .bbc, .head > .bbc { order: 5; }
+  }
   .xs { position: relative; width: 26px; height: 26px; display: grid; place-items: center; justify-self: center; }
   .xs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .xs b { position: relative; font: 900 9px/1 system-ui; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
@@ -2424,7 +2440,7 @@ css.textContent = `.hcap{display:flex;justify-content:space-between;gap:8px;marg
 }
 /* members list, tablet and desktop column: the player's level gets its own column again */
 @container (min-width: 440px) and (max-width: 719.98px) {
-  .row, .head { grid-template-columns: 30px 36px minmax(0,1fr) 76px 76px 76px !important; }
+  .row, .head { grid-template-columns: 22px 30px 36px minmax(0,1fr) 76px 76px 76px !important; }
   .row > .xs { display: grid !important; } .head > .hxs { display: block !important; }
 }
 .wform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}@media(max-width:560px){.wform{grid-template-columns:repeat(2,minmax(0,1fr))}}

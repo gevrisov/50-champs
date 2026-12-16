@@ -2416,6 +2416,7 @@ css.textContent += `
 .bsec{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:start;padding:7px 10px}.bsec+.bsec{border-top:1px solid #e3e8ef}
 .blab{font-size:11.5px;font-weight:700;padding-top:6px;min-width:0}.blab small{display:grid;gap:1px;font-weight:500;color:var(--muted);font-size:10.5px;margin-top:2px}
 .bcap{display:flex;gap:4px;align-items:baseline;line-height:1.3;white-space:nowrap}.bcap em{font-style:normal;font-weight:500;color:var(--muted)}.bcap .num{font-size:10.5px;font-weight:700;color:#7c8ba1}.bcap.full .num{color:var(--ok,#2f8a5b)}.bdiv{width:1px;align-self:stretch;background:#d5dce6;margin:2px 2px}
+.bgrps{display:flex;flex-wrap:wrap;gap:8px 14px}.bgrp+.bgrp{padding-left:14px;border-left:1px solid #e3e8ef}.bgh{display:flex;align-items:baseline;gap:6px;font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
 .bheroes{display:flex;flex-wrap:wrap;gap:5px}
 .bhc{display:inline-flex;align-items:center;gap:4px;padding:3px 5px 3px 3px;border:1px solid #d5dce6;border-radius:10px;background:#fff}.bhi{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#eef2f8}
 .bheq{display:flex;gap:2px}.bm{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#f1ecfb;border:1px solid #ddd0f4}.bm.pet{background:#eef6f0;border-color:#cfe6d7}
@@ -2519,15 +2520,18 @@ const capTag = (u, m, lab = "") => `<span class="bcap${u >= m ? " full" : ""}">$
 const cell = (t, n, c, mine = true) => `<span class="bc${mine && isMax(n) ? " mx" : ""}" title="${n}"><span class="bci">${icon(t, n, 30)}</span><b class="num bcnt">×${c}</b>${mine && LVL[n] ? `<b class="num bcl${isMax(n) ? " max" : ""}">Lv ${LVL[n]}</b>` : mine ? "" : `<b class="bcl na">CC</b>`}</span>`;
 const armyFull = (b) => { const A = ARMY[b.army], units = A.troops.reduce((s, x) => s + x[1], 0), sp = A.spells.reduce((s, x) => s + x[1], 0);
   const sec = (lab, extra, body) => `<div class="bsec"><div class="blab">${lab}${extra ? `<small>${extra}</small>` : ""}</div>${body}</div>`;
-  const cc = [...(A.ccsm || []).map(([n, c]) => cell("siege", n, c, false)), ...(A.cc || []).map(([n, c]) => cell("troop", n, c, false)), ...(A.ccs || []).map(([n, c]) => cell("spell", n, c, false))];   // clan castle units may be self-reinforced or donated; the log does not say which, so no level is shown
   const n = (l) => (l || []).reduce((s, x) => s + x[1], 0);
-  const ccCap = `${capTag(n(A.siege), CAPS.siege, "SM")}${capTag(used(A.cc), CAPS.cc, "CC")}${capTag(n(A.ccsm), CAPS.ccsm, "CC SM")}${capTag(used(A.ccs), CAPS.ccs, "CC sp.")}`;
+  // clan castle: one section, three small groups, each with its own name and fill over its cells
+  const grp = (lab, u, m, cells) => cells.length ? `<div class="bgrp"><div class="bgh">${lab}<span class="bcap${u >= m ? " full" : ""}"><span class="num">${u}/${m}</span></span></div><div class="bcells">${cells.join("")}</div></div>` : "";
+  const ccGroups = grp("Troops", used(A.cc), CAPS.cc, (A.cc || []).map(([n, c]) => cell("troop", n, c, false))) + grp("Siege", n(A.ccsm), CAPS.ccsm, (A.ccsm || []).map(([n, c]) => cell("siege", n, c, false)))
+    + grp("Spells", used(A.ccs), CAPS.ccs, (A.ccs || []).map(([n, c]) => cell("spell", n, c, false)));
   return `<div class="bfull">
     <div class="blvbar"><span>${b.a ? "Levels from profile; potions aren't shown. CC units may be your own or donated, so their levels are unknown." : "The attacker's levels aren't in the battle log, so only the army is shown."}</span>${b.a ? `<button type="button" class="blvt" aria-pressed="false">Show levels</button>` : ""}</div>
     ${sec("Heroes", Object.keys(A.heroes).length, `<div class="bheroes">${Object.entries(A.heroes).map(([h, g]) => `<div class="bhc" title="${h}"><span class="bhw${isMax(h) ? " mx" : ""}"><span class="bhi">${icon("hero", h, 32)}</span>${lv(h)}</span>${g.some(Boolean) ? `<span class="bheq">${g.slice(0, 2).filter(Boolean).map((e) => `<span class="bmw"><span class="bm${isMax(e) ? " mx" : ""}">${icon("equipment", e, 20)}</span>${lv(e)}</span>`).join("")}${g[2] ? `<span class="bmw"><span class="bm pet${isMax(g[2]) ? " mx" : ""}">${icon("pet", g[2], 20)}</span>${lv(g[2])}</span>` : ""}</span>` : ""}</div>`).join("")}</div>`)}
     ${sec("Troops", capTag(used(A.troops), CAPS.troops), `<div class="bcells">${A.troops.map(([n, c]) => cell("troop", n, c)).join("")}</div>`)}
     ${sec("Spells", capTag(used(A.spells), CAPS.spells), `<div class="bcells">${A.spells.map(([n, c]) => cell("spell", n, c)).join("")}</div>`)}
-    ${(A.siege || []).length || cc.length ? sec("Siege · CC", ccCap, `<div class="bcells">${(A.siege || []).map(([n, c]) => cell("siege", n, c)).join("")}${(A.siege || []).length && cc.length ? `<span class="bdiv"></span>` : ""}${cc.join("")}</div>`) : ""}</div>`; };
+    ${(A.siege || []).length ? sec("Siege", capTag(n(A.siege), CAPS.siege), `<div class="bcells">${A.siege.map(([n, c]) => cell("siege", n, c)).join("")}</div>`) : ""}
+    ${ccGroups ? sec("Clan Castle", "", `<div class="bgrps">${ccGroups}</div>`) : ""}</div>`; };
 function battles(v) {
   const wp = [...v.querySelectorAll("h2")].find((x) => x.textContent.trim() === "War performance")?.closest(".card");
   if (!wp || v.querySelector(".battc")) return;

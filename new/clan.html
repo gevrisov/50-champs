@@ -2404,7 +2404,7 @@ css.textContent += `
 .bempty{color:var(--muted);font-size:13px;margin:10px 0}
 .rico{display:inline-block;flex:none;object-fit:contain;vertical-align:middle}.rdot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.rdot.g{background:#e2b335}.rdot.e{background:#c24fd0}.rdot.d{background:#3f3550}
 .bdet{padding:0 0 10px}
-.bfull{border:1px solid #d5dce6;border-top:0;border-radius:0 0 14px 14px;overflow:hidden;background:#f7f9fc;box-shadow:0 6px 16px rgba(23,36,58,.06)}
+.bfull{container-type:inline-size;border:1px solid #d5dce6;border-top:0;border-radius:0 0 14px 14px;overflow:hidden;background:#f7f9fc;box-shadow:0 6px 16px rgba(23,36,58,.06)}
 .bwho{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#fff;border-bottom:1px solid #d5dce6}.bwt{display:flex;align-items:center;gap:6px;min-width:0}.bwho .bcopy{margin-left:auto}.bwdur{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.bwdur small{font-size:11px;font-weight:600;color:var(--muted)}.bwdur .num{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;font-weight:650}.bwdur svg{color:var(--muted)}.bf.bfa{display:flex;align-items:center;margin-left:auto}
 .bwho small{display:inline;font-size:11px;font-weight:600;color:var(--muted);margin-right:6px}.btagx{font-size:15px;font-weight:700;letter-spacing:.02em;user-select:all;-webkit-user-select:all}
 .bcp{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #c9d3e0;background:#f4f7fb;color:var(--accent,#2451b3);cursor:pointer}
@@ -2418,6 +2418,14 @@ css.textContent += `
 .bcap{display:flex;gap:4px;align-items:baseline;line-height:1.3;white-space:nowrap}.bcap em{font-style:normal;font-weight:500;color:var(--muted)}.bcap .num{font-size:10.5px;font-weight:700;color:#7c8ba1}.bcap.full .num{color:var(--ok,#2f8a5b)}.bdiv{width:1px;align-self:stretch;background:#d5dce6;margin:2px 2px}
 .bgrps{display:flex;flex-wrap:wrap;gap:8px 14px}.bgrp+.bgrp{padding-left:14px;border-left:1px solid #e3e8ef}.bgh{display:flex;align-items:baseline;gap:6px;font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
 .bheroes{display:flex;flex-wrap:wrap;gap:8px}
+/* narrower battle panels (laptops): labels go above, hero cards shrink so all four still sit in one row */
+@container (max-width: 560px) {
+  .bsec{grid-template-columns:1fr;gap:4px}.blab{padding-top:0;display:flex;align-items:baseline;gap:8px}.blab small{display:inline-flex;gap:8px;margin:0}
+  .bheroes{flex-wrap:nowrap;gap:6px}.bhc{grid-template-columns:36px 36px;gap:2px 4px;padding:3px 5px}.bhw,.bmw{width:36px}.bhc>span{height:46px}
+  .bhi{width:34px;height:34px}.bhi coc-icon{--coc-size:30px!important;width:30px!important;height:30px!important}
+  .bm{width:28px;height:28px}.bm coc-icon{--coc-size:22px!important;width:22px!important;height:22px!important}
+}
+@container (max-width: 340px) { .bheroes{flex-wrap:wrap} }
 .bhc{display:grid;grid-template-columns:44px 44px;grid-template-rows:1fr 1fr;place-items:center;gap:2px 6px;padding:4px 8px;border:1px solid #d5dce6;border-radius:10px;background:#fff}.bhi{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#eef2f8}
 .bheq{display:flex;gap:6px}.bm{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#f1ecfb;border:1px solid #ddd0f4}.bm.pet{background:#eef6f0;border-color:#cfe6d7}
 .bcells{display:flex;flex-wrap:wrap;gap:4px}

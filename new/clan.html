@@ -3134,6 +3134,7 @@ html.bopen{overflow:hidden}
     };
     isheet.classList.add("on"); document.documentElement.classList.add("bopen"); setTimeout(() => ta.focus(), 50);
   }
+  window.openVillageImport = (tag) => { if (tag) TAG = String(tag).toUpperCase(); importSheet(); };
   window.mountBuildings = (el, tag) => { host = el; TAG = String(tag || "").toUpperCase(); V = load(TAG); render();
     if (!el.__bld) { el.__bld = 1; el.addEventListener("click", (e) => { if (e.target.closest(".bimpb")) { importSheet(); return; } const t = e.target.closest(".bt"); if (t) open(+t.dataset.id); }); } };
   const first = document.getElementById("bldC");

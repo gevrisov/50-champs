@@ -37,19 +37,31 @@ async function call(body) {
   line("Signed in", session ? "ok" : "bad", session ? "yes" : "no: sign in on 50champs.com first");
   line("Clan chosen", CLAN_ID ? "ok" : "bad", CLAN_ID ? "yes" : "no: open the dashboard once");
   if (!session) { $("out").value = out.join("\n"); return; }
-  // repair: an old demo page could have replaced the saved clan with a demo one ("c1"); take the real id from the server
+  // repair: an old demo page could have replaced the saved clan with a demo one ("c1"); find the real id again
+  let saved = null; try { saved = JSON.parse(localStorage.getItem("ccc:connected-clan") || "null"); } catch (e) {}
+  const tag = (saved && saved.tag) || "";
+  let realId = "", how = "";
   try {
-    const r = await fetch(SUPABASE_URL + "/functions/v1/clan-sync", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: KEY }, body: JSON.stringify({ action: "my_clans" }) });
-    const j = await r.json(); const clans = (j.clans || []).filter((c) => c.tag);
-    let saved = null; try { saved = JSON.parse(localStorage.getItem("ccc:connected-clan") || "null"); } catch (e) {}
-    const real = clans.find((c) => saved && c.tag === saved.tag) || clans[0];
-    out.push("my_clans=" + clans.length);
-    if (real && (real.id || real.clanId) && (!saved || saved.id !== (real.id || real.clanId))) {
-      const fixed = { ...(saved || {}), ...real, id: real.id || real.clanId };
-      localStorage.setItem("ccc:connected-clan", JSON.stringify(fixed)); CLAN_ID = fixed.id;
-      out.push("saved_clan=repaired"); line("Saved clan", "ok", "repaired");
-    } else if (real) { CLAN_ID = saved.id; out.push("saved_clan=ok"); }
-  } catch (e) { out.push("my_clans: ERROR " + e.message); }
+    const list = JSON.parse(localStorage.getItem("ccc:saved-clans") || "[]").filter((c) => c && c.id && c.id !== "c1");
+    const hit = list.find((c) => c.tag === tag) || (!tag && list[0]);
+    if (hit) { realId = hit.id; how = "saved list"; }
+    out.push("saved_list=" + list.length);
+  } catch (e) {}
+  if (!realId && tag) {
+    try {
+      const r = await fetch(SUPABASE_URL + "/functions/v1/clan-sync", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: KEY }, body: JSON.stringify({ tag, includeWar: false }) });
+      const j = await r.json().catch(() => null);
+      const id = j && j.clan && (j.clan.id || j.clan.clanId);
+      out.push("clan_sync=" + (r.ok ? "ok" : "HTTP " + r.status) + (id ? "" : " no_id") + (j && j.message ? " " + j.message : ""));
+      if (id) { realId = id; how = "server"; }
+    } catch (e) { out.push("clan_sync: ERROR " + e.message); }
+  }
+  out.push("saved_tag=" + (tag || "none") + " saved_id=" + (saved && saved.id === "c1" ? "demo" : saved && saved.id ? "real" : "none"));
+  if (realId && (!saved || saved.id !== realId)) {
+    localStorage.setItem("ccc:connected-clan", JSON.stringify({ ...(saved || {}), id: realId }));
+    out.push("repaired_from=" + how); line("Saved clan", "ok", "repaired");
+  }
+  CLAN_ID = realId || (saved && saved.id) || "";
   if (!CLAN_ID) { $("out").value = out.join("\n"); return; }
   let tag = "";
   const tests = [

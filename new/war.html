@@ -779,6 +779,11 @@ body.n3 #lineup { display: flex; flex-direction: column; } body.n3 #lineup .luf 
 .lineup .luh { grid-template-columns: 1fr auto 1fr !important; }
 .lineup .lb { height: 5px !important; border-radius: 3px !important; } .lineup .lb i { border-radius: 3px !important; }
 .lineup .lth img { width: 30px !important; height: 30px !important; }
+/* CWL past seasons */
+.cwlpast .cwls{border-top:1px solid var(--line)}.cwlpast .cwls>summary{display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;cursor:pointer;list-style:none}
+.cwlpast .cwls>summary::-webkit-details-marker{display:none}.cwlpast .cwlt{display:flex;gap:4px}.cwlpast .cwlt .rt{width:26px;height:26px;display:grid;place-items:center;font:800 11px/1 var(--font);border-radius:5px;color:#fff;background:#9aa4b2}
+.cwlpast .cwlt .rt.w{background:#2451b3}.cwlpast .cwlt .rt.l{background:#c8323e}.cwlpast .cwls>summary small{color:var(--ink2);font:600 12.5px/1.2 var(--font)}
+@media(max-width:600px){.cwlpast .cwls>summary{grid-template-columns:1fr auto}.cwlpast .cwlt{grid-column:1/-1;order:3}}
 </style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html.is-live .demo{display:none!important}html.is-live:not(.live-ready) #cols{visibility:hidden}</style></head>
 <body>
 <div class="demo">Concept demo, test data</div>
@@ -1875,8 +1880,10 @@ window.LIVE = (function () {
   }
 
   // ---------------------------------------------------------------- History
+  // CWL wars are a separate competition: they live on the CWL tab and stay out of the clan war statistics
+  const isCwl = (x) => /cwl|league/i.test(String(x.war_type || ""));
   function drawHistory(h) {
-    const pane = $("p-history"), W = (h.wars || []);
+    const pane = $("p-history"), W = (h.wars || []).filter((x) => !isCwl(x));
     if (!W.length) { pane.innerHTML = `<section class="card box"><h3>Wars</h3><p class="note">No finished wars saved yet.</p></section>`; return; }
     const R = (x) => x === "win" ? "w" : x === "lose" ? "l" : "d", RL = { w: "Win", l: "Loss", d: "Draw" };
     const ARCH = Date.parse((h.archive_from || "2026-09-01") + "T00:00:00Z");
@@ -1940,9 +1947,20 @@ window.LIVE = (function () {
   }
 
   // ---------------------------------------------------------------- CWL
-  function drawCwl(c) {
-    const pane = $("p-cwl");
-    if (!c.group) { pane.innerHTML = `<section class="card box"><h3>Clan War League</h3><p class="note">CWL is not running right now. The next season starts at the beginning of the month; the group, rounds and bonus standings show here as soon as it starts.</p></section>`; return; }
+  function pastSeasons(h) {
+    const cw = (h && h.wars || []).filter(isCwl); if (!cw.length) return "";
+    const by = {}; cw.forEach((x) => { const d = new Date(x.end_at), k = d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); (by[k] = by[k] || []).push(x); });
+    const R = (x) => x.result === "win" ? "w" : x.result === "lose" ? "l" : "d";
+    return `<section class="card box cwlpast"><h3>Past seasons <small>${cw.length} CWL wars, not counted in clan war statistics</small></h3>` + Object.keys(by).sort().reverse().map((k) => {
+      const ws = by[k].sort((a, b) => Date.parse(a.end_at) - Date.parse(b.end_at)), n = (r) => ws.filter((x) => R(x) === r).length;
+      const name = new Date(k + "-15T00:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      return `<details class="cwls"><summary><b>${name}</b><span class="rtiles cwlt">${ws.map((x) => `<span class="rt ${R(x)}" title="${esc(x.opponent_name)} · ${x.clan_stars}:${x.opponent_stars}">${R(x).toUpperCase()}</span>`).join("")}</span><small class="num">${n("w")} W · ${n("l")} L${n("d") ? " · " + n("d") + " D" : ""} · ${ws.reduce((s, x) => s + (x.clan_stars || 0), 0)}★</small></summary>
+        <div class="rows">${ws.map((x, i) => `<div class="rw"><span class="pos">${i + 1}</span><span class="tx"><b>${esc(x.opponent_name || "Unknown")}</b><small>${new Date(x.end_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${x.team_size} v ${x.team_size} · ${Number(x.clan_destruction || 0).toFixed(1)}%</small></span><span class="num"><b>${x.clan_stars}</b> : ${x.opponent_stars}</span></div>`).join("")}</div></details>`;
+    }).join("") + `</section>`;
+  }
+  function drawCwl(c, h) {
+    const pane = $("p-cwl"), past = pastSeasons(h);
+    if (!c.group) { pane.innerHTML = `<div class="stackv"><section class="card box"><h3>Clan War League</h3><p class="note">CWL is not running right now. The next season starts at the beginning of the month; the group, rounds and bonus standings show here as soon as it starts.</p></section>${past}</div>`; return; }
     const wars = (c.wars || []).sort((a, b) => a.round - b.round);
     const res = (w) => w.state !== "warEnded" ? (w.state === "inWar" ? "•" : "") : (w.clan.stars > w.opponent.stars || (w.clan.stars === w.opponent.stars && w.clan.destructionPercentage > w.opponent.destructionPercentage)) ? "W" : (w.clan.stars === w.opponent.stars && w.clan.destructionPercentage === w.opponent.destructionPercentage) ? "D" : "L";
     const rounds = Array.from({ length: 7 }, (_, i) => { const w = wars.find((x) => x.round === i + 1), r = w ? res(w) : ""; return `<span class="tag ${r === "W" ? "ok" : r === "L" ? "bad" : r === "•" ? "pri" : ""}" style="width:34px;justify-content:center">${r}</span>`; }).join("");
@@ -1956,7 +1974,7 @@ window.LIVE = (function () {
       <p class="note" style="margin-top:10px">Ranking: stars first, then average destruction, then fewer missed attacks.</p></section>
       <div class="stackv"><section class="card box"><h3>${esc(c.group.season)} season <small>${c.group.clans.length} clans</small></h3><div class="big"><div><div class="n num">Day ${Math.max(1, day)} <small>of 7</small></div><p class="note">${wars.filter((w) => res(w) === "W").length} wins so far</p></div></div>
       <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap">${rounds}</div></section>
-      <section class="card box"><h3>Group</h3><div class="rows">${c.group.clans.map((g) => `<div class="rw"><img src="${esc(g.badge)}" alt="" width="28" height="28"><span class="tx"><b>${esc(g.name)}</b><small>Level ${g.level} · ${g.members} in roster</small></span></div>`).join("")}</div></section></div></div>`;
+      <section class="card box"><h3>Group</h3><div class="rows">${c.group.clans.map((g) => `<div class="rw"><img src="${esc(g.badge)}" alt="" width="28" height="28"><span class="tx"><b>${esc(g.name)}</b><small>Level ${g.level} · ${g.members} in roster</small></span></div>`).join("")}</div></section>${past}</div></div>`;
   }
 
   // Town Hall pictures for the board and the lineup live in the demo map's style tag: keep them before the panes are redrawn
@@ -1971,8 +1989,9 @@ window.LIVE = (function () {
       drawNow(d); drawMap(d);
       setInterval(async () => { if (document.hidden) return; try { const d2 = await L.call("site-data", { action: "war_now" }); const onMap = !$("p-map").hidden && $("tboard") && document.querySelector(".slot.chg"); drawNow(d2); if (!onMap) drawMap(d2); } catch (e) {} }, 120000);
     } catch (e) { L.notice($("p-now"), e.title || "Could not load", e.message); L.notice($("p-map"), e.title || "Could not load", e.message); }
-    L.call("site-data", { action: "war_history" }).then(drawHistory).catch((e) => L.notice($("p-history"), "Could not load", e.message));
-    L.call("site-data", { action: "cwl" }).then(drawCwl).catch((e) => L.notice($("p-cwl"), "Could not load", e.message));
+    const hp = L.call("site-data", { action: "war_history", limit: 300 });
+    hp.then(drawHistory).catch((e) => L.notice($("p-history"), "Could not load", e.message));
+    Promise.all([L.call("site-data", { action: "cwl" }), hp.catch(() => null)]).then(([c, h]) => drawCwl(c, h)).catch((e) => L.notice($("p-cwl"), "Could not load", e.message));
   })();
 })();
 </script></body>

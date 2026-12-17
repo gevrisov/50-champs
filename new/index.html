@@ -1367,6 +1367,7 @@ window.LIVE = (function () {
   const L = window.LIVE; if (!L) return;
   const { esc, apiTime, left, ago, fmt } = L;
   let H = null, O = null, X = null, NAME = "";
+  const isCwl = (x) => /cwl|league/i.test(String(x.war_type || ""));
   const RL = { win: "Won", lose: "Lost", tie: "Draw" };
   const roleName = (r) => ({ leader: "Leader", coLeader: "Co-Leader", admin: "Elder", member: "Member" })[r] || r || "";
   const mine = () => (O?.members || []).find((m) => (X?.my_tags || []).includes(m.tag));
@@ -1402,7 +1403,7 @@ window.LIVE = (function () {
       const x = H.wars[0], won = x && x.result === "win";
       el.innerHTML = `<a class="wstrip ${won ? "won" : ""}" href="war.html#history"><span class="wsc num"><b>${x?.clan_stars ?? 0}</b><i>:</i><b>${x?.opponent_stars ?? 0}</b></span><span class="wvs">vs ${esc(x?.opponent_name || "")}<small>${RL[x?.result] || "Ended"} · ${ago(Date.now() - Date.parse(x?.end_at))} ago</small></span><span class="wtm num"></span><svg class="wgo" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
     } else {
-      const last = (H?.wars || []).slice(0, 10), c = (r) => last.filter((x) => x.result === r).length;
+      const last = (H?.wars || []).filter((x) => !isCwl(x)).slice(0, 10), c = (r) => last.filter((x) => x.result === r).length;
       el.innerHTML = `<div class="hd"><span class="ph">No war</span><span class="tm num"></span></div><div class="calm"><span class="badge"><img src="${esc(O?.clan?.badge || "")}" alt="" width="58" height="56" style="width:58px;height:56px;object-fit:contain"></span><span><b>Not in a war right now</b><small>Last ${last.length} wars: ${c("win")} won, ${c("lose")} lost, ${c("tie")} draw.</small></span></div>`;
     }
   };
@@ -1432,7 +1433,7 @@ window.LIVE = (function () {
     const it = [];
     (H?.events || []).forEach((e) => it.push([Date.parse(e.at), e.type === "joined" || e.type === "rejoined" ? "people" : "people",
       `${esc(e.name || "A player")} ${e.type === "joined" ? "joined" : e.type === "rejoined" ? "came back" : e.type === "kicked" ? "was kicked" : "left the clan"}`, ""]));
-    (H?.wars || []).slice(0, 3).forEach((x) => it.push([Date.parse(x.end_at), x.result === "win" ? "trophy" : "sword", `${RL[x.result] || "War ended"} ${x.clan_stars} to ${x.opponent_stars}`, `against ${esc(x.opponent_name)}`]));
+    (H?.wars || []).slice(0, 3).forEach((x) => it.push([Date.parse(x.end_at), x.result === "win" ? "trophy" : "sword", `${isCwl(x) ? "CWL: " : ""}${RL[x.result] || "War ended"} ${x.clan_stars} to ${x.opponent_stars}`, `against ${esc(x.opponent_name)}`]));
     if (H?.raid && H.raid.state === "ended") it.push([apiTime(H.raid.end), "raid", `Raid Weekend: ${fmt(H.raid.loot)} Capital Gold`, `${H.raid.raids} raids · ${H.raid.districts} districts`]);
     it.sort((a, b) => b[0] - a[0]);
     const now = Date.now();

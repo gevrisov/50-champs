@@ -3138,7 +3138,7 @@ html.bopen{overflow:hidden}
   window.mountBuildings = (el, tag) => { host = el; TAG = String(tag || "").toUpperCase(); V = load(TAG); render();
     if (!el.__bld) { el.__bld = 1; el.addEventListener("click", (e) => { if (e.target.closest(".bimpb")) { importSheet(); return; } const t = e.target.closest(".bt"); if (t) open(+t.dataset.id); }); } };
   const first = document.getElementById("bldC");
-  if (first) { let t = ""; try { t = JSON.parse(localStorage.getItem("ccc:current-tag") || '""'); } catch (e) {} window.mountBuildings(first, window.__DEMO === false && t ? t : t); }
+  if (first) { let t = String(localStorage.getItem("ccc:current-tag") || ""); try { const j = JSON.parse(t); if (typeof j === "string") t = j; } catch (e) {} window.mountBuildings(first, t); }
   function close() { if (sheet) sheet.classList.remove("on"); document.documentElement.classList.remove("bopen"); }
 })();
 

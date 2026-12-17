@@ -939,7 +939,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-t]
 const VIEW = { inventory: "village", upgrades: "upgrades", planner: "planner", herolab: "hero-lab", history: "history", import: "import" };
 // each original view runs in its own frame, loaded the first time its tab is opened (or swiped towards)
 function loadView(id) { const v = VIEW[id]; if (!v) return; const box = document.querySelector("#p-" + id + " .vwrap"); if (!box || box.querySelector("iframe")) return;
-  const f = document.createElement("iframe"); f.className = "vf"; f.title = id; f.src = "vframe.html#" + v; f.style.height = "0"; box.appendChild(f);
+  const f = document.createElement("iframe"); f.className = "vf"; f.title = id; f.src = (window.__LIVE ? "vlive.html#" : "vframe.html#") + v; f.style.height = "0"; box.appendChild(f);
   addEventListener("message", (e) => { if (e.source !== f.contentWindow) return; const d = e.data || {};
     if (d.hl === "ready") { const l = box.querySelector(".vload"); if (l) l.remove(); f.style.height = "900px"; }
     if (d.hl === "height") f.style.height = d.h + "px"; }); }
@@ -1068,7 +1068,7 @@ window.__BLD = [{"id":1000008,"n":"Cannon","cat":"Defense","info":"Cannons are g
   window.mountBuildings = (el, tag) => { host = el; TAG = String(tag || "").toUpperCase(); V = load(TAG); render();
     if (!el.__bld) { el.__bld = 1; el.addEventListener("click", (e) => { if (e.target.closest(".bimpb")) { importSheet(); return; } const t = e.target.closest(".bt"); if (t) open(+t.dataset.id); }); } };
   const first = document.getElementById("bldC");
-  if (first) { let t = ""; try { t = JSON.parse(localStorage.getItem("ccc:current-tag") || '""'); } catch (e) {} window.mountBuildings(first, window.__DEMO === false && t ? t : t); }
+  if (first) { let t = String(localStorage.getItem("ccc:current-tag") || ""); try { const j = JSON.parse(t); if (typeof j === "string") t = j; } catch (e) {} window.mountBuildings(first, t); }
   function close() { if (sheet) sheet.classList.remove("on"); document.documentElement.classList.remove("bopen"); }
 })();
 </script>
@@ -1668,7 +1668,7 @@ window.LIVE = (function () {
 (function () {
   const L = window.LIVE, GD = window.__GD; if (!L || !GD) return;
   const $ = (s, r = document) => r.querySelector(s), esc = L.esc;
-  let tag = ""; try { tag = String(JSON.parse(localStorage.getItem("ccc:current-tag") || '""') || "").toUpperCase(); } catch (e) {}
+  let tag = String(localStorage.getItem("ccc:current-tag") || ""); try { const j = JSON.parse(tag); if (typeof j === "string") tag = j; } catch (e) {} tag = tag.toUpperCase();
   const pane = $("#p-overview");
   const IMG = {}; pane.querySelectorAll("details.catd summary").forEach((s) => { IMG[s.querySelector("b").textContent.trim()] = s.querySelector("img")?.src || ""; });
   const bigImg = $(".big img", pane)?.src || "";
@@ -1758,7 +1758,7 @@ window.LIVE = (function () {
   document.addEventListener("click", (e) => { const b = e.target.closest('.pgh a[href="#import"], [data-imp]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); window.openVillageImport && window.openVillageImport(tag); }, true);
   let P = null;
   const redraw = () => draw(P, readImport(tag));
-  document.addEventListener("village-imported", (e) => { if (!tag && e.detail?.tag) { tag = e.detail.tag; try { localStorage.setItem("ccc:current-tag", JSON.stringify(tag)); } catch (x) {} } load(); });
+  document.addEventListener("village-imported", (e) => { if (!tag && e.detail?.tag) { tag = e.detail.tag; try { localStorage.setItem("ccc:current-tag", tag); } catch (x) {} } load(); });
   async function load() {
     redraw();
     if (!tag) { $(".pgh small").textContent = "Pick your game account: import your village or choose it in Settings."; return; }

@@ -784,6 +784,7 @@ body.n3 #lineup { display: flex; flex-direction: column; } body.n3 #lineup .luf 
 .cwlpast .cwls>summary::-webkit-details-marker{display:none}.cwlpast .cwlt{display:flex;gap:4px}.cwlpast .cwlt .rt{width:26px;height:26px;display:grid;place-items:center;font:800 11px/1 var(--font);border-radius:5px;color:#fff;background:#9aa4b2}
 .cwlpast .cwlt .rt.w{background:#2451b3}.cwlpast .cwlt .rt.l{background:#c8323e}.cwlpast .cwls>summary small{color:var(--ink2);font:600 12.5px/1.2 var(--font)}
 @media(max-width:600px){.cwlpast .cwls>summary{grid-template-columns:1fr auto}.cwlpast .cwlt{grid-column:1/-1;order:3}}
+.cwlpast .cwlrank{margin:6px 0 10px}
 </style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html.is-live .demo{display:none!important}html.is-live:not(.live-ready) #cols{visibility:hidden}</style></head>
 <body>
 <div class="demo">Concept demo, test data</div>
@@ -1960,22 +1961,31 @@ window.LIVE = (function () {
   }
 
   // ---------------------------------------------------------------- CWL
-  function pastSeasons(h) {
-    const cw = clean(h && h.wars).filter(isCwl), tot = (h && h.wars || []).filter(isSeasonTotal);
-    if (!cw.length && !tot.length) return "";
-    const totH = tot.length ? `<div class="rows">${tot.map((x) => `<div class="rw"><span class="tx"><b>Season total · ${new Date(x.end_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}</b><small>From the game's war log: all rounds together</small></span><span class="num"><b>${x.clan_stars}</b> : ${x.opponent_stars}</span></div>`).join("")}</div>` : "";
-    if (!cw.length) return `<section class="card box cwlpast"><h3>Past seasons <small>not counted in clan war statistics</small></h3>${totH}</section>`;
-    const by = {}; cw.forEach((x) => { const d = new Date(x.end_at), k = d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); (by[k] = by[k] || []).push(x); });
-    const R = (x) => x.result === "win" ? "w" : x.result === "lose" ? "l" : "d";
-    return `<section class="card box cwlpast"><h3>Past seasons <small>${cw.length} CWL wars, not counted in clan war statistics</small></h3>` + Object.keys(by).sort().reverse().map((k) => {
-      const ws = by[k].sort((a, b) => Date.parse(a.end_at) - Date.parse(b.end_at)), n = (r) => ws.filter((x) => R(x) === r).length;
+  function pastSeasons(ch, h, skipMonth) {
+    const R = (w) => w.clan_stars > w.opponent_stars || (w.clan_stars === w.opponent_stars && Number(w.clan_destruction) > Number(w.opponent_destruction)) ? "w"
+      : w.clan_stars === w.opponent_stars && Number(w.clan_destruction) === Number(w.opponent_destruction) ? "d" : "l";
+    const mk = (t) => { const d = new Date(t); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); };
+    const wars = (ch && ch.wars || []).filter((w) => w.state === "warEnded" && mk(w.start_time) !== skipMonth);
+    const tot = (h && h.wars || []).filter(isSeasonTotal);
+    if (!wars.length && !tot.length) return "";
+    const by = {}; wars.forEach((w) => { (by[mk(w.start_time)] = by[mk(w.start_time)] || []).push(w); });
+    tot.forEach((x) => { const k = mk(Date.parse(x.end_at) - 5 * 864e5); by[k] = by[k] || []; });
+    const A = (ch && ch.attacks) || [];
+    return `<section class="card box cwlpast"><h3>Past seasons <small>not counted in clan war statistics</small></h3>` + Object.keys(by).sort().reverse().map((k) => {
+      const ws = by[k].sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time)), n = (r) => ws.filter((x) => R(x) === r).length;
       const name = new Date(k + "-15T00:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric" });
-      return `<details class="cwls"><summary><b>${name}</b><span class="rtiles cwlt">${ws.map((x) => `<span class="rt ${R(x)}" title="${esc(x.opponent_name)} · ${x.clan_stars}:${x.opponent_stars}">${R(x).toUpperCase()}</span>`).join("")}</span><small class="num">${n("w")} W · ${n("l")} L${n("d") ? " · " + n("d") + " D" : ""} · ${ws.reduce((s, x) => s + (x.clan_stars || 0), 0)}★</small></summary>
-        <div class="rows">${ws.map((x, i) => `<div class="rw"><span class="pos">${i + 1}</span><span class="tx"><b>${esc(x.opponent_name || "Unknown")}</b><small>${new Date(x.end_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${x.team_size} v ${x.team_size} · ${Number(x.clan_destruction || 0).toFixed(1)}%</small></span><span class="num"><b>${x.clan_stars}</b> : ${x.opponent_stars}</span></div>`).join("")}</div></details>`;
-    }).join("") + totH + `</section>`;
+      const keys = new Set(ws.map((w) => w.war_key)), P = {};
+      A.filter((a) => keys.has(a.war_key)).forEach((a) => { const p = P[a.attacker_tag] = P[a.attacker_tag] || { name: a.attacker_name, s: 0, d: 0, n: 0, miss: 0 }; p.s += a.stars || 0; p.d += Number(a.destruction || 0); p.n++; });
+      ws.forEach((w) => (w.members || []).forEach((m) => { const p = P[m.tag] = P[m.tag] || { name: m.name, s: 0, d: 0, n: 0, miss: 0 }; if (!m.used) p.miss++; }));
+      const rank = Object.values(P).sort((a, b) => b.s - a.s || (b.n ? b.d / b.n : 0) - (a.n ? a.d / a.n : 0) || a.miss - b.miss);
+      const total = tot.find((x) => mk(Date.parse(x.end_at) - 5 * 864e5) === k);
+      return `<details class="cwls"><summary><b>${name}</b><span class="rtiles cwlt">${ws.map((x) => `<span class="rt ${R(x)}" title="${esc(x.opponent_name || "")} · ${x.clan_stars}:${x.opponent_stars}">${R(x).toUpperCase()}</span>`).join("")}</span><small class="num">${ws.length ? `${n("w")} W · ${n("l")} L${n("d") ? " · " + n("d") + " D" : ""} · ${ws.reduce((s, x) => s + (x.clan_stars || 0), 0)}★` : total ? `${total.clan_stars}★ in total` : ""}</small></summary>
+        ${ws.length ? `<div class="rows">${ws.map((x, i) => `<div class="rw"><span class="pos">${i + 1}</span><span class="tx"><b>${esc(x.opponent_name || "Unknown")}</b><small>Round ${i + 1} · ${x.team_size} v ${x.team_size} · ${Number(x.clan_destruction || 0).toFixed(1)}% : ${Number(x.opponent_destruction || 0).toFixed(1)}%</small></span><span class="num"><b>${x.clan_stars}</b> : ${x.opponent_stars}</span></div>`).join("")}</div>` : `<p class="note">Only the season total from the game's war log was kept for this season.</p>`}
+        ${rank.length ? `<table class="tbl cwlrank"><thead><tr><th>#</th><th>Player</th><th class="r">Stars</th><th class="r">Avg %</th><th class="r">Missed</th></tr></thead><tbody>${rank.map((p, i) => `<tr><td class="num">${i + 1}</td><td><b>${esc(p.name)}</b></td><td class="r num">${p.s}★</td><td class="r num">${p.n ? (p.d / p.n).toFixed(1) + "%" : "—"}</td><td class="r num">${p.miss || ""}</td></tr>`).join("")}</tbody></table>` : ""}</details>`;
+    }).join("") + `</section>`;
   }
-  function drawCwl(c, h) {
-    const pane = $("p-cwl"), past = pastSeasons(h);
+  function drawCwl(c, h, ch) {
+    const pane = $("p-cwl"), cur = c.group && c.group.season ? c.group.season : "", past = pastSeasons(ch, h, c.group ? cur : "");
     if (!c.group) { pane.innerHTML = `<div class="stackv"><section class="card box"><h3>Clan War League</h3><p class="note">CWL is not running right now. The next season starts at the beginning of the month; the group, rounds and bonus standings show here as soon as it starts.</p></section>${past}</div>`; return; }
     const wars = (c.wars || []).sort((a, b) => a.round - b.round);
     const res = (w) => w.state !== "warEnded" ? (w.state === "inWar" ? "•" : "") : (w.clan.stars > w.opponent.stars || (w.clan.stars === w.opponent.stars && w.clan.destructionPercentage > w.opponent.destructionPercentage)) ? "W" : (w.clan.stars === w.opponent.stars && w.clan.destructionPercentage === w.opponent.destructionPercentage) ? "D" : "L";
@@ -2008,7 +2018,8 @@ window.LIVE = (function () {
     } catch (e) { L.notice($("p-now"), e.title || "Could not load", e.message); L.notice($("p-map"), e.title || "Could not load", e.message); }
     const hp = L.call("site-data", { action: "war_history", limit: 300 });
     hp.then(drawHistory).catch((e) => L.notice($("p-history"), "Could not load", e.message));
-    Promise.all([L.call("site-data", { action: "cwl" }), hp.catch(() => null)]).then(([c, h]) => drawCwl(c, h)).catch((e) => L.notice($("p-cwl"), "Could not load", e.message));
+    Promise.all([L.call("site-data", { action: "cwl" }), hp.catch(() => null), L.call("site-data", { action: "cwl_history" }).catch(() => null)])
+      .then(([c, h, ch]) => drawCwl(c, h, ch)).catch((e) => L.notice($("p-cwl"), "Could not load", e.message));
   })();
 })();
 </script></body>

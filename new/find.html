@@ -784,6 +784,7 @@ body.n3 #lineup { display: flex; flex-direction: column; } body.n3 #lineup .luf 
 .cwlpast .cwls>summary::-webkit-details-marker{display:none}.cwlpast .cwlt{display:flex;gap:4px}.cwlpast .cwlt .rt{width:26px;height:26px;display:grid;place-items:center;font:800 11px/1 var(--font);border-radius:5px;color:#fff;background:#9aa4b2}
 .cwlpast .cwlt .rt.w{background:#2451b3}.cwlpast .cwlt .rt.l{background:#c8323e}.cwlpast .cwls>summary small{color:var(--ink2);font:600 12.5px/1.2 var(--font)}
 @media(max-width:600px){.cwlpast .cwls>summary{grid-template-columns:1fr auto}.cwlpast .cwlt{grid-column:1/-1;order:3}}
+.cwlpast .cwlrank{margin:6px 0 10px}
 </style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html.is-live .demo{display:none!important}html.is-live:not(.live-ready) #cols{visibility:hidden}</style></head>
 <body>
 <div class="demo">Concept demo, test data</div>
@@ -2050,7 +2051,7 @@ window.LIVE = (function () {
         labels: c.labels, type: c.type, requiredTownhall: c.requiredTownhall, familyFriendly: c.familyFriendly, points: c.points, builderPoints: c.builderPoints,
         capitalPoints: c.capitalPoints, members: c.members,
         war: { wins: c.warWins, losses: c.warLosses ?? 0, ties: c.warTies ?? 0, streak: c.warWinStreak, frequency: c.warFrequency, logPublic: c.publicWarLog, league: c.warLeague },
-        capital: { hall: 0, league: c.capitalLeague, districts: [] } },
+        capital: { hall: c.capitalHall || 0, league: c.capitalLeague, districts: c.districts || [] } },
       members: r.members.map((m) => ({ ...m, prevRank: 0, warStars: m.warStars ?? 0 })), donors: {}, my_tags: [], me: { role: "member", can_edit: false, can_edit_date: false }, history_pending: 0,
       flag: c.isCountry ? (F.A.flag[c.location] || "") : "" };
     if (c.publicWarLog) {

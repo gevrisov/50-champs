@@ -11,7 +11,7 @@ h1{font-size:20px;margin:0 0 4px}p{margin:0 0 14px;color:#56637a}
 button{height:42px;padding:0 18px;border-radius:11px;border:1px solid rgba(36,81,179,.2);background:rgba(36,81,179,.08);color:#2451b3;font:700 15px/1 inherit;cursor:pointer;margin-top:14px;width:100%}
 textarea{width:100%;box-sizing:border-box;height:150px;margin-top:12px;border:1px solid #dfe5ec;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#17243a}
 </style></head><body><main>
-<h1>Server check <small style="font-size:13px;color:#9aa4b2">v4</small></h1>
+<h1>Server check <small style="font-size:13px;color:#9aa4b2">v5</small></h1>
 <p>Checks which parts of the clan page server already answer. It only reads, nothing is changed. You need to be signed in on 50champs.com.</p>
 <div class="card" id="list"></div>
 <textarea id="out" readonly></textarea>
@@ -26,14 +26,14 @@ let CLAN_ID = ""; try { CLAN_ID = JSON.parse(localStorage.getItem("ccc:connected
 const out = [], $ = (id) => document.getElementById(id);
 function line(name, state, note) { $("list").insertAdjacentHTML("beforeend", `<div class="row"><b>${name}</b><span class="${state}">${note}</span></div>`); }
 const keys = (o) => o && typeof o === "object" ? Object.keys(o).join(",") : typeof o;
-async function call(body) {
-  const { data, error } = await sb.functions.invoke("clan-page", { body: { clan_id: CLAN_ID, ...body } });
+async function call(body, fn = "clan-page") {
+  const { data, error } = await sb.functions.invoke(fn, { body: { clan_id: CLAN_ID, ...body } });
   if (error) { let m = error.message; try { const j = await error.context.json(); m = j.message || j.error || m; } catch (e) {} throw new Error(m); }
   return data;
 }
 (async () => {
   const { data: { session } } = await sb.auth.getSession();
-  out.push("v4", "signed_in=" + !!session, "clan_id=" + (CLAN_ID ? "yes" : "no"));
+  out.push("v5", "signed_in=" + !!session, "clan_id=" + (CLAN_ID ? "yes" : "no"));
   line("Signed in", session ? "ok" : "bad", session ? "yes" : "no: sign in on 50champs.com first");
   line("Clan chosen", CLAN_ID ? "ok" : "bad", CLAN_ID ? "yes" : "no: open the dashboard once");
   if (!session) { $("out").value = out.join("\n"); return; }
@@ -68,15 +68,15 @@ async function call(body) {
     ["overview", {}, (d) => { tag = (d.my_tags && d.my_tags[0]) || (d.members && d.members[0] && d.members[0].tag) || ""; return `keys=${keys(d)} | clan=${keys(d.clan)} | members=${(d.members || []).length} | member=${keys((d.members || [])[0])} | donors=${keys(d.donors)}`; }],
     ["player", null, (d) => `keys=${keys(d)}`],
     ["warlog", {}, (d) => `keys=${keys(d)} | items=${(d.items || []).length} | item=${keys((d.items || [])[0])}`],
-    ["history", {}, (d) => `keys=${keys(d)} | events=${(d.events || []).length} | event=${keys((d.events || [])[0])}`],
-    ["membership", null, (d) => `keys=${keys(d)}`],
-    ["activity", {}, (d) => `keys=${keys(d)}`],
-    ["donors", {}, (d) => `keys=${keys(d)}`],
+    ["me", {}, (d) => `me=${JSON.stringify(d.me)} | pending=${d.history_pending} | my_tags=${(d.my_tags || []).length}`, "clan-extra"],
+    ["history", {}, (d) => `events=${(d.events || []).length} | pending=${(d.events || []).filter((e) => e.pending).length} | can_edit=${d.can_edit} | since=${d.tracking_since} | types=${[...new Set((d.events || []).map((e) => e.type))].join(",")} | no_name=${(d.events || []).filter((e) => !e.name).length}`, "clan-extra"],
+    ["membership", null, (d) => `keys=${keys(d)} | departures=${d && d.departures} | rejoins=${d && d.rejoins}`, "clan-extra"],
   ];
-  for (const [action, body, sum] of tests) {
+  for (const [action, body, sum, fn] of tests) {
     const b = body || { tag };
-    try { const d = await call({ action, ...b }); const s = sum(d); out.push(`${action}: OK ${s}`); line(action, "ok", "answers"); }
-    catch (e) { out.push(`${action}: ERROR ${e.message}`); line(action, "bad", e.message.slice(0, 60)); }
+    const nm = fn ? action + " (new)" : action;
+    try { const d = await call({ action, ...b }, fn); const s = sum(d); out.push(`${nm}: OK ${s}`); line(nm, "ok", "answers"); }
+    catch (e) { out.push(`${nm}: ERROR ${e.message}`); line(nm, "bad", e.message.slice(0, 60)); }
   }
   $("out").value = out.join("\n");
 })();

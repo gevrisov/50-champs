@@ -785,6 +785,18 @@ body.n3 #lineup { display: flex; flex-direction: column; } body.n3 #lineup .luf 
 .cwlpast .cwlt .rt.w{background:#2451b3}.cwlpast .cwlt .rt.l{background:#c8323e}.cwlpast .cwls>summary small{color:var(--ink2);font:600 12.5px/1.2 var(--font)}
 @media(max-width:600px){.cwlpast .cwls>summary{grid-template-columns:1fr auto}.cwlpast .cwlt{grid-column:1/-1;order:3}}
 .cwlpast .cwlrank{margin:6px 0 10px}
+/* war history: groups of 50 */
+.whs h3{flex-wrap:wrap;gap:10px}
+.whpg{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.whpg>b{font:700 13px/1 var(--font);min-width:92px;text-align:center;color:var(--ink)}
+.whar{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);color:var(--ink);cursor:pointer}
+.whar:disabled{opacity:.35;cursor:default}
+.whpg.single .whar,.whpg.single>b{display:none}
+.whpg .whfilt{margin-left:6px}
+#wtiles[data-n="50"]{--c:25}
+@media(max-width:700px){.whpg{width:100%;justify-content:space-between;margin-left:0}#wtiles{--c:10!important}}
+.whpg>b,.whpg .whfilt button{white-space:nowrap}
+@media(max-width:700px){.whpg>b{min-width:0;font-size:12.5px}.whpg .whfilt button{padding:0 10px}}
 </style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html.is-live .demo{display:none!important}html.is-live:not(.live-ready) #cols{visibility:hidden}</style></head>
 <body>
 <div class="demo">Concept demo, test data</div>

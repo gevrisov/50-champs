@@ -785,6 +785,18 @@ body.n3 #lineup { display: flex; flex-direction: column; } body.n3 #lineup .luf 
 .cwlpast .cwlt .rt.w{background:#2451b3}.cwlpast .cwlt .rt.l{background:#c8323e}.cwlpast .cwls>summary small{color:var(--ink2);font:600 12.5px/1.2 var(--font)}
 @media(max-width:600px){.cwlpast .cwls>summary{grid-template-columns:1fr auto}.cwlpast .cwlt{grid-column:1/-1;order:3}}
 .cwlpast .cwlrank{margin:6px 0 10px}
+/* war history: groups of 50 */
+.whs h3{flex-wrap:wrap;gap:10px}
+.whpg{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.whpg>b{font:700 13px/1 var(--font);min-width:92px;text-align:center;color:var(--ink)}
+.whar{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);color:var(--ink);cursor:pointer}
+.whar:disabled{opacity:.35;cursor:default}
+.whpg.single .whar,.whpg.single>b{display:none}
+.whpg .whfilt{margin-left:6px}
+#wtiles[data-n="50"]{--c:25}
+@media(max-width:700px){.whpg{width:100%;justify-content:space-between;margin-left:0}#wtiles{--c:10!important}}
+.whpg>b,.whpg .whfilt button{white-space:nowrap}
+@media(max-width:700px){.whpg>b{min-width:0;font-size:12.5px}.whpg .whfilt button{padding:0 10px}}
 </style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html.is-live .demo{display:none!important}html.is-live:not(.live-ready) #cols{visibility:hidden}</style></head>
 <body>
 <div class="demo">Concept demo, test data</div>
@@ -1896,48 +1908,71 @@ window.LIVE = (function () {
     }
     return out;
   }
-  function drawHistory(h) {
-    const pane = $("p-history"), W = clean(h.wars).filter((x) => !isCwl(x));
-    if (!W.length) { pane.innerHTML = `<section class="card box"><h3>Wars</h3><p class="note">No finished wars saved yet.</p></section>`; return; }
+  // wars come in groups of 50, newest first; the tiles, the list and the numbers follow the group, "All wars" shows the numbers for every saved war
+  const GROUP = 50, PAGES = {};
+  function drawHistory(h0) {
+    const pane = $("p-history");
+    if (!h0.total) { pane.innerHTML = `<section class="card box"><h3>Wars</h3><p class="note">No finished wars saved yet.</p></section>`; return; }
+    const total = h0.total, ALL = h0.all, groups = Math.ceil(total / GROUP);
+    PAGES[0] = h0.wars;
     const R = (x) => x === "win" ? "w" : x === "lose" ? "l" : "d", RL = { w: "Win", l: "Loss", d: "Draw" };
-    const ARCH = Date.parse((h.archive_from || "2026-09-01") + "T00:00:00Z");
-    const WD = W.map((x) => ({ id: x.id, r: R(x.result), o: x.clan_stars || 0, t: x.opponent_stars || 0, p: Number(x.clan_destruction || 0), size: x.team_size || 0, apm: x.attacks_per_member || 2,
-      opp: x.opponent_name || "Unknown", type: x.war_type, end: Date.parse(x.end_at), arch: Date.parse(x.end_at) >= ARCH }));
+    const ARCH = Date.parse((h0.archive_from || "2026-09-01") + "T00:00:00Z");
     const dfmt = (t) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" }), mfmt = (t) => new Date(t).toLocaleDateString("en-US", { month: "long", year: "numeric" });
-    const N = WD.length, P = [20, 50].filter((x) => x < N);
+    const dyfmt = (t) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     const CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
+    const ARR = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="${d ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"}"/></svg>`;
     const fact = (k, l, c) => `<div><b class="num" data-k="${k}"${c ? ` style="color:${c}"` : ""}></b><small>${l}</small></div>`;
-    let lastm = "", list = "";
-    WD.forEach((x, i) => {
-      const m = mfmt(x.end); if (m !== lastm) { list += `<p class="wmon">${m}</p>`; lastm = m; }
-      list += `<details data-r="${x.r}" data-i="${i}" id="war-${i}"${x.arch ? "" : ' class="so"'}><summary class="whr ${x.r}"><span class="wd num">${dfmt(x.end)}</span><span class="wo"><b>${esc(x.opp)}</b>${x.arch ? "" : '<i class="wso">result only</i>'}<small class="num">${x.size} v ${x.size} · ${x.p.toFixed(1)}%</small></span>
-        <span class="wsz num">${x.size} v ${x.size}</span><span class="wsc num"><b>${x.o}</b> : ${x.t}</span><span class="wpc num">${x.p.toFixed(1)}%</span><span class="wres">${RL[x.r]}</span>${x.arch ? CHEV : "<span></span>"}</summary>
-        ${x.arch ? '<div class="att"><p class="note">Loading attacks…</p></div>' : '<p class="note wso-n">Only the result was kept for this war. Attacks are saved for wars from Sep 1, 2026.</p>'}</details>`;
-    });
-    pane.innerHTML = `<div class="whgrid"><section class="card box whs"><h3><span>Wars <small id="wrange"></small></span><span class="whfilt" id="wper">${P.map((x, k) => `<button${k ? "" : ' class="on"'} data-n="${x}">Last ${x}</button>`).join("")}<button${P.length ? "" : ' class="on"'} data-n="${N}">All ${N}</button></span></h3>
+    pane.innerHTML = `<div class="whgrid"><section class="card box whs"><h3><span>Wars <small id="wrange"></small></span><span class="whpg"><button type="button" class="whar" id="wnew" aria-label="Newer wars">${ARR(0)}</button><b class="num" id="wgrp"></b><button type="button" class="whar" id="wold" aria-label="Older wars">${ARR(1)}</button><span class="whfilt" id="wscope"><button class="on" data-s="g">These ${GROUP}</button><button data-s="a">All ${total}</button></span></span></h3>
       <div class="whf">${fact("w", "Wins", "var(--primary)")}${fact("l", "Losses", "var(--red)")}${fact("d", "Draws")}${fact("rate", "Win rate")}${fact("used", "Attacks used")}${fact("dest", "Destruction")}${fact("stars", "Avg stars")}${fact("perf", "Perfect wars")}</div>
-      <div class="whx"><div class="whc"><small>Results · newest first</small><div class="rtiles">${WD.map((x, i) => `<button type="button" class="rt ${x.r}" data-w="${i}" title="${dfmt(x.end)} · ${esc(x.opp)} · ${x.o}:${x.t}" aria-label="Open the war vs ${esc(x.opp)}">${x.r.toUpperCase()}</button>`).join("")}</div></div></div>
-      <p class="note wsrc">Attacks used counts only wars with saved attacks (from Sep 1, 2026). Older wars are results only.</p></section>
+      <div class="whx"><div class="whc"><small id="wtl">Results · newest first</small><div class="rtiles" id="wtiles"></div></div></div>
+      <p class="note wsrc">Clan wars only: CWL is on its own tab. Attacks used counts wars with saved attacks (from Sep 1, 2026).</p></section>
       <section class="card box wl" id="wlist"><h3>War list <span class="whfilt" id="wf"><button class="on" data-f="all">All</button><button data-f="w">Wins</button><button data-f="l">Losses</button><button data-f="d">Draws</button></span></h3>
-      <div class="whh"><span>Date</span><span>Opponent</span><span>Size</span><span>Stars</span><span>Destruction</span><span>Result</span><span></span></div>${list}</section></div>`;
-    const Lst = $("wlist"), per = $("wper"); let n = P[0] || N, f = "all", one = null; const usedBy = {};
+      <div class="whh"><span>Date</span><span>Opponent</span><span>Size</span><span>Stars</span><span>Destruction</span><span>Result</span><span></span></div><div id="wrows"></div></section></div>`;
+    const Lst = $("wlist"); let g = 0, scope = "g", f = "all", one = null, WD = []; const usedBy = {};
+    async function page(k) {
+      if (!PAGES[k]) { $("wrows").innerHTML = '<p class="note">Loading…</p>'; PAGES[k] = (await L.call("site-data", { action: "war_history", offset: k * GROUP, limit: GROUP })).wars || []; }
+      return PAGES[k];
+    }
+    async function show(k) {
+      g = k; one = null; f = "all";
+      const ws = await page(k);
+      WD = ws.map((x) => ({ id: x.id, r: R(x.result), o: x.clan_stars || 0, t: x.opponent_stars || 0, p: Number(x.clan_destruction || 0), size: x.team_size || 0, apm: x.attacks_per_member || 2,
+        opp: x.opponent_name || "Unknown", end: Date.parse(x.end_at), arch: Date.parse(x.end_at) >= ARCH }));
+      $("wtiles").innerHTML = WD.map((x, i) => `<button type="button" class="rt ${x.r}" data-w="${i}" title="${dfmt(x.end)} · ${esc(x.opp)} · ${x.o}:${x.t}" aria-label="Open the war vs ${esc(x.opp)}">${x.r.toUpperCase()}</button>`).join("");
+      $("wtiles").dataset.n = WD.length > 20 ? 50 : 20;
+      let lastm = "", list = "";
+      WD.forEach((x, i) => {
+        const m = mfmt(x.end); if (m !== lastm) { list += `<p class="wmon">${m}</p>`; lastm = m; }
+        list += `<details data-r="${x.r}" data-i="${i}" id="war-${i}"${x.arch ? "" : ' class="so"'}><summary class="whr ${x.r}"><span class="wd num">${dfmt(x.end)}</span><span class="wo"><b>${esc(x.opp)}</b>${x.arch ? "" : '<i class="wso">result only</i>'}<small class="num">${x.size} v ${x.size} · ${x.p.toFixed(1)}%</small></span>
+          <span class="wsz num">${x.size} v ${x.size}</span><span class="wsc num"><b>${x.o}</b> : ${x.t}</span><span class="wpc num">${x.p.toFixed(1)}%</span><span class="wres">${RL[x.r]}</span>${x.arch ? CHEV : "<span></span>"}</summary>
+          ${x.arch ? '<div class="att"><p class="note">Loading attacks…</p></div>' : '<p class="note wso-n">Only the result was kept for this war. Attacks are saved for wars from Sep 1, 2026.</p>'}</details>`;
+      });
+      $("wrows").innerHTML = list;
+      refresh();
+    }
     function refresh() {
-      const ws = WD.slice(0, n), cnt = (r) => ws.filter((w) => w.r === r).length, arch = ws.filter((w) => usedBy[w.id] != null);
-      const v = { w: cnt("w"), l: cnt("l"), d: cnt("d"), rate: Math.round(cnt("w") / ws.length * 100) + "%",
-        used: arch.length && arch.some((w) => usedBy[w.id] > 0) ? Math.round(arch.reduce((a, w) => a + usedBy[w.id], 0) / arch.reduce((a, w) => a + w.size * w.apm, 0) * 100) + "%" : "—",
-        dest: (ws.reduce((a, w) => a + w.p, 0) / ws.length).toFixed(1) + "%", stars: (ws.reduce((a, w) => a + w.o, 0) / ws.length).toFixed(1), perf: ws.filter((w) => w.o === w.size * 3).length };
+      const cnt = (r) => WD.filter((w) => w.r === r).length, arch = WD.filter((w) => usedBy[w.id] > 0);
+      const v = scope === "a"
+        ? { w: ALL.w, l: ALL.l, d: ALL.d, rate: Math.round(ALL.w / Math.max(1, ALL.n) * 100) + "%", used: "—", dest: (ALL.destr / Math.max(1, ALL.n)).toFixed(1) + "%", stars: (ALL.stars / Math.max(1, ALL.n)).toFixed(1), perf: ALL.perfect }
+        : { w: cnt("w"), l: cnt("l"), d: cnt("d"), rate: Math.round(cnt("w") / Math.max(1, WD.length) * 100) + "%",
+          used: arch.length ? Math.round(arch.reduce((a, w) => a + usedBy[w.id], 0) / arch.reduce((a, w) => a + w.size * w.apm, 0) * 100) + "%" : "—",
+          dest: (WD.reduce((a, w) => a + w.p, 0) / Math.max(1, WD.length)).toFixed(1) + "%", stars: (WD.reduce((a, w) => a + w.o, 0) / Math.max(1, WD.length)).toFixed(1), perf: WD.filter((w) => w.o === w.size * 3).length };
       document.querySelectorAll(".whf b[data-k]").forEach((b) => { b.textContent = v[b.dataset.k]; });
-      $("wrange").textContent = dfmt(ws[ws.length - 1].end) + " – " + dfmt(ws[0].end);
-      document.querySelector(".rtiles").dataset.n = n;
-      document.querySelectorAll(".rt").forEach((t) => { t.hidden = +t.dataset.w >= n; t.classList.toggle("on", one !== null && +t.dataset.w === one); });
-      Lst.querySelectorAll("details").forEach((dd) => { const i = +dd.dataset.i; dd.hidden = one !== null ? i !== one : (i >= n || (f !== "all" && dd.dataset.r !== f)); if (one !== null) { dd.open = i === one; if (dd.open) loadWar(dd); } });
+      $("wrange").textContent = scope === "a" ? `${dyfmt(ALL.from)} – ${dyfmt(ALL.to)}` : WD.length ? `${dfmt(WD[WD.length - 1].end)} – ${dfmt(WD[0].end)}` : "";
+      $("wgrp").textContent = `${g * GROUP + 1}–${g * GROUP + WD.length} of ${total}`;
+      $("wnew").disabled = g === 0; $("wold").disabled = g >= groups - 1;
+      document.querySelector(".whpg").classList.toggle("single", groups < 2);
+      $("wscope").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.s === scope));
+      $("wscope").querySelector("[data-s=g]").textContent = "These " + WD.length;
+      $("wtl").textContent = scope === "a" ? `Results · wars ${g * GROUP + 1}–${g * GROUP + WD.length}, the numbers above are for all ${total}` : "Results · newest first";
+      document.querySelectorAll("#wtiles .rt").forEach((t) => t.classList.toggle("on", one !== null && +t.dataset.w === one));
+      Lst.querySelectorAll("details").forEach((dd) => { const i = +dd.dataset.i; dd.hidden = one !== null ? i !== one : (f !== "all" && dd.dataset.r !== f); if (one !== null) { dd.open = i === one; if (dd.open) loadWar(dd); } });
       Lst.querySelectorAll(".wmon").forEach((m) => { let x = m.nextElementSibling, any = false; while (x && x.tagName === "DETAILS") { if (!x.hidden) any = true; x = x.nextElementSibling; } m.hidden = !any; });
-      document.querySelectorAll("#wf button").forEach((b) => { b.classList.toggle("on", one === null && b.dataset.f === f); const k = b.dataset.f; b.textContent = { all: "All", w: "Wins", l: "Losses", d: "Draws" }[k] + " " + (k === "all" ? ws.length : cnt(k)); });
-      per.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.n === n));
+      document.querySelectorAll("#wf button").forEach((b) => { b.classList.toggle("on", one === null && b.dataset.f === f); const k = b.dataset.f; b.textContent = { all: "All", w: "Wins", l: "Losses", d: "Draws" }[k] + " " + (k === "all" ? WD.length : cnt(k)); });
       Lst.classList.toggle("one", one !== null);
     }
     async function loadWar(dd) {
-      const x = WD[+dd.dataset.i]; if (!x.arch || dd.dataset.loaded) return; dd.dataset.loaded = "1";
+      const x = WD[+dd.dataset.i]; if (!x || !x.arch || dd.dataset.loaded) return; dd.dataset.loaded = "1";
       const box = dd.querySelector(".att");
       try {
         const r = await L.call("site-data", { action: "war_detail", id: x.id });
@@ -1952,12 +1987,14 @@ window.LIVE = (function () {
         box.innerHTML = rows ? `<table class="tbl"><thead><tr><th>Player</th><th>1st attack</th>${x.apm > 1 ? "<th>2nd attack</th>" : ""}</tr></thead><tbody>${rows}</tbody></table>` : '<p class="note">No attacks saved for this war.</p>';
       } catch (e) { box.innerHTML = `<p class="note">${esc(e.message)}</p>`; delete dd.dataset.loaded; }
     }
-    per.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; n = +b.dataset.n; one = null; refresh(); };
+    $("wnew").onclick = () => { if (g > 0) show(g - 1); };
+    $("wold").onclick = () => { if (g < groups - 1) show(g + 1); };
+    $("wscope").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; scope = b.dataset.s; refresh(); };
     $("wf").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; f = b.dataset.f; one = null; Lst.querySelectorAll("details").forEach((dd) => { dd.open = false; }); refresh(); };
-    document.querySelector(".rtiles").onclick = (e) => { const t = e.target.closest(".rt"); if (!t) return; if (one === +t.dataset.w) { one = null; Lst.querySelectorAll("details").forEach((dd) => { dd.open = false; }); refresh(); return; } one = +t.dataset.w; refresh(); Lst.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    $("wtiles").onclick = (e) => { const t = e.target.closest(".rt"); if (!t) return; if (one === +t.dataset.w) { one = null; Lst.querySelectorAll("details").forEach((dd) => { dd.open = false; }); refresh(); return; } one = +t.dataset.w; refresh(); Lst.scrollIntoView({ behavior: "smooth", block: "start" }); };
     Lst.addEventListener("click", (e) => { const s = e.target.closest("details.so > summary"); if (s && one === null) { e.preventDefault(); s.parentElement.open = !s.parentElement.open; } });
     Lst.addEventListener("toggle", (e) => { if (e.target.open) loadWar(e.target); }, true);
-    refresh();
+    show(0);
   }
 
   // ---------------------------------------------------------------- CWL
@@ -1966,7 +2003,7 @@ window.LIVE = (function () {
       : w.clan_stars === w.opponent_stars && Number(w.clan_destruction) === Number(w.opponent_destruction) ? "d" : "l";
     const mk = (t) => { const d = new Date(t); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); };
     const wars = (ch && ch.wars || []).filter((w) => w.state === "warEnded" && mk(w.start_time) !== skipMonth);
-    const tot = (h && h.wars || []).filter(isSeasonTotal);
+    const tot = (h && (h.cwl_totals || (h.wars || []).filter(isSeasonTotal))) || [];
     if (!wars.length && !tot.length) return "";
     const by = {}; wars.forEach((w) => { (by[mk(w.start_time)] = by[mk(w.start_time)] || []).push(w); });
     tot.forEach((x) => { const k = mk(Date.parse(x.end_at) - 5 * 864e5); by[k] = by[k] || []; });
@@ -2016,7 +2053,7 @@ window.LIVE = (function () {
       drawNow(d); drawMap(d);
       setInterval(async () => { if (document.hidden) return; try { const d2 = await L.call("site-data", { action: "war_now" }); const onMap = !$("p-map").hidden && $("tboard") && document.querySelector(".slot.chg"); drawNow(d2); if (!onMap) drawMap(d2); } catch (e) {} }, 120000);
     } catch (e) { L.notice($("p-now"), e.title || "Could not load", e.message); L.notice($("p-map"), e.title || "Could not load", e.message); }
-    const hp = L.call("site-data", { action: "war_history", limit: 300 });
+    const hp = L.call("site-data", { action: "war_history", offset: 0, limit: 50 });
     hp.then(drawHistory).catch((e) => L.notice($("p-history"), "Could not load", e.message));
     Promise.all([L.call("site-data", { action: "cwl" }), hp.catch(() => null), L.call("site-data", { action: "cwl_history" }).catch(() => null)])
       .then(([c, h, ch]) => drawCwl(c, h, ch)).catch((e) => L.notice($("p-cwl"), "Could not load", e.message));

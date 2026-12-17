@@ -1,6 +1,29 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="robots" content="noindex"><script id="live-pre">window.__DEMO=/[?&]guest=/.test(location.search);(function(){var ok=false;try{ok=!!localStorage.getItem("sb-bqdobvylbmwraumyskwn-auth-token");}catch(e){}if(!ok){document.documentElement.style.visibility="hidden";location.replace("/dashboard.html?next="+encodeURIComponent(location.pathname+location.search+location.hash));}})();window.__LIVE=!window.__DEMO;if(window.__LIVE){window.__MEMBER=false;window.__NOCLAN=false;}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
+<head><meta name="robots" content="noindex"><script id="live-pre">window.__DEMO=/[?&]guest=/.test(location.search);(function(){var ok=false;try{ok=!!localStorage.getItem("sb-bqdobvylbmwraumyskwn-auth-token");}catch(e){}if(!ok){document.documentElement.style.visibility="hidden";location.replace("/dashboard.html?next="+encodeURIComponent(location.pathname+location.search+location.hash));}})();window.__LIVE=!window.__DEMO;if(window.__LIVE){window.__MEMBER=false;window.__NOCLAN=false;}</script><script id="lcache">// Instant pages: what each page last loaded is kept in this browser and shown at once on the next visit,
+// while the newest data loads in the background. If it changed and you have not touched the page yet, the page
+// reloads itself once with the new data (a copy younger than 20 s is used as is, so this never repeats).
+window.LC = (function () {
+  var t0 = Date.now(), touched = false, pend = 0, changed = false, seen = {};
+  ["pointerdown", "keydown", "wheel", "touchmove"].forEach(function (e) { addEventListener(e, function () { if (Date.now() - t0 > 400) touched = true; }, { passive: true, capture: true }); });
+  var READ = /^(war_now|home|war_history|war_detail|cwl|cwl_history|find_labels|battles|overview|player|warlog|me|history|membership)$/;
+  function key(fn, b) { return "lc:" + fn + ":" + JSON.stringify(b); }
+  function get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function put(k, d) { var s; try { s = JSON.stringify({ t: Date.now(), d: d }); } catch (e) { return; } if (s.length > 1500000) return;
+    try { localStorage.setItem(k, s); } catch (e) { try { Object.keys(localStorage).filter(function (x) { return x.indexOf("lc:") === 0; }).forEach(function (x) { localStorage.removeItem(x); }); localStorage.setItem(k, s); } catch (e2) {} } }
+  function same(a, b) { var f = function (k, v) { return k === "fetched_at" ? undefined : v; }; try { return JSON.stringify(a, f) === JSON.stringify(b, f); } catch (e) { return false; } }
+  function done() { if (--pend === 0 && changed && !touched && !document.hidden) location.reload(); }
+  // fetcher() -> data (throws on error). Only the first read of each kind per visit comes from the copy; later ones (auto refresh) go to the server.
+  async function cached(fn, body, fetcher) {
+    if (!body || !READ.test(String(body.action || ""))) return fetcher();
+    var k = key(fn, body), c = get(k), first = !seen[k]; seen[k] = 1;
+    if (first && c && Date.now() - c.t < 20000) return c.d;
+    if (first && c && Date.now() - c.t < 7 * 864e5) { pend++; fetcher().then(function (d) { if (!same(d, c.d)) changed = true; put(k, d); }).catch(function () {}).then(done); return c.d; }
+    var d = await fetcher(); put(k, d); return d;
+  }
+  return { cached: cached };
+})();
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My village · 50 Champs</title>
@@ -1643,9 +1666,10 @@ window.LIVE = (function () {
   async function call(fn, body) {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { location.replace("/dashboard.html?next=" + encodeURIComponent(location.pathname + location.search + location.hash)); throw Object.assign(new Error("Sign in first."), { title: "Sign in first", code: "auth" }); }
-    const { data, error } = await sb.functions.invoke(fn, { body: { clan_id: clanId, ...body } });
-    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.message || m; } catch (e) {} throw Object.assign(new Error(m), { title: "Could not load" }); }
-    return data;
+    const net = async () => { const { data, error } = await sb.functions.invoke(fn, { body: { clan_id: clanId, ...body } });
+      if (error) { let m = error.message; try { const j = await error.context.json(); m = j.message || m; } catch (e) {} throw Object.assign(new Error(m), { title: "Could not load" }); }
+      return data; };
+    return window.LC ? window.LC.cached(fn, { clan_id: clanId, ...body }, net) : net();
   }
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const apiTime = (t) => t ? Date.parse(String(t).replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/, "$1-$2-$3T$4:$5:$6")) : NaN;

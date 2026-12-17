@@ -983,7 +983,7 @@ segs();
   function label(p, k, n) {
     if (k > 0) { const mains = basesOf(n).filter((x) => q(x)[0] === n).length; return "backup " + k + (mains >= LEFT[n] ? " · only if an attack is left" : ""); }
     const st = GOTS[p] || 0;
-    if (st > 0) return "cleanup · " + st + "★ so far";
+    if (st > 0) return "cleanup";
     const own = basesOf(n), idx = own.filter((x) => q(x)[0] === n).indexOf(p); return "attack " + (idx + 1 + (2 - LEFT[n]));
   }
   function draw() {

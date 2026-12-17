@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="robots" content="noindex"><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
+<head><meta name="robots" content="noindex"><script id="live-pre">window.__DEMO=/[?&](guest|demo)=/.test(location.search);window.__LIVE=!window.__DEMO;if(window.__LIVE){window.__MEMBER=false;window.__NOCLAN=false;}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>50 Champs — Home concept</title>
@@ -484,7 +484,7 @@ body.n3 #move > .act{margin-bottom:16px!important}
 body.n3 #donL li:nth-child(4),body.n3 #donL li:nth-child(5){display:none}
 body.n3 #todoSec,body.n3 #feedSec{display:flex;flex-direction:column}
 body.n3 #soonL .ev:nth-child(n+4){display:none}body.n3 .feed li{padding:9px 0!important}body.n3 .feed{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(3,1fr);grid-template-columns:1fr 1fr;column-gap:28px;flex:1;align-content:stretch}body.n3 .feed li{align-self:center}body.n3 .feed::before{display:none}body.n3 .feed li{break-inside:avoid}
-</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style></head>
+</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html.is-live .demo{display:none!important}html.is-live:not(.live-ready) #cols{visibility:hidden}</style></head>
 <body>
 <div class="demo">Concept demo, test data
   <select id="phase" aria-label="Situation"><option value="battle">Battle day</option><option value="last">Last hour</option><option value="prep">Preparation</option><option value="ended">War just ended</option><option value="none">No war</option><option value="noclan">Player without a clan</option><option value="guest">Not signed in</option></select>
@@ -1331,6 +1331,198 @@ document.getElementById("elx-scrim").onclick = close;
   const sel = document.getElementById("drole"); sel.value = r;
   sel.onchange = () => { save(sel.value); if (window.__FIX) { location.reload(); return; } paint(sel.value); };
   paint(r);
+})();
+</script><script id="live-core">// 50 Champs live data: shared by the new pages. Demo data only with ?demo=1.
+window.LIVE = (function () {
+  if (!window.__LIVE || !window.supabase) return null;
+  const sb = window.supabase.createClient("https://bqdobvylbmwraumyskwn.supabase.co", "sb_publishable_GoaH3fiWP8c-SxbFTOntEQ_QFEime5B",
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  let clanId = "";
+  try { clanId = new URLSearchParams(location.search).get("clan") || JSON.parse(localStorage.getItem("ccc:connected-clan") || "null")?.id || ""; } catch (e) {}
+  async function call(fn, body) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw Object.assign(new Error("Sign in on 50champs.com first."), { title: "Sign in first", code: "auth" });
+    const { data, error } = await sb.functions.invoke(fn, { body: { clan_id: clanId, ...body } });
+    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.message || m; } catch (e) {} throw Object.assign(new Error(m), { title: "Could not load" }); }
+    return data;
+  }
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const apiTime = (t) => t ? Date.parse(String(t).replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/, "$1-$2-$3T$4:$5:$6")) : NaN;
+  const left = (ms) => { if (!(ms > 0)) return "0 m"; const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3); return h ? `${h} h ${m} m` : `${m} m`; };
+  const ago = (ms) => { const m = Math.max(1, Math.round(ms / 60e3)); return m < 60 ? m + " m" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d"; };
+  const stars = (n) => `<span class="stars" aria-label="${n} stars">${"<i>★</i>".repeat(n)}${"★".repeat(3 - n)}</span>`;
+  const fmt = (n) => Number(n || 0).toLocaleString("en-US");
+  function notice(where, title, text) { if (where) where.innerHTML = `<section class="card box"><h3>${esc(title)}</h3><p class="note">${esc(text)}</p></section>`; }
+  // the signed-in account instead of the demo player
+  (async () => { try {
+    const { data } = await sb.rpc("auth_account_state"); const row = Array.isArray(data) ? data[0] : data; const name = row && row.username; if (!name) return;
+    document.querySelectorAll(".acct .an b").forEach((x) => { x.textContent = name; });
+    document.querySelectorAll('nav.tabs a[href="me.html"]').forEach((a) => { const n = [...a.childNodes].reverse().find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) n.textContent = name; });
+  } catch (e) {} })();
+  document.documentElement.classList.add("is-live");
+  return { sb, clanId, call, esc, apiTime, left, ago, stars, fmt, notice };
+})();
+</script><script id="live-page">// Home on real data: war strip, next move, what needs a decision, feed, coming up, clan, top donors.
+(function () {
+  const L = window.LIVE; if (!L) return;
+  const { esc, apiTime, left, ago, fmt } = L;
+  let H = null, O = null, X = null, NAME = "";
+  const RL = { win: "Won", lose: "Lost", tie: "Draw" };
+  const roleName = (r) => ({ leader: "Leader", coLeader: "Co-Leader", admin: "Elder", member: "Member" })[r] || r || "";
+  const mine = () => (O?.members || []).find((m) => (X?.my_tags || []).includes(m.tag));
+
+  function derive() {
+    const w = H?.war; let ph = "none";
+    if (w && w.state === "inWar") ph = apiTime(w.end) - Date.now() < 3600e3 ? "last" : "battle";
+    else if (w && w.state === "preparation") ph = "prep";
+    else if (w && w.state === "warEnded") ph = "ended";
+    else if (H?.wars?.[0] && Date.now() - Date.parse(H.wars[0].end_at) < 24 * 3600e3) ph = "ended";
+    phase = ph; role = X?.me?.role === "leadership" ? "lead" : "member"; guest = false;
+  }
+
+  window.who = function () {
+    $("who").innerHTML = `<span class="logo">50</span><b>50 Champs</b>`;
+    const m = mine();
+    $("acct").classList.remove("in");
+    $("acct").innerHTML = `${m ? img("th" + m.th, 26, "ath") : img("th16", 26, "ath")}<span class="an"><b>${esc(NAME || m?.name || "Me")}</b><small>${role === "lead" ? "Leadership" : "Member"}</small></span>`;
+  };
+
+  window.war = function () {
+    const el = $("war"), w = H?.war;
+    const strip = (cls, ph, mid, tm, href) => `<a class="wstrip ${cls}" href="${href}"><span class="wsc num">${mid}</span><span class="wvs">vs ${esc(w?.opp?.name || "")}<small>${ph}</small></span><span class="wtm num">${tm}</span><svg class="wgo" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
+    const sc = (u, t) => `<b>${u}</b><i>:</i><b>${t}</b>`;
+    endsAt = 0; el.classList.toggle("slim", phase !== "none");
+    if (w && (phase === "battle" || phase === "last")) {
+      endsAt = apiTime(w.end);
+      el.innerHTML = strip(phase === "last" ? "hot" : "live", (w.cwl ? "CWL · " : "") + (phase === "last" ? "Last hour" : "Battle day"), sc(w.clan.stars || 0, w.opp.stars || 0), `<span id="clk">${clock(endsAt - Date.now())}</span>`, "war.html#now");
+    } else if (w && phase === "prep") {
+      endsAt = apiTime(w.start);
+      el.innerHTML = strip("", (w.cwl ? "CWL · " : "") + "Preparation · battle in", `<b>${w.size}</b><i>v</i><b>${w.size}</b>`, `<span id="clk">${clock(endsAt - Date.now())}</span>`, "war.html#map");
+    } else if (phase === "ended") {
+      const x = H.wars[0], won = x && x.result === "win";
+      el.innerHTML = `<a class="wstrip ${won ? "won" : ""}" href="war.html#history"><span class="wsc num"><b>${x?.clan_stars ?? 0}</b><i>:</i><b>${x?.opponent_stars ?? 0}</b></span><span class="wvs">vs ${esc(x?.opponent_name || "")}<small>${RL[x?.result] || "Ended"} · ${ago(Date.now() - Date.parse(x?.end_at))} ago</small></span><span class="wtm num"></span><svg class="wgo" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
+    } else {
+      const last = (H?.wars || []).slice(0, 10), c = (r) => last.filter((x) => x.result === r).length;
+      el.innerHTML = `<div class="hd"><span class="ph">No war</span><span class="tm num"></span></div><div class="calm"><span class="badge"><img src="${esc(O?.clan?.badge || "")}" alt="" width="58" height="56" style="width:58px;height:56px;object-fit:contain"></span><span><b>Not in a war right now</b><small>Last ${last.length} wars: ${c("win")} won, ${c("lose")} lost, ${c("tie")} draw.</small></span></div>`;
+    }
+  };
+
+  window.move = function () {
+    const m = $("move"); { const w = $("war"); if (w && w.parentElement === m) $("band").appendChild(w); }
+    const w = H?.war, me = mine();
+    const lead = (H?.war?.left || []).length;
+    if (w && (phase === "battle" || phase === "last")) {
+      const myLeft = me ? (w.left || []).find((x) => x.tag === me.tag) : null;
+      const diff = (w.clan.stars || 0) - (w.opp.stars || 0);
+      m.innerHTML = myLeft
+        ? `<div class="tgt"><h1>You have ${myLeft.left} attack${myLeft.left > 1 ? "s" : ""} left</h1></div><p>${diff >= 0 ? `We lead ${w.clan.stars} to ${w.opp.stars}.` : `We are behind ${w.clan.stars} to ${w.opp.stars}.`} <strong>${left(apiTime(w.end) - Date.now())} left.</strong></p><div class="act"><a class="go" href="war.html#map">Open on the map</a></div>`
+        : `<div class="tgt"><h1>${diff > 0 ? "We lead" : diff < 0 ? "We are behind" : "It's even"} <em>${w.clan.stars} : ${w.opp.stars}</em></h1></div><p>${lead ? `<strong>${lead} player${lead > 1 ? "s" : ""} still to attack.</strong> ` : "Everyone has attacked. "}${left(apiTime(w.end) - Date.now())} left in the war.</p><div class="act"><a class="go" href="war.html#now">Open the war</a></div>`;
+    } else if (w && phase === "prep") {
+      m.innerHTML = `<div class="tgt"><h1>War against <em>${esc(w.opp.name)}</em></h1></div><p>${w.size} v ${w.size}. <strong>Battle starts in ${left(apiTime(w.start) - Date.now())}.</strong> ${role === "lead" ? "Set the targets before it starts." : "Check your target on the map."}</p><div class="act"><a class="go" href="war.html#map">${role === "lead" ? "Plan targets" : "Open the map"}</a></div>`;
+    } else if (phase === "ended" && H?.wars?.[0]) {
+      const x = H.wars[0];
+      m.innerHTML = `<div class="tgt">${img(x.result === "win" ? "trophy" : "sword", 56)}<h1>${x.result === "win" ? "We won" : x.result === "lose" ? "We lost" : "Draw"} ${x.clan_stars} to ${x.opponent_stars}</h1></div><p>Against ${esc(x.opponent_name)}, ${Number(x.clan_destruction || 0).toFixed(1)}% destruction.</p><div class="act"><a class="go ghost" href="war.html#history">See the war</a></div>`;
+    } else {
+      const r = H?.raid;
+      m.innerHTML = `<div class="tgt">${img("cc", 56)}<h1>A quiet day</h1></div><p>No war right now.${r ? ` Last Raid Weekend brought <strong>${fmt(r.loot)} Capital Gold</strong> in ${r.raids} raids.` : ""}</p><div class="act"><a class="go ghost" href="clan.html">Open the clan</a></div>`;
+    }
+  };
+
+  window.feed = function () {
+    const it = [];
+    (H?.events || []).forEach((e) => it.push([Date.parse(e.at), e.type === "joined" || e.type === "rejoined" ? "people" : "people",
+      `${esc(e.name || "A player")} ${e.type === "joined" ? "joined" : e.type === "rejoined" ? "came back" : e.type === "kicked" ? "was kicked" : "left the clan"}`, ""]));
+    (H?.wars || []).slice(0, 3).forEach((x) => it.push([Date.parse(x.end_at), x.result === "win" ? "trophy" : "sword", `${RL[x.result] || "War ended"} ${x.clan_stars} to ${x.opponent_stars}`, `against ${esc(x.opponent_name)}`]));
+    if (H?.raid && H.raid.state === "ended") it.push([apiTime(H.raid.end), "raid", `Raid Weekend: ${fmt(H.raid.loot)} Capital Gold`, `${H.raid.raids} raids · ${H.raid.districts} districts`]);
+    it.sort((a, b) => b[0] - a[0]);
+    const now = Date.now();
+    $("feed").innerHTML = it.slice(0, 7).map(([t, ic, x, s]) => `<li><time>${ago(now - t)}</time><span class="fi">${img(ic, 24)}</span><span class="t">${x}${s ? `<small>${s}</small>` : ""}</span></li>`).join("") || `<li><span class="t">Nothing new yet.</span></li>`;
+    const h = document.querySelector("#awayH small"); if (h) h.textContent = "latest";
+  };
+
+  window.todo = function () {
+    const on = role === "lead"; $("clanDot").hidden = !on; if (!on) return;
+    const R = [], w = H?.war;
+    if (w && w.state === "inWar" && (w.left || []).length) {
+      const n = w.left.length, names = w.left.slice(0, 3).map((x) => esc(x.name)).join(", ") + (n > 3 ? ` and ${n - 3} more` : "");
+      R.push([`${n} player${n > 1 ? "s" : ""} haven't finished attacking`, `${names} · ${left(apiTime(w.end) - Date.now())} left`, "Remind", phase === "last" ? "hot" : "", "broken", "remind"]);
+    }
+    if (X?.history_pending) R.push([`${X.history_pending} departure${X.history_pending > 1 ? "s" : ""} without a reason`, "Last 30 days · only leadership sees this", "Add reason", "", "people", "reasons"]);
+    $("todoN").textContent = R.length ? `${R.length} item${R.length > 1 ? "s" : ""}` : "";
+    $("todo").innerHTML = R.length ? R.map(([b, s, a, hot, ic, act]) => `<div class="row ${hot}">${img(ic, 32, "ti")}<span><b>${b}</b>${s ? `<small>${s}</small>` : ""}</span><button class="sm" type="button" data-act="${act}">${a}</button></div>`).join("") : `<p class="soon-empty">Nothing waits for a decision.</p>`;
+  };
+
+  const _events = window.events;
+  window.events = function (now) {
+    const out = _events(now), r = H?.raid, lg = O?.clan?.war?.league, cap = O?.clan?.capital;
+    out.forEach((e) => {
+      if (e.k === "raid") e.s = e.live ? (r && r.state === "ongoing" ? `${fmt(r.loot)} Capital Gold so far · ${r.raids} raids` : `Capital Hall ${cap?.hall || ""}`.trim()) : "Friday to Monday";
+      if (e.k === "games") { e.s = e.live ? "Up to 4,000 points each" : "Up to 4,000 points each"; delete e.pct; }
+      if (e.k === "cwl") e.s = lg ? lg : "Clan War League";
+    });
+    return out;
+  };
+
+  window.you = function () {
+    const m = mine(); if (!m) return;
+    $("youH").firstChild.textContent = "Your season ";
+    const fc = (l, ic, v, note) => `<div title="${note}"><b class="num">${img(ic, 20, "mi")}${v}</b><small>${l}</small></div>`;
+    const rank = [...O.members].sort((a, b) => b.donations - a.donations).findIndex((x) => x.tag === m.tag) + 1;
+    $("youS").className = "hfacts f4";
+    $("youS").innerHTML = fc("War stars", "star", fmt(m.warStars), "All time") + fc("Donated", "troop", fmt(m.donations), `#${rank} of ${O.members.length} in the clan`) + fc("Trophies", "season", fmt(m.trophies), "") + fc("Town Hall", "th" + m.th, m.th, "");
+  };
+
+  window.donors = function () {
+    const ms = [...(O?.members || [])].sort((a, b) => b.donations - a.donations), me = mine();
+    const rc = (r) => ({ leader: "leader", coLeader: "co", admin: "elder" })[r] || "";
+    const li = (i, m, isMe) => `<li${isMe ? ' class="me"' : ""}><span class="r num">${i}</span><span class="n"><b>${esc(m.name)}</b><small class="hrole ${rc(m.role)}">${roleName(m.role)}</small></span><span class="v num">${fmt(m.donations)}</span></li>`;
+    const top = ms.slice(0, 5), myI = me ? ms.findIndex((x) => x.tag === me.tag) : -1;
+    $("donL").innerHTML = top.map((m, i) => li(i + 1, m, me && m.tag === me.tag)).join("") + (myI >= 5 ? li(myI + 1, me, true) : "");
+    const h = document.querySelector("#donH small"); if (h) h.textContent = new Date().toLocaleDateString("en-US", { month: "long" });
+  };
+
+  window.clanC = function () {
+    const c = O?.clan; if (!c) return;
+    $("clanHd").innerHTML = `<span class="badge"><img src="${esc(c.badge)}" alt="" width="58" height="56" style="width:58px;height:56px;object-fit:contain"><span class="lvl num">${c.level}</span></span><span class="ci"><b>${esc(c.name)}</b><small>Level ${c.level} · <span class="num">${(O.members || []).length}/50</span> members</small></span>`;
+    const W = c.war?.wins || 0, D = c.war?.ties || 0, Ls = c.war?.losses || 0, T = Math.max(1, W + D + Ls);
+    $("clanS").className = "hclan";
+    $("clanS").innerHTML = `<div class="hfacts"><div><b class="num">${fmt(c.points)}</b><small>Clan points</small></div><div><b class="num">${c.war?.logPublic === false ? "—" : Math.round(W / T * 100) + "%"}</b><small>Wars won</small></div><div><b class="num">${c.war?.streak ?? 0}</b><small>Win streak</small></div></div>
+      ${c.war?.logPublic === false ? "" : `<div class="wdl" aria-label="${W} won, ${D} draws, ${Ls} lost"><i class="w" style="flex:${W}"></i><i class="d" style="flex:${D}"></i><i class="l" style="flex:${Ls}"></i></div>`}
+      <div class="hfacts hplain">${c.war?.league ? `<div><b>${img("cwl", 20)}${esc(c.war.league)}</b></div>` : ""}${c.capital?.hall ? `<div><b>${img("raid", 20)}Capital Hall ${c.capital.hall}</b></div>` : ""}</div>`;
+  };
+  window.vil = function () {};
+  const _present = window.present;
+  window.present = function (id) {
+    if (id === "you") return !!mine();
+    if (id === "vil") return false;
+    if (id === "todoSec") return role === "lead";
+    return _present(id);
+  };
+
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("#todo button[data-act]"); if (!b) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (b.dataset.act === "reasons") { location.href = "clan.html#history"; return; }
+    if (b.dataset.act === "remind") {
+      b.disabled = true; b.textContent = "Sending…";
+      try { const x = await L.sb.functions.invoke("war-stats", { body: { clan_id: L.clanId } }); if (x.error) throw x.error; const d = x.data || {};
+        b.textContent = d.reached ? `Sent to ${d.reached}` : "No one to notify"; b.classList.add("done"); }
+      catch (err) { b.disabled = false; b.textContent = "Remind"; toast("Could not send the reminder"); }
+    }
+  }, true);
+
+  (async () => {
+    if (!L.clanId) { document.documentElement.classList.add("live-ready"); $("move").innerHTML = `<div class="tgt"><h1>No clan selected</h1></div><p>Open your clan on the dashboard once, then come back.</p>`; return; }
+    try {
+      const [h, o, x, acc] = await Promise.all([
+        L.call("site-data", { action: "home" }), L.call("clan-page", { action: "overview" }), L.call("clan-extra", { action: "me" }).catch(() => null),
+        L.sb.rpc("auth_account_state").then((r) => r.data).catch(() => null)]);
+      H = h; O = o; X = x; const row = Array.isArray(acc) ? acc[0] : acc; NAME = row?.username || "";
+      if (X && X.my_tags) X.my_tags = [...new Set([...(X.my_tags || []), ...(O.my_tags || [])])];
+      derive(); render(); document.documentElement.classList.add("live-ready");
+      setInterval(async () => { if (document.hidden) return; try { H = await L.call("site-data", { action: "home" }); derive(); render(); } catch (e) {} }, 120000);
+    } catch (e) { document.documentElement.classList.add("live-ready"); $("move").innerHTML = `<div class="tgt"><h1>${esc(e.title || "Could not load")}</h1></div><p>${esc(e.message)}</p>`; }
+  })();
 })();
 </script></body>
 </html>

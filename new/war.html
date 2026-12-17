@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="robots" content="noindex"><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
+<head><meta name="robots" content="noindex"><script id="live-pre">window.__DEMO=/[?&](guest|demo)=/.test(location.search);window.__LIVE=!window.__DEMO;if(window.__LIVE){window.__MEMBER=false;window.__NOCLAN=false;}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>War · 50 Champs</title>
@@ -779,7 +779,7 @@ body.n3 #lineup { display: flex; flex-direction: column; } body.n3 #lineup .luf 
 .lineup .luh { grid-template-columns: 1fr auto 1fr !important; }
 .lineup .lb { height: 5px !important; border-radius: 3px !important; } .lineup .lb i { border-radius: 3px !important; }
 .lineup .lth img { width: 30px !important; height: 30px !important; }
-</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style></head>
+</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html.is-live .demo{display:none!important}html.is-live:not(.live-ready) #cols{visibility:hidden}</style></head>
 <body>
 <div class="demo">Concept demo, test data</div>
 <div class="wrap">
@@ -1619,6 +1619,361 @@ document.getElementById("elx-scrim").onclick = close;
   const sel = document.getElementById("drole"); sel.value = r;
   sel.onchange = () => { save(sel.value); if (window.__FIX) { location.reload(); return; } paint(sel.value); };
   paint(r);
+})();
+</script><script id="live-core">// 50 Champs live data: shared by the new pages. Demo data only with ?demo=1.
+window.LIVE = (function () {
+  if (!window.__LIVE || !window.supabase) return null;
+  const sb = window.supabase.createClient("https://bqdobvylbmwraumyskwn.supabase.co", "sb_publishable_GoaH3fiWP8c-SxbFTOntEQ_QFEime5B",
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  let clanId = "";
+  try { clanId = new URLSearchParams(location.search).get("clan") || JSON.parse(localStorage.getItem("ccc:connected-clan") || "null")?.id || ""; } catch (e) {}
+  async function call(fn, body) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw Object.assign(new Error("Sign in on 50champs.com first."), { title: "Sign in first", code: "auth" });
+    const { data, error } = await sb.functions.invoke(fn, { body: { clan_id: clanId, ...body } });
+    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.message || m; } catch (e) {} throw Object.assign(new Error(m), { title: "Could not load" }); }
+    return data;
+  }
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const apiTime = (t) => t ? Date.parse(String(t).replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/, "$1-$2-$3T$4:$5:$6")) : NaN;
+  const left = (ms) => { if (!(ms > 0)) return "0 m"; const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3); return h ? `${h} h ${m} m` : `${m} m`; };
+  const ago = (ms) => { const m = Math.max(1, Math.round(ms / 60e3)); return m < 60 ? m + " m" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d"; };
+  const stars = (n) => `<span class="stars" aria-label="${n} stars">${"<i>★</i>".repeat(n)}${"★".repeat(3 - n)}</span>`;
+  const fmt = (n) => Number(n || 0).toLocaleString("en-US");
+  function notice(where, title, text) { if (where) where.innerHTML = `<section class="card box"><h3>${esc(title)}</h3><p class="note">${esc(text)}</p></section>`; }
+  // the signed-in account instead of the demo player
+  (async () => { try {
+    const { data } = await sb.rpc("auth_account_state"); const row = Array.isArray(data) ? data[0] : data; const name = row && row.username; if (!name) return;
+    document.querySelectorAll(".acct .an b").forEach((x) => { x.textContent = name; });
+    document.querySelectorAll('nav.tabs a[href="me.html"]').forEach((a) => { const n = [...a.childNodes].reverse().find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) n.textContent = name; });
+  } catch (e) {} })();
+  document.documentElement.classList.add("is-live");
+  return { sb, clanId, call, esc, apiTime, left, ago, stars, fmt, notice };
+})();
+</script><script id="live-page">// War page on real data: Now, Map (targets), History, CWL. Reads site-data, saves targets to the shared war plan.
+(function () {
+  const L = window.LIVE; if (!L) return;
+  const { esc, apiTime, left, ago, stars, fmt } = L;
+  const $ = (id) => document.getElementById(id);
+  const THC = (t) => `<span class="thi th${t}" title="TH${t}"></span>`;
+  const sub = document.querySelector(".pgh small");
+  let ME = { leadership: false, my_tags: [] }, NOW = null;
+
+  // ---------------------------------------------------------------- Now
+  function warModel(d) {
+    const w = d.war; if (!w) return null;
+    const ours = [...(w.clan?.members || [])].sort((a, b) => a.mapPosition - b.mapPosition);
+    const them = [...(w.opponent?.members || [])].sort((a, b) => a.mapPosition - b.mapPosition);
+    const posUs = new Map(ours.map((m, i) => [m.tag, i + 1])), posThem = new Map(them.map((m, i) => [m.tag, i + 1]));
+    const apm = w.attacksPerMember || (d.cwl ? 1 : 2);
+    const attacks = ours.flatMap((m) => (m.attacks || []).map((a) => ({ ...a, name: m.name, th: m.townhallLevel, pos: posThem.get(a.defenderTag) || 0 })))
+      .sort((a, b) => b.order - a.order);
+    const best = new Map(); // their base -> best attack of ours
+    [...attacks].sort((a, b) => a.order - b.order).forEach((a) => { const b = best.get(a.defenderTag); if (!b || a.stars > b.stars || (a.stars === b.stars && a.destructionPercentage > b.destructionPercentage)) best.set(a.defenderTag, a); });
+    const asg = {}; // base number -> member tag
+    (d.targets?.assignments || []).forEach((x) => { const t = String(x.memberId || "").replace(/^tag:/, ""); if (t && x.targetNumber) asg[x.targetNumber] = t; });
+    return { w, ours, them, posUs, posThem, apm, attacks, best, asg, cwl: d.cwl,
+      start: apiTime(w.startTime), end: apiTime(w.endTime), size: w.teamSize || ours.length };
+  }
+  function dif(attTh, defTh) {
+    const g = defTh - attTh, n = Math.max(1, Math.min(5, Math.round(3 + 1.5 * g)));
+    const why = g ? `TH ${g > 0 ? "+" : "−"}${Math.abs(g)}` : "same TH";
+    return `<button type="button" class="dbtn" data-w="Difficulty ${n}/5 · ${why}" aria-label="Difficulty ${n} of 5"><span class="dbar l${n}">${[0, 1, 2, 3, 4].map((k) => `<i class="${k < n ? "on" : ""}"></i>`).join("")}</span></button>`;
+  }
+  function drawNow(d) {
+    const pane = $("p-now");
+    const M = warModel(d); NOW = M;
+    if (!M) {
+      if (sub) sub.textContent = d.private ? "War log is private" : "Not in a war";
+      pane.innerHTML = `<div class="cols"><div class="stackv"><section class="card box"><h3>No war right now</h3><p class="note">${d.private ? "The clan war log is private, so the current war can't be read. Make it public in the game to see wars here." : "The next war shows here as soon as the clan starts searching."}</p>
+        <p class="note" style="margin-top:10px"><button class="btn" onclick="document.querySelector('[data-p=history]').click()">War history</button></p></section></div></div>`;
+      return;
+    }
+    const { w, ours, them, apm, attacks, asg } = M, prep = w.state === "preparation", ended = w.state === "warEnded";
+    const target = prep ? M.start : M.end, phase = prep ? "Preparation" : ended ? "War ended" : "Battle day";
+    if (sub) sub.textContent = `${M.cwl ? "CWL · " : ""}${phase}${ended ? "" : " · " + (prep ? "starts in " : "ends in ") + left(target - Date.now())}`;
+    const badge = (c) => `<span class="badge"><img src="${esc(c.badgeUrls?.medium || c.badgeUrls?.small || "")}" alt="" width="58" height="56" style="width:58px;height:56px;object-fit:contain"><span class="lvl num">${c.clanLevel || ""}</span></span>`;
+    const pct = (x) => (Math.round((x || 0) * 10) / 10).toFixed(1) + "%";
+    const card = `<section class="card war" id="war" aria-label="War"><div class="hd${prep || ended ? "" : " live"}"><span class="ph">${phase}</span>${ended ? "" : `<span class="tm num"><small>${prep ? "starts in" : "ends in"}</small><span id="clk"></span></span>`}</div>
+      <div class="board">${badge(w.clan)}<div class="mid"><div class="score num"><b>${w.clan.stars || 0}</b><i>:</i><b>${w.opponent.stars || 0}</b></div><div class="pcs num"><span>${pct(w.clan.destructionPercentage)}</span><span>${pct(w.opponent.destructionPercentage)}</span></div></div>${badge(w.opponent)}
+      <span class="nm">${esc(w.clan.name)}</span><span></span><span class="nm">${esc(w.opponent.name)}</span></div></section>`;
+    // my target(s)
+    const mine = ours.filter((m) => ME.my_tags.includes(m.tag));
+    let yours = "";
+    if (mine.length) {
+      const rows = mine.flatMap((m) => Object.keys(asg).filter((p) => asg[p] === m.tag).map((p) => {
+        const t = them[p - 1]; if (!t) return "";
+        const b = M.best.get(t.tag), used = (m.attacks || []).length;
+        return `<div class="rw"><span class="pos them">${p}</span><span class="tx"><b>${esc(t.name)} · TH${t.townhallLevel}</b><small>${b ? `${b.name} took ${b.stars}★` : "Not attacked yet"} · ${apm - used} attack${apm - used === 1 ? "" : "s"} left</small></span></div>`;
+      })).join("");
+      yours = `<section class="card box"><h3>Your target</h3>${rows || `<p class="note">No target set for you yet.</p>`}
+        <p class="note" style="margin-top:10px"><a class="btn pri" href="#map" onclick="document.querySelector('[data-p=map]').click();return false">Open on the map</a></p></section>`;
+    }
+    // lineup by Town Hall
+    const cu = {}, ct = {}; ours.forEach((m) => { cu[m.townhallLevel] = (cu[m.townhallLevel] || 0) + 1; }); them.forEach((m) => { ct[m.townhallLevel] = (ct[m.townhallLevel] || 0) + 1; });
+    const lv = [...new Set([...Object.keys(cu), ...Object.keys(ct)].map(Number))].sort((a, b) => b - a), mx = Math.max(1, ...Object.values(cu), ...Object.values(ct));
+    const avg = (xs) => (xs.reduce((s, m) => s + m.townhallLevel, 0) / Math.max(1, xs.length)).toFixed(1);
+    const top5 = (xs) => (xs.map((m) => m.townhallLevel).sort((a, b) => b - a).slice(0, 5).reduce((s, x) => s + x, 0) / Math.min(5, Math.max(1, xs.length))).toFixed(1);
+    const lineup = `<section class="card box lineup" id="lineup"><h3>Lineup <small>${M.size} v ${M.size}</small></h3><div class="luh"><b>${esc(w.clan.name)}</b><span>Town Hall</span><b>${esc(w.opponent.name)}</b></div>` +
+      lv.map((t) => { const a = cu[t] || 0, b = ct[t] || 0; return `<div class="lu${a > b ? " more" : b > a ? " less" : ""}"><span class="lc num${a ? "" : " z"}">${a}</span><span class="lb l"><i style="width:${a / mx * 100}%"></i></span><span class="lth">${THC(t)}</span><span class="lb r"><i style="width:${b / mx * 100}%"></i></span><span class="lc num${b ? "" : " z"}">${b}</span></div>`; }).join("") +
+      `<div class="luf"><div><b class="num">${avg(ours)}</b><small>avg TH</small><b class="num">${avg(them)}</b></div><div><b class="num">${top5(ours)}</b><small>top 5 avg</small><b class="num">${top5(them)}</b></div></div></section>`;
+    // latest attacks
+    const total = ours.length * apm, now = Date.now();
+    const kind = (a) => { const p = M.posThem.get(a.defenderTag); return asg[p] === a.attackerTag ? "assigned" : ""; };
+    const latest = attacks.slice(0, 6).map((a) => { const t = them[a.pos - 1] || {}; const when = M.start + (a.duration ? 0 : 0);
+      return `<div class="rw"><span class="pos">${a.pos}</span><span class="tx"><b>${esc(a.name)} → #${a.pos} ${esc(t.name || "")}</b><small>${a.destructionPercentage}%${kind(a) ? " · assigned" : ""}</small></span>${dif(a.th, t.townhallLevel || a.th)}${stars(a.stars)}</div>`; }).join("") + '<div class="dwhy" hidden></div>';
+    // attacks left
+    const leftP = ours.filter((m) => (m.attacks || []).length < apm);
+    const leftN = leftP.reduce((s, m) => s + apm - (m.attacks || []).length, 0);
+    const leftH = leftP.map((m) => { const n = apm - (m.attacks || []).length, tg = Object.keys(asg).filter((p) => asg[p] === m.tag).map((p) => "#" + p + " " + esc(them[p - 1]?.name || "")).join(", ");
+      return `<div class="rw"><span class="tx"><b>${esc(m.name)}${ME.my_tags.includes(m.tag) ? " (you)" : ""}</b><small>${n} attack${n > 1 ? "s" : ""} left${tg ? " · target " + tg : ""}</small></span></div>`; }).join("");
+    pane.innerHTML = `<div class="cols"><div class="stackv">${card}${yours}${lineup}
+      ${prep ? "" : `<section class="card box"><h3>Latest attacks <small>${attacks.length} of ${total}</small></h3><div class="rows">${latest || '<p class="note">No attacks yet.</p>'}</div></section>`}
+      </div><div class="stackv">${prep || ended ? "" : `<section class="card box"><h3>Attacks left <small>${leftN} attacks · ${leftP.length} players</small></h3><div class="rows">${leftH || '<p class="note">Everyone has attacked.</p>'}</div>
+      ${ME.leadership && leftP.length ? `<p class="note" style="margin-top:10px"><button class="btn" id="remindAll">Remind everyone</button></p>` : ""}</section>`}</div></div>`;
+    const tick = () => { const c = $("clk"); if (!c) return; const ms = Math.max(0, target - Date.now()); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3); c.textContent = `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`; };
+    tick(); clearInterval(drawNow.t); drawNow.t = setInterval(tick, 1000);
+    const r = $("remindAll"); if (r) r.onclick = async () => {
+      r.disabled = true; r.textContent = "Sending…";
+      try { const x = await L.sb.functions.invoke("war-stats", { body: { clan_id: L.clanId } }); if (x.error) throw x.error; const d2 = x.data || {};
+        r.textContent = d2.reached ? `Sent to ${d2.reached} of ${d2.players}` : `No one to notify (${d2.players || 0} without notifications)`; }
+      catch (e) { r.disabled = false; r.textContent = "Remind everyone"; toast("Could not send the reminder"); }
+    };
+  }
+
+  // ---------------------------------------------------------------- Map: target board
+  function drawMap(d) {
+    const pane = $("p-map"), M = NOW;
+    if (!M || M.w.state === "warEnded") { pane.innerHTML = `<section class="card box"><h3>Targets</h3><p class="note">Targets can be set during preparation and battle day. There is no war right now.</p></section>`; return; }
+    const { ours, them, apm, asg } = M;
+    const used = new Map(ours.map((m) => [m.tag, (m.attacks || []).length]));
+    const LEFT = Object.fromEntries(ours.map((m) => [m.tag, Math.max(0, apm - used.get(m.tag))]));
+    const NAME = Object.fromEntries(ours.map((m) => [m.tag, m.name])), TH = Object.fromEntries(ours.map((m) => [m.tag, m.townhallLevel]));
+    const rows = them.map((t, i) => {
+      const p = i + 1, b = M.best.get(t.tag), st = b ? b.stars : 0, state = st === 3 ? "done" : st ? "part" : "open";
+      const slot = state === "done" ? '<div class="slot lock"><span>3★ done</span></div>' : `<div class="slot" data-p="${p}" data-th="${t.townhallLevel}"><span class="ph">Drop a player</span></div>`;
+      return `<div class="trow ${state}" data-p="${p}"><span class="tpos num">${p}</span>${THC(t.townhallLevel)}<span class="tnm"><b>${esc(t.name)}</b><small>${b ? `${esc(b.name)} took ${st}★` : "not attacked yet"}</small></span><span class="tth num">TH${t.townhallLevel}</span><span class="tst">${[0, 1, 2].map((k) => k < st ? '<i class="on">★</i>' : "<i>★</i>").join("")}</span>${slot}</div>`;
+    }).join("");
+    const pool = [...ours].sort((a, b) => b.townhallLevel - a.townhallLevel || a.name.localeCompare(b.name))
+      .map((m) => `<button type="button" class="pchip" data-n="${esc(m.tag)}" data-th="${m.townhallLevel}"><span class="thi th${m.townhallLevel}"></span><b>${esc(m.name)}</b><small class="num">TH${m.townhallLevel}</small><span class="pips"></span></button>`).join("");
+    pane.innerHTML = `<section class="card box tb" id="tboard"><h3><span class="tbt">Targets</span><span class="tbmine" id="tbmine"></span><span class="tbact"><small id="tbsum"></small><button type="button" class="btn" id="tbclr">Clear changes</button><button type="button" class="btn pri" id="tbok">Confirm</button></span></h3>
+      <p class="note tbmemo">Targets are set by Leadership. Yours are marked in blue.</p><p class="note tbhint">Every player has ${apm === 1 ? "one attack, so he can take one base" : "two attacks, so he can take two bases"}. Drag a player onto a base, or tap a player and then a base. Press Confirm to save the targets.</p>
+      <div class="tbgrid"><div class="tbthem"><div class="tbh"><span>#</span><span></span><span>${esc(M.w.opponent.name)}</span><span>Town Hall</span><span>Stars</span><span>Attacker</span></div>${rows}</div>
+      <aside class="tbus"><div class="tbh2"><b>${esc(M.w.clan.name)}</b><small>by Town Hall</small><button type="button" class="btn pri" id="tbok2">Confirm</button></div><div class="pool" id="tbpool">${pool}</div>
+      <p class="note tblg"><span class="pips"><i class="a"></i></span>target set <span class="pips"><i class="f"></i></span>free attack <span class="pips"><i class="u"></i></span>used</p><p class="note tblg"><span class="lg ok"></span>same or lower TH <span class="lg hard"></span>one TH higher <span class="lg vhard"></span>two or more</p></aside></div></section>`;
+    board(d, { LEFT, NAME, TH, apm, asg: Object.assign({}, asg) });
+  }
+  function board(d, o) {
+    const B = $("tboard"); const { LEFT, NAME, TH, apm } = o;
+    let SENT = Object.assign({}, o.asg), A = Object.assign({}, SENT), pick = null, drag = null, ghost = null, dragged = false;
+    const member = !ME.leadership; B.classList.toggle("member", member);
+    const chip = (n) => B.querySelector(`.pchip[data-n="${CSS.escape(n)}"]`);
+    const slots = () => [...B.querySelectorAll(".slot[data-p]")];
+    const basesOf = (n) => Object.keys(A).filter((k) => A[k] === n).sort((a, b) => a - b);
+    function draw() {
+      slots().forEach((s) => {
+        const n = A[s.dataset.p], changed = (SENT[s.dataset.p] || "") !== (n || "");
+        s.classList.toggle("full", !!n); s.classList.toggle("chg", changed);
+        if (n && NAME[n]) { const k = basesOf(n).indexOf(s.dataset.p) + 1 + (apm - LEFT[n]); s.innerHTML = `<span class="pin" data-n="${esc(n)}" data-from="${s.dataset.p}"><span class="thi th${TH[n]}"></span><b>${esc(NAME[n])}</b><small class="num">TH${TH[n]} · attack ${k}</small></span><button type="button" class="x" aria-label="Remove ${esc(NAME[n])}">×</button>`; }
+        else s.innerHTML = `<span class="ph">${changed ? "Removed" : "Drop a player"}</span>`;
+      });
+      B.querySelectorAll(".trow").forEach((r) => r.classList.toggle("mine", ME.my_tags.includes(A[r.dataset.p])));
+      const mineB = Object.keys(A).filter((p) => ME.my_tags.includes(A[p]));
+      $("tbmine").innerHTML = member ? (mineB.length ? "Your targets: " + mineB.map((p) => `<b>#${p} ${esc(B.querySelector(`.trow[data-p="${p}"] .tnm b`).textContent)}</b>`).join(", ") : "No target yet") : "";
+      let planned = 0, total = 0;
+      B.querySelectorAll(".pchip").forEach((c) => {
+        const n = c.dataset.n, b = basesOf(n), lf = LEFT[n]; planned += b.length; total += lf;
+        c.querySelector("small").textContent = "TH" + c.dataset.th + (b.length ? " · #" + b.join(" #") : "");
+        c.querySelector(".pips").innerHTML = '<i class="u"></i>'.repeat(apm - lf) + '<i class="a"></i>'.repeat(b.length) + '<i class="f"></i>'.repeat(Math.max(0, lf - b.length));
+        c.classList.toggle("used", b.length >= lf && lf > 0); c.classList.toggle("spent", lf === 0);
+        c.classList.toggle("sel", !!pick && pick.n === n && !pick.from);
+      });
+      B.querySelectorAll(".pin").forEach((x) => x.classList.toggle("sel", !!pick && pick.from === x.dataset.from));
+      const ch = new Set([...Object.keys(A), ...Object.keys(SENT)].filter((p) => (A[p] || "") !== (SENT[p] || ""))).size;
+      $("tbsum").textContent = planned + " of " + total + " attacks planned" + (ch ? " · " + ch + " not saved" : "");
+      for (const id of ["tbok", "tbok2"]) { const ok = $(id); ok.textContent = ch ? "Confirm " + ch : "Confirm"; ok.classList.toggle("dim", !ch); }
+      $("tbok2").hidden = !ch; $("tbclr").hidden = !ch; hint();
+    }
+    function hint() {
+      const th = pick ? +chip(pick.n).dataset.th : 0;
+      slots().forEach((s) => { s.classList.remove("ok", "hard", "vhard"); if (!pick || s.classList.contains("full")) return; const g = +s.dataset.th - th; s.classList.add(g <= 0 ? "ok" : g === 1 ? "hard" : "vhard"); });
+      B.classList.toggle("picking", !!pick);
+    }
+    function put(n, p, from) {
+      pick = null;
+      if (from && from === p) { draw(); return; }
+      if (from) delete A[from];
+      if (p && A[p] !== n) {
+        const b = basesOf(n);
+        if (!from && LEFT[n] === 0) { toast(NAME[n] + " has used all attacks"); draw(); return; }
+        if (!from && b.length >= LEFT[n]) { if (LEFT[n] === 1) delete A[b[0]]; else { toast(NAME[n] + " already has " + LEFT[n] + " targets. Drag one of them to move it"); draw(); return; } }
+        A[p] = n;
+      }
+      draw();
+    }
+    B.addEventListener("click", (e) => {
+      if (member) return;
+      const x = e.target.closest(".x"); if (x) { delete A[x.closest(".slot").dataset.p]; pick = null; draw(); return; }
+      if (dragged) return;
+      const c = e.target.closest(".pchip"); if (c) { pick = pick && pick.n === c.dataset.n && !pick.from ? null : { n: c.dataset.n, from: null }; draw(); return; }
+      const s = e.target.closest(".slot[data-p]"); if (s && pick) { put(pick.n, s.dataset.p, pick.from); return; }
+      const pin = e.target.closest(".pin"); if (pin) { pick = { n: pin.dataset.n, from: pin.dataset.from }; draw(); }
+    });
+    B.addEventListener("pointerdown", (e) => { const src = e.target.closest(".pchip, .pin"); if (!src || e.button > 0 || member) return; drag = { n: src.dataset.n, from: src.dataset.from || null, x: e.clientX, y: e.clientY, src }; dragged = false; });
+    window.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      if (!dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      if (!dragged) { dragged = true; pick = { n: drag.n, from: drag.from }; hint(); ghost = drag.src.cloneNode(true); ghost.className = "tghost"; document.body.appendChild(ghost); B.classList.add("dragging"); }
+      e.preventDefault(); ghost.style.transform = `translate(${e.clientX - 40}px,${e.clientY - 20}px)`;
+      slots().forEach((s) => s.classList.remove("over")); const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest(".slot[data-p]"); if (s) s.classList.add("over");
+    }, { passive: false });
+    window.addEventListener("pointerup", (e) => {
+      if (!drag) return;
+      if (dragged) { const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest(".slot[data-p]"), back = t && t.closest(".pool");
+        if (s) put(drag.n, s.dataset.p, drag.from); else if (back && drag.from) put(drag.n, null, drag.from); else { pick = null; draw(); }
+        ghost && ghost.remove(); ghost = null; B.classList.remove("dragging"); slots().forEach((s) => s.classList.remove("over")); setTimeout(() => { dragged = false; }, 0); }
+      drag = null;
+    });
+    $("tbclr").onclick = () => { A = Object.assign({}, SENT); pick = null; draw(); };
+    $("tbok2").onclick = () => $("tbok").click();
+    $("tbok").onclick = async () => {
+      const ch = [...new Set([...Object.keys(A), ...Object.keys(SENT)])].filter((p) => (A[p] || "") !== (SENT[p] || ""));
+      if (!ch.length) { toast("Nothing new to save"); return; }
+      const ok = $("tbok"); ok.disabled = true; ok.textContent = "Saving…";
+      try { await saveTargets(d, A); const who = new Set(ch.flatMap((p) => [A[p], SENT[p]]).filter(Boolean)); SENT = Object.assign({}, A); draw(); toast("Targets saved for " + who.size + " player" + (who.size > 1 ? "s" : "")); }
+      catch (e) { toast(e.message || "Could not save the targets"); draw(); }
+      finally { ok.disabled = false; }
+    };
+    draw();
+  }
+  // the shared war plan (the same one the dashboard War Room uses)
+  async function saveTargets(d, A) {
+    const M = NOW, w = M.w;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data: rows, error } = await L.sb.rpc("clan_docs_get", { p_clan_id: L.clanId, p_known: { war: 0 } });
+      if (error) throw new Error(error.message);
+      const row = (Array.isArray(rows) ? rows : []).find((r) => r.doc_key === "war");
+      const doc = row && row.data && typeof row.data === "object" ? JSON.parse(JSON.stringify(row.data)) : { wars: [] };
+      doc.wars = Array.isArray(doc.wars) ? doc.wars : [];
+      let war = doc.wars.find((x) => x && x.id === d.targets.war_id) || doc.wars.filter((x) => x && x.opponentTag === w.opponent.tag).sort((a, b) => (b.startsAt || 0) - (a.startsAt || 0))[0];
+      if (!war) {
+        war = { id: `clash-war:${w.opponent.tag}:${w.preparationStartTime}`, opponent: w.opponent.name, opponentTag: w.opponent.tag, clanName: w.clan.name, source: "clash_api",
+          type: M.cwl ? "cwl" : "cw", teamSize: M.size, attacksPerMember: M.apm, status: w.state === "preparation" ? "planning" : "live",
+          startsAt: apiTime(w.startTime), endsAt: apiTime(w.endTime), createdAt: Date.now(), updatedAt: Date.now(), memberIds: [], assignments: [], attacks: [] };
+        doc.wars.push(war);
+      }
+      const NAME = Object.fromEntries(M.ours.map((m) => [m.tag, m.name])), slotNo = {};
+      war.assignments = Object.keys(A).sort((a, b) => a - b).map((p) => { const t = A[p]; slotNo[t] = (slotNo[t] || 0) + 1;
+        return { id: "a-" + p + "-" + t.replace("#", ""), memberId: "tag:" + t, playerName: NAME[t] || "", attackSlot: Math.min(2, slotNo[t]), targetNumber: +p, backupTarget: null, note: "", status: "Assigned" }; });
+      war.updatedAt = Date.now();
+      const { data: res, error: e2 } = await L.sb.rpc("clan_doc_save", { p_clan_id: L.clanId, p_doc_key: "war", p_data: doc, p_base_version: row ? row.version || 0 : 0 });
+      if (e2) throw new Error(e2.message);
+      if (res && res.ok) { d.targets.war_id = war.id; return; }
+      if (!(res && res.conflict)) throw new Error("Could not save the targets");
+    }
+    throw new Error("Someone else is editing the targets. Try again.");
+  }
+
+  // ---------------------------------------------------------------- History
+  function drawHistory(h) {
+    const pane = $("p-history"), W = (h.wars || []);
+    if (!W.length) { pane.innerHTML = `<section class="card box"><h3>Wars</h3><p class="note">No finished wars saved yet.</p></section>`; return; }
+    const R = (x) => x === "win" ? "w" : x === "lose" ? "l" : "d", RL = { w: "Win", l: "Loss", d: "Draw" };
+    const ARCH = Date.parse((h.archive_from || "2026-09-01") + "T00:00:00Z");
+    const WD = W.map((x) => ({ id: x.id, r: R(x.result), o: x.clan_stars || 0, t: x.opponent_stars || 0, p: Number(x.clan_destruction || 0), size: x.team_size || 0, apm: x.attacks_per_member || 2,
+      opp: x.opponent_name || "Unknown", type: x.war_type, end: Date.parse(x.end_at), arch: Date.parse(x.end_at) >= ARCH }));
+    const dfmt = (t) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" }), mfmt = (t) => new Date(t).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const N = WD.length, P = [20, 50].filter((x) => x < N);
+    const CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
+    const fact = (k, l, c) => `<div><b class="num" data-k="${k}"${c ? ` style="color:${c}"` : ""}></b><small>${l}</small></div>`;
+    let lastm = "", list = "";
+    WD.forEach((x, i) => {
+      const m = mfmt(x.end); if (m !== lastm) { list += `<p class="wmon">${m}</p>`; lastm = m; }
+      list += `<details data-r="${x.r}" data-i="${i}" id="war-${i}"${x.arch ? "" : ' class="so"'}><summary class="whr ${x.r}"><span class="wd num">${dfmt(x.end)}</span><span class="wo"><b>${esc(x.opp)}</b>${x.arch ? "" : '<i class="wso">result only</i>'}<small class="num">${x.size} v ${x.size} · ${x.p.toFixed(1)}%</small></span>
+        <span class="wsz num">${x.size} v ${x.size}</span><span class="wsc num"><b>${x.o}</b> : ${x.t}</span><span class="wpc num">${x.p.toFixed(1)}%</span><span class="wres">${RL[x.r]}</span>${x.arch ? CHEV : "<span></span>"}</summary>
+        ${x.arch ? '<div class="att"><p class="note">Loading attacks…</p></div>' : '<p class="note wso-n">Only the result was kept for this war. Attacks are saved for wars from Sep 1, 2026.</p>'}</details>`;
+    });
+    pane.innerHTML = `<div class="whgrid"><section class="card box whs"><h3><span>Wars <small id="wrange"></small></span><span class="whfilt" id="wper">${P.map((x, k) => `<button${k ? "" : ' class="on"'} data-n="${x}">Last ${x}</button>`).join("")}<button${P.length ? "" : ' class="on"'} data-n="${N}">All ${N}</button></span></h3>
+      <div class="whf">${fact("w", "Wins", "var(--primary)")}${fact("l", "Losses", "var(--red)")}${fact("d", "Draws")}${fact("rate", "Win rate")}${fact("used", "Attacks used")}${fact("dest", "Destruction")}${fact("stars", "Avg stars")}${fact("perf", "Perfect wars")}</div>
+      <div class="whx"><div class="whc"><small>Results · newest first</small><div class="rtiles">${WD.map((x, i) => `<button type="button" class="rt ${x.r}" data-w="${i}" title="${dfmt(x.end)} · ${esc(x.opp)} · ${x.o}:${x.t}" aria-label="Open the war vs ${esc(x.opp)}">${x.r.toUpperCase()}</button>`).join("")}</div></div></div>
+      <p class="note wsrc">Attacks used counts only wars with saved attacks (from Sep 1, 2026). Older wars are results only.</p></section>
+      <section class="card box wl" id="wlist"><h3>War list <span class="whfilt" id="wf"><button class="on" data-f="all">All</button><button data-f="w">Wins</button><button data-f="l">Losses</button><button data-f="d">Draws</button></span></h3>
+      <div class="whh"><span>Date</span><span>Opponent</span><span>Size</span><span>Stars</span><span>Destruction</span><span>Result</span><span></span></div>${list}</section></div>`;
+    const Lst = $("wlist"), per = $("wper"); let n = P[0] || N, f = "all", one = null; const usedBy = {};
+    function refresh() {
+      const ws = WD.slice(0, n), cnt = (r) => ws.filter((w) => w.r === r).length, arch = ws.filter((w) => usedBy[w.id] != null);
+      const v = { w: cnt("w"), l: cnt("l"), d: cnt("d"), rate: Math.round(cnt("w") / ws.length * 100) + "%",
+        used: arch.length ? Math.round(arch.reduce((a, w) => a + usedBy[w.id], 0) / arch.reduce((a, w) => a + w.size * w.apm, 0) * 100) + "%" : "—",
+        dest: (ws.reduce((a, w) => a + w.p, 0) / ws.length).toFixed(1) + "%", stars: (ws.reduce((a, w) => a + w.o, 0) / ws.length).toFixed(1), perf: ws.filter((w) => w.o === w.size * 3).length };
+      document.querySelectorAll(".whf b[data-k]").forEach((b) => { b.textContent = v[b.dataset.k]; });
+      $("wrange").textContent = dfmt(ws[ws.length - 1].end) + " – " + dfmt(ws[0].end);
+      document.querySelector(".rtiles").dataset.n = n;
+      document.querySelectorAll(".rt").forEach((t) => { t.hidden = +t.dataset.w >= n; t.classList.toggle("on", one !== null && +t.dataset.w === one); });
+      Lst.querySelectorAll("details").forEach((dd) => { const i = +dd.dataset.i; dd.hidden = one !== null ? i !== one : (i >= n || (f !== "all" && dd.dataset.r !== f)); if (one !== null) { dd.open = i === one; if (dd.open) loadWar(dd); } });
+      Lst.querySelectorAll(".wmon").forEach((m) => { let x = m.nextElementSibling, any = false; while (x && x.tagName === "DETAILS") { if (!x.hidden) any = true; x = x.nextElementSibling; } m.hidden = !any; });
+      document.querySelectorAll("#wf button").forEach((b) => { b.classList.toggle("on", one === null && b.dataset.f === f); const k = b.dataset.f; b.textContent = { all: "All", w: "Wins", l: "Losses", d: "Draws" }[k] + " " + (k === "all" ? ws.length : cnt(k)); });
+      per.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.n === n));
+      Lst.classList.toggle("one", one !== null);
+    }
+    async function loadWar(dd) {
+      const x = WD[+dd.dataset.i]; if (!x.arch || dd.dataset.loaded) return; dd.dataset.loaded = "1";
+      const box = dd.querySelector(".att");
+      try {
+        const r = await L.call("site-data", { action: "war_detail", id: x.id });
+        const mem = (r.members || []).filter((m) => m.side === "clan").sort((a, b) => (a.map_position || 99) - (b.map_position || 99));
+        const by = {}; (r.attacks || []).filter((a) => a.attacker_side === "clan").forEach((a) => { (by[a.attacker_tag] = by[a.attacker_tag] || []).push(a); });
+        const loot = new Set((r.extra || []).filter((a) => a.best_before === 3).map((a) => a.attacker_tag + ":" + a.attack_no));
+        usedBy[x.id] = mem.reduce((s, m) => s + (m.attacks_used || 0), 0); refresh();
+        const cell = (a, missed) => !a ? (missed ? '<td class="hit"><span class="hg"><span class="hmiss">missed</span></span></td>' : '<td class="hit"><span class="hg"><span class="miss">—</span></span></td>')
+          : `<td class="hit"><span class="hg"><b class="ht num">#${a.defender_position || "?"}</b><span class="hs">${stars(a.stars || 0)}</span><span class="hp num">${Math.round(a.destruction || 0)}%</span><span class="hk">${loot.has(a.attacker_tag + ":" + a.attack_slot) ? "loot" : ""}</span></span></td>`;
+        const rows = mem.map((m) => { const at = (by[m.player_tag] || []).sort((a, b) => (a.attack_slot || 0) - (b.attack_slot || 0)), miss = (m.missed_attacks || 0) > 0;
+          return `<tr><td><b>${esc(m.player_name)}</b></td>${cell(at[0], miss)}${x.apm > 1 ? cell(at[1], miss && at.length < 2) : ""}</tr>`; }).join("");
+        box.innerHTML = rows ? `<table class="tbl"><thead><tr><th>Player</th><th>1st attack</th>${x.apm > 1 ? "<th>2nd attack</th>" : ""}</tr></thead><tbody>${rows}</tbody></table>` : '<p class="note">No attacks saved for this war.</p>';
+      } catch (e) { box.innerHTML = `<p class="note">${esc(e.message)}</p>`; delete dd.dataset.loaded; }
+    }
+    per.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; n = +b.dataset.n; one = null; refresh(); };
+    $("wf").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; f = b.dataset.f; one = null; Lst.querySelectorAll("details").forEach((dd) => { dd.open = false; }); refresh(); };
+    document.querySelector(".rtiles").onclick = (e) => { const t = e.target.closest(".rt"); if (!t) return; if (one === +t.dataset.w) { one = null; Lst.querySelectorAll("details").forEach((dd) => { dd.open = false; }); refresh(); return; } one = +t.dataset.w; refresh(); Lst.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    Lst.addEventListener("click", (e) => { const s = e.target.closest("details.so > summary"); if (s && one === null) { e.preventDefault(); s.parentElement.open = !s.parentElement.open; } });
+    Lst.addEventListener("toggle", (e) => { if (e.target.open) loadWar(e.target); }, true);
+    refresh();
+  }
+
+  // ---------------------------------------------------------------- CWL
+  function drawCwl(c) {
+    const pane = $("p-cwl");
+    if (!c.group) { pane.innerHTML = `<section class="card box"><h3>Clan War League</h3><p class="note">CWL is not running right now. The next season starts at the beginning of the month; the group, rounds and bonus standings show here as soon as it starts.</p></section>`; return; }
+    const wars = (c.wars || []).sort((a, b) => a.round - b.round);
+    const res = (w) => w.state !== "warEnded" ? (w.state === "inWar" ? "•" : "") : (w.clan.stars > w.opponent.stars || (w.clan.stars === w.opponent.stars && w.clan.destructionPercentage > w.opponent.destructionPercentage)) ? "W" : (w.clan.stars === w.opponent.stars && w.clan.destructionPercentage === w.opponent.destructionPercentage) ? "D" : "L";
+    const rounds = Array.from({ length: 7 }, (_, i) => { const w = wars.find((x) => x.round === i + 1), r = w ? res(w) : ""; return `<span class="tag ${r === "W" ? "ok" : r === "L" ? "bad" : r === "•" ? "pri" : ""}" style="width:34px;justify-content:center">${r}</span>`; }).join("");
+    const P = {};
+    wars.forEach((w) => (w.clan.members || []).forEach((m) => { const p = P[m.tag] = P[m.tag] || { name: m.name, s: 0, d: 0, n: 0, miss: 0 };
+      (m.attacks || []).forEach((a) => { p.s += a.stars; p.d += a.destructionPercentage; p.n++; }); if (w.state === "warEnded" && !(m.attacks || []).length) p.miss++; }));
+    const rank = Object.values(P).sort((a, b) => b.s - a.s || (b.n ? b.d / b.n : 0) - (a.n ? a.d / a.n : 0) || a.miss - b.miss);
+    const day = wars.filter((w) => w.state !== "preparation").length;
+    pane.innerHTML = `<div class="cols"><section class="card box"><h3>Bonus standings <small>season ${esc(c.group.season)}</small></h3>
+      <table class="tbl"><thead><tr><th>#</th><th>Player</th><th class="r">Stars</th><th class="r">Avg %</th><th class="r">Missed</th></tr></thead><tbody>${rank.map((p, i) => `<tr><td class="num">${i + 1}</td><td><b>${esc(p.name)}</b></td><td class="r num">${p.s}★</td><td class="r num">${p.n ? (p.d / p.n).toFixed(1) : "—"}%</td><td class="r num">${p.miss || ""}</td></tr>`).join("")}</tbody></table>
+      <p class="note" style="margin-top:10px">Ranking: stars first, then average destruction, then fewer missed attacks.</p></section>
+      <div class="stackv"><section class="card box"><h3>${esc(c.group.season)} season <small>${c.group.clans.length} clans</small></h3><div class="big"><div><div class="n num">Day ${Math.max(1, day)} <small>of 7</small></div><p class="note">${wars.filter((w) => res(w) === "W").length} wins so far</p></div></div>
+      <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap">${rounds}</div></section>
+      <section class="card box"><h3>Group</h3><div class="rows">${c.group.clans.map((g) => `<div class="rw"><img src="${esc(g.badge)}" alt="" width="28" height="28"><span class="tx"><b>${esc(g.name)}</b><small>Level ${g.level} · ${g.members} in roster</small></span></div>`).join("")}</div></section></div></div>`;
+  }
+
+  // Town Hall pictures for the board and the lineup live in the demo map's style tag: keep them before the panes are redrawn
+  document.querySelectorAll("#p-map style").forEach((st) => document.head.appendChild(st));
+  // ---------------------------------------------------------------- start
+  (async () => {
+    if (!L.clanId) { L.notice($("p-now"), "No clan selected", "Open your clan on the dashboard once, then come back."); return; }
+    ["p-now", "p-map", "p-history", "p-cwl"].forEach((id) => { $(id).innerHTML = '<section class="card box"><p class="note">Loading…</p></section>'; });
+    try {
+      const d = await L.call("site-data", { action: "war_now" }); ME = d.me || ME;
+      document.body.classList.toggle("role-member", !ME.leadership);
+      drawNow(d); drawMap(d);
+      setInterval(async () => { if (document.hidden) return; try { const d2 = await L.call("site-data", { action: "war_now" }); const onMap = !$("p-map").hidden && $("tboard") && document.querySelector(".slot.chg"); drawNow(d2); if (!onMap) drawMap(d2); } catch (e) {} }, 120000);
+    } catch (e) { L.notice($("p-now"), e.title || "Could not load", e.message); L.notice($("p-map"), e.title || "Could not load", e.message); }
+    L.call("site-data", { action: "war_history" }).then(drawHistory).catch((e) => L.notice($("p-history"), "Could not load", e.message));
+    L.call("site-data", { action: "cwl" }).then(drawCwl).catch((e) => L.notice($("p-cwl"), "Could not load", e.message));
+  })();
 })();
 </script></body>
 </html>

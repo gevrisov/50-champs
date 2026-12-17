@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="robots" content="noindex"><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
+<head><meta name="robots" content="noindex"><script id="live-pre">window.__DEMO=/[?&](guest|demo)=/.test(location.search);window.__LIVE=!window.__DEMO;if(window.__LIVE){window.__MEMBER=false;window.__NOCLAN=false;}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Find a clan · 50 Champs</title>
@@ -779,7 +779,7 @@ body.n3 #lineup { display: flex; flex-direction: column; } body.n3 #lineup .luf 
 .lineup .luh { grid-template-columns: 1fr auto 1fr !important; }
 .lineup .lb { height: 5px !important; border-radius: 3px !important; } .lineup .lb i { border-radius: 3px !important; }
 .lineup .lth img { width: 30px !important; height: 30px !important; }
-</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style></head>
+</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html.is-live .demo{display:none!important}html.is-live:not(.live-ready) #cols{visibility:hidden}</style></head>
 <body>
 <div class="demo">Concept demo, test data</div>
 <div class="wrap">
@@ -1354,7 +1354,7 @@ ${CHEV}</summary>
         ["Wars", (c) => `<img src="${ic.war}" alt=""><b>${FR[c.f]}</b>`, (c) => FQR[c.f]],
         ["War log", (c) => `<b>${c.log ? "Public" : "Private"}</b>`, null]]]];
     const best = cs.map(() => 0);
-    const rowsH = G.map(([g, rows]) => `<h4>${g}</h4>` + rows.map(([lab, cell, score]) => {
+    const rowsH = G.map(([g, rows]) => [g, window.__LIVE ? rows.filter((r) => !["Avg Town Hall", "Donations this season"].includes(r[0])) : rows]).map(([g, rows]) => `<h4>${g}</h4>` + rows.map(([lab, cell, score]) => {
       let win = [];
       if (score) { const v = cs.map((c, k) => score(c, k)), mx = Math.max(...v); if (v.some((x) => x !== mx)) win = v.map((x) => x === mx); }
       win.forEach((w, k) => { if (w) best[k]++; });
@@ -1388,7 +1388,9 @@ ${CHEV}</summary>
     document.querySelector(".kgrid").before(seg);
   }
   if (location.hash.startsWith("#clan=")) { const t = decodeURIComponent(location.hash.slice(6)); const c = C.find((x) => x.tag === t); if (c) guestOpen(c.i); }
-  setLoc(S.loc); draw();
+  // live data (find_live.js) takes the list over: it fills C from the clan search and replaces the full clan view
+  window.__FIND = { C, ME, FR, A, BD, S, draw: () => draw(), setLoc, setGuestOpen: (f) => { guestOpen = f; }, guestOpen: (i) => guestOpen(i) };
+  if (window.__LIVE) setLoc(S.loc); else { setLoc(S.loc); draw(); }
 })();
 </script>
 <script>// Tabs: the chosen tab is a white raised pill that lights up when it becomes active (no sliding bar).
@@ -1951,6 +1953,135 @@ document.getElementById("elx-scrim").onclick = close;
   const sel = document.getElementById("drole"); sel.value = r;
   sel.onchange = () => { save(sel.value); if (window.__FIX) { location.reload(); return; } paint(sel.value); };
   paint(r);
+})();
+</script><script id="live-core">// 50 Champs live data: shared by the new pages. Demo data only with ?demo=1.
+window.LIVE = (function () {
+  if (!window.__LIVE || !window.supabase) return null;
+  const sb = window.supabase.createClient("https://bqdobvylbmwraumyskwn.supabase.co", "sb_publishable_GoaH3fiWP8c-SxbFTOntEQ_QFEime5B",
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  let clanId = "";
+  try { clanId = new URLSearchParams(location.search).get("clan") || JSON.parse(localStorage.getItem("ccc:connected-clan") || "null")?.id || ""; } catch (e) {}
+  async function call(fn, body) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw Object.assign(new Error("Sign in on 50champs.com first."), { title: "Sign in first", code: "auth" });
+    const { data, error } = await sb.functions.invoke(fn, { body: { clan_id: clanId, ...body } });
+    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.message || m; } catch (e) {} throw Object.assign(new Error(m), { title: "Could not load" }); }
+    return data;
+  }
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const apiTime = (t) => t ? Date.parse(String(t).replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/, "$1-$2-$3T$4:$5:$6")) : NaN;
+  const left = (ms) => { if (!(ms > 0)) return "0 m"; const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3); return h ? `${h} h ${m} m` : `${m} m`; };
+  const ago = (ms) => { const m = Math.max(1, Math.round(ms / 60e3)); return m < 60 ? m + " m" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d"; };
+  const stars = (n) => `<span class="stars" aria-label="${n} stars">${"<i>★</i>".repeat(n)}${"★".repeat(3 - n)}</span>`;
+  const fmt = (n) => Number(n || 0).toLocaleString("en-US");
+  function notice(where, title, text) { if (where) where.innerHTML = `<section class="card box"><h3>${esc(title)}</h3><p class="note">${esc(text)}</p></section>`; }
+  // the signed-in account instead of the demo player
+  (async () => { try {
+    const { data } = await sb.rpc("auth_account_state"); const row = Array.isArray(data) ? data[0] : data; const name = row && row.username; if (!name) return;
+    document.querySelectorAll(".acct .an b").forEach((x) => { x.textContent = name; });
+    document.querySelectorAll('nav.tabs a[href="me.html"]').forEach((a) => { const n = [...a.childNodes].reverse().find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) n.textContent = name; });
+  } catch (e) {} })();
+  document.documentElement.classList.add("is-live");
+  return { sb, clanId, call, esc, apiTime, left, ago, stars, fmt, notice };
+})();
+</script><script id="live-page">// Find a clan on real data: the official clan search, then the full clan page for any clan.
+(function () {
+  const L = window.LIVE, F = window.__FIND; if (!L || !F) return;
+  const { esc, apiTime } = L;
+  const $ = (id) => document.getElementById(id);
+  F.FR.unknown = F.FR.unknown || "Not set"; F.A.cwl[""] = F.A.icon.clash_sword;
+  let META = null, seq = 0;
+  // nothing to show yet from our side: who left us and where they play needs data we don't have for this page
+  ["kours", "kex"].forEach((id) => { const e = $(id); if (e) e.remove(); });
+  // "accept me" needs your linked game account
+  const me = document.querySelector(".kme"); if (me) me.hidden = true; F.S.me = false; const fme = $("fme"); if (fme) fme.checked = false;
+  const lgKey = (n) => { const m = String(n || "").match(/^(\w+) League (I+)$/); return m ? m[1] + m[2] : ""; };
+  function toC(x, i) {
+    const b = F.BD.push(`<img src="${esc(x.badge)}" alt="" style="width:100%;height:100%;object-fit:contain">`) - 1;
+    return { i, n: x.name, tag: x.tag, c: x.isCountry ? x.location : (x.location || "International"), lvl: x.level, m: x.members, pts: x.points, f: x.warFrequency || "unknown",
+      lab: (x.labels || []).map((l) => l.name), req: x.requiredTownhall || 1, rtr: x.requiredTrophies || 0, lg: lgKey(x.warLeague), w: x.warWins, streak: x.warWinStreak,
+      type: x.type, log: x.publicWarLog, fam: x.familyFriendly, b, desc: x.description, _x: x };
+  }
+  async function meta() {
+    if (!META) META = await L.call("site-data", { action: "find_labels" }).catch(() => ({ labels: [], locations: [] }));
+    return META;
+  }
+  // the API search: country, war frequency, members, clan points, clan level and labels are filtered by Supercell; the rest here
+  async function search() {
+    const my = ++seq, list = $("klist");
+    const q = $("fq").value.trim();
+    if (q && q.length < 3 && !q.startsWith("#")) { F.draw(); return; }
+    list.innerHTML = '<p class="kempty">Searching…</p>';
+    try {
+      if (q.startsWith("#")) {
+        const r = await L.call("site-data", { action: "find_clan", tag: q });
+        if (my !== seq) return;
+        F.C.length = 0; F.C.push(toC(r.clan, 0)); F._full = { [r.clan.tag]: r }; F.draw(); return;
+      }
+      const m = await meta();
+      const num = (id, d) => { const v = +$(id).value; return $(id).value !== "" && Number.isFinite(v) ? v : d; };
+      const loc = m.locations.find((x) => x.name === F.S.loc);
+      const body = { action: "find_search", name: q.length >= 3 ? q : "", warFrequency: F.S.f || "", minMembers: num("fmin", 0), maxMembers: num("fmax", 50),
+        minClanPoints: num("fpts", 0), minClanLevel: num("flvl", 0) > 1 ? num("flvl", 0) : 0, locationId: loc ? loc.id : 0,
+        labelIds: F.S.lab.map((n) => (m.labels.find((l) => l.name === n) || {}).id).filter(Boolean), limit: 100 };
+      const r = await L.call("site-data", body);
+      if (my !== seq) return;
+      F.C.length = 0; (r.items || []).forEach((x, i) => F.C.push(toC(x, i)));
+      F.draw();
+    } catch (e) { if (my === seq) list.innerHTML = `<p class="kempty">${esc(e.message)}</p>`; }
+  }
+  // the list redraws on every filter change; ask the API again only when a server-side filter changed
+  let tm, last = "";
+  const key = () => JSON.stringify([$("fq").value.trim(), F.S.loc, F.S.f, $("fmin").value, $("fmax").value, $("fpts").value, $("flvl").value, F.S.lab]);
+  const maybe = () => { clearTimeout(tm); tm = setTimeout(() => { const k = key(); if (k !== last) { last = k; search(); } }, 450); };
+  ["fq", "fq2", "fmin", "fmax", "fpts", "flvl"].forEach((id) => $(id) && $(id).addEventListener("input", maybe));
+  ["kloclist", "ffreq", "flab", "freset", "kapply"].forEach((id) => $(id) && $(id).addEventListener("click", maybe));
+
+  // ---------- the full clan page, from the API ----------
+  const FRQ = F.FR;
+  function guestFrom(r) {
+    const c = r.clan, w = r.war;
+    const o = { clan: { tag: c.tag, name: c.name, level: c.level, badge: c.badge, description: c.description, location: c.location || "International", language: c.language,
+        labels: c.labels, type: c.type, requiredTownhall: c.requiredTownhall, familyFriendly: c.familyFriendly, points: c.points, builderPoints: c.builderPoints,
+        capitalPoints: c.capitalPoints, members: c.members,
+        war: { wins: c.warWins, losses: c.warLosses ?? 0, ties: c.warTies ?? 0, streak: c.warWinStreak, frequency: c.warFrequency, logPublic: c.publicWarLog, league: c.warLeague },
+        capital: { hall: 0, league: c.capitalLeague, districts: [] } },
+      members: r.members.map((m) => ({ ...m, prevRank: 0, warStars: m.warStars ?? 0 })), donors: {}, my_tags: [], me: { role: "member", can_edit: false, can_edit_date: false }, history_pending: 0,
+      flag: c.isCountry ? (F.A.flag[c.location] || "") : "" };
+    if (c.publicWarLog) {
+      if (w) {
+        const apm = w.attacksPerMember || (r.war_cwl ? 1 : 2), att = (w.clan.members || []).reduce((s, m) => s + (m.attacks || []).length, 0);
+        const end = apiTime(w.state === "preparation" ? w.startTime : w.endTime);
+        o.war_now = { state: w.state, size: w.teamSize, opp: { name: w.opponent.name, badge: w.opponent.badgeUrls?.small || "" }, stars: w.clan.stars, oppStars: w.opponent.stars,
+          attacks: att, oppAttacks: (w.opponent.members || []).reduce((s, m) => s + (m.attacks || []).length, 0), destr: Math.round(w.clan.destructionPercentage || 0),
+          oppDestr: Math.round(w.opponent.destructionPercentage || 0), hours: Math.max(0, Math.round((end - Date.now()) / 3600e3)), apm };
+      } else o.war_now = { state: "notInWar" };
+      o.warlog = (r.warlog || []).map((x) => ({ res: x.result === "win" ? "w" : x.result === "lose" ? "l" : "d", opp: { name: x.opp.name || "Unknown", badge: x.opp.badge }, size: x.size,
+        stars: x.stars, oppStars: x.oppStars, destr: Math.round(x.destr || 0), date: new Date(apiTime(x.end)).toLocaleDateString("en-US", { month: "short", day: "numeric" }) }));
+    }
+    const rd = r.raid;
+    if (rd) {
+      const ds = (t) => new Date(apiTime(t)).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      const byTag = new Map(o.members.map((m) => [m.tag, m]));
+      o.raid = { dates: `${ds(rd.startTime)} – ${ds(rd.endTime)}`, loot: rd.capitalTotalLoot || 0, raids: rd.raidsCompleted || 0, attacks: rd.totalAttacks || 0, districts: rd.enemyDistrictsDestroyed || 0,
+        medals: rd.offensiveReward || 0, raiders: [...(rd.members || [])].sort((a, b) => b.capitalResourcesLooted - a.capitalResourcesLooted).slice(0, 3)
+          .map((x) => ({ m: byTag.get(x.tag) || { name: x.name, role: "member", league: "" }, v: x.capitalResourcesLooted })) };
+    }
+    return o;
+  }
+  F.setGuestOpen(async (i) => {
+    const c = F.C.find((x) => x.i === +i); if (!c) return;
+    toast("Opening " + c.n + "…");
+    try {
+      const r = (F._full && F._full[c.tag]) || await L.call("site-data", { action: "find_clan", tag: c.tag });
+      const o = guestFrom(r);
+      try { sessionStorage.setItem("guestClan", JSON.stringify(o)); } catch (e) {}
+      location.href = "clan.html?guest=" + encodeURIComponent(c.tag);
+    } catch (e) { toast(e.message || "Could not open the clan"); }
+  });
+  // clan.html sends a missing guest clan back here as #clan=TAG
+  if (location.hash.startsWith("#clan=")) { const t = decodeURIComponent(location.hash.slice(6)); $("fq").value = t; }
+  last = key(); search();
 })();
 </script></body>
 </html>

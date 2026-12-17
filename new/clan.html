@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-theme="light">
-<head><meta name="robots" content="noindex"><script id="live-pre">window.__DEMO=/[?&](guest|demo)=/.test(location.search);window.__LIVE=!window.__DEMO;if(window.__LIVE){window.__MEMBER=false;window.__NOCLAN=false;}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
+<head><meta name="robots" content="noindex"><script id="live-pre">window.__DEMO=/[?&](guest|demo)=/.test(location.search);window.__LIVE=!window.__DEMO;if(window.__LIVE){window.__MEMBER=false;window.__NOCLAN=false;}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script><script>window.__SB_REAL=window.supabase;</script><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
@@ -1017,7 +1017,7 @@ html.guest #wperf,html.guest .battc{display:none!important}
 .gths span{height:4px;border-radius:2px;background:rgba(36,81,179,.1);overflow:hidden}.gths span i{display:block;height:100%;background:#2451b3;border-radius:2px}
 .gths b{text-align:right;font-size:13.5px}
 .gsub{font:700 12px/1.2 var(--font);color:var(--muted,#6b7686);margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line,#e6ebf1)}
-</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html:not(.guest) body.live #lootC{display:none!important}body.live .demo{display:none!important}</style></head>
+</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html:not(.guest) body.live #lootC{display:none!important}html.guest .demo{display:none!important}body.live .demo{display:none!important}</style></head>
 <body>
 <div class="demo">Concept demo, test data · viewing as Leadership</div>
 <div class="ntop"><div class="nwho"><span class="logo">50</span><b>50 Champs</b></div><nav class="tabs" aria-label="Sections"><span class="brand"><span class="logo">50</span>50 Champs</span>
@@ -2518,6 +2518,15 @@ document.addEventListener("click", (e) => { const t = e.target.closest("#tryLoad
       $("gBack").onclick = (e) => { if (document.referrer.includes("find.html")) { e.preventDefault(); history.back(); } };
     }
     document.querySelectorAll(".csub a").forEach((x) => { if (/find\.html/.test(x.getAttribute("href") || "")) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
+    // the signed-in account in the side menu (the clan shown is someone else's, the account is still yours)
+    if (window.__SB_REAL && !document.body.dataset.acct) { document.body.dataset.acct = 1; try {
+      const sbr = window.__SB_REAL.createClient("https://bqdobvylbmwraumyskwn.supabase.co", "sb_publishable_GoaH3fiWP8c-SxbFTOntEQ_QFEime5B", { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+      sbr.rpc("auth_account_state").then(({ data }) => { const row = Array.isArray(data) ? data[0] : data; if (!row || !row.username) return;
+        document.querySelectorAll(".acct .an b").forEach((x) => { x.textContent = row.username; }); document.querySelectorAll(".acct .an small").forEach((x) => { x.textContent = ""; });
+        document.querySelectorAll('nav.tabs a[href="me.html"]').forEach((a) => { const n = [...a.childNodes].reverse().find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) n.textContent = row.username; }); }, () => {});
+    } catch (e) {} }
+    // the clan search does not give the Capital Hall: hide that card rather than show zeros
+    if (!c.capital || !c.capital.hall) { const cf = $("capFacts"); const sec = cf && cf.closest("section"); if (sec) sec.hidden = true; }
     // flag instead of the planet for a country
     if (G.flag) { const im = $("cMeta").querySelector("img"); if (im) { im.src = G.flag; im.className = "gflag"; im.removeAttribute("width"); im.removeAttribute("height"); } }
     // join actions under the clan facts

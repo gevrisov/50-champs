@@ -1296,6 +1296,7 @@ document.getElementById("elx-scrim").onclick = close;
 <script id="drole">// Demo only: view the site as Leadership or as a Member. One choice for all pages, kept in this browser.
 // A player without a clan (chosen on Home) gets "Find a clan" as his Clan section on every page.
 (function () {
+  if (window.__LIVE) return;
   const noclan = !!window.__NOCLAN;
   if (!document.getElementById("phase")) {
     document.querySelectorAll("nav.tabs .dot").forEach((d) => { if (noclan) d.hidden = true; });
@@ -1309,6 +1310,7 @@ document.getElementById("elx-scrim").onclick = close;
   }
 })();
 (function () {
+  if (window.__LIVE) return;
   let r = "lead"; try { if (localStorage.getItem("demoRole") === "member") r = "member"; } catch (e) {}
   const save = (v) => { try { localStorage.setItem("demoRole", v); } catch (e) {} };
   const paint = (v) => {

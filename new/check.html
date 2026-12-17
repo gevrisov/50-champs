@@ -11,7 +11,7 @@ h1{font-size:20px;margin:0 0 4px}p{margin:0 0 14px;color:#56637a}
 button{height:42px;padding:0 18px;border-radius:11px;border:1px solid rgba(36,81,179,.2);background:rgba(36,81,179,.08);color:#2451b3;font:700 15px/1 inherit;cursor:pointer;margin-top:14px;width:100%}
 textarea{width:100%;box-sizing:border-box;height:150px;margin-top:12px;border:1px solid #dfe5ec;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#17243a}
 </style></head><body><main>
-<h1>Server check</h1>
+<h1>Server check <small style="font-size:13px;color:#9aa4b2">v3</small></h1>
 <p>Checks which parts of the clan page server already answer. It only reads, nothing is changed. You need to be signed in on 50champs.com.</p>
 <div class="card" id="list"></div>
 <textarea id="out" readonly></textarea>
@@ -33,7 +33,7 @@ async function call(body) {
 }
 (async () => {
   const { data: { session } } = await sb.auth.getSession();
-  out.push("signed_in=" + !!session, "clan_id=" + (CLAN_ID ? "yes" : "no"));
+  out.push("v3", "signed_in=" + !!session, "clan_id=" + (CLAN_ID ? "yes" : "no"));
   line("Signed in", session ? "ok" : "bad", session ? "yes" : "no: sign in on 50champs.com first");
   line("Clan chosen", CLAN_ID ? "ok" : "bad", CLAN_ID ? "yes" : "no: open the dashboard once");
   if (!session) { $("out").value = out.join("\n"); return; }

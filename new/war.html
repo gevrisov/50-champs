@@ -1735,9 +1735,12 @@ window.LIVE = (function () {
       .sort((a, b) => b.order - a.order);
     const best = new Map(); // their base -> best attack of ours
     [...attacks].sort((a, b) => a.order - b.order).forEach((a) => { const b = best.get(a.defenderTag); if (!b || a.stars > b.stars || (a.stars === b.stars && a.destructionPercentage > b.destructionPercentage)) best.set(a.defenderTag, a); });
-    const asg = {}; // base number -> member tag
-    (d.targets?.assignments || []).forEach((x) => { const t = String(x.memberId || "").replace(/^tag:/, ""); if (t && x.targetNumber) asg[x.targetNumber] = t; });
-    return { w, ours, them, posUs, posThem, apm, attacks, best, asg, cwl: d.cwl,
+    // base number -> queue of member tags: the first attacks, the rest are backups (saved with backup: true and their place in the queue)
+    const asgQ = {};
+    [...(d.targets?.assignments || [])].sort((a, b) => (a.backup ? 1 : 0) - (b.backup ? 1 : 0) || (a.queue || 0) - (b.queue || 0)).forEach((x) => {
+      const t = String(x.memberId || "").replace(/^tag:/, ""); if (!t || !x.targetNumber) return; const l = asgQ[x.targetNumber] = asgQ[x.targetNumber] || []; if (!l.includes(t)) l.push(t); });
+    const asg = {}; Object.keys(asgQ).forEach((p) => { asg[p] = asgQ[p][0]; }); // first attacker only
+    return { w, ours, them, posUs, posThem, apm, attacks, best, asg, asgQ, cwl: d.cwl,
       start: apiTime(w.startTime), end: apiTime(w.endTime), size: w.teamSize || ours.length };
   }
   function dif(attTh, defTh) {
@@ -1810,7 +1813,7 @@ window.LIVE = (function () {
   function drawMap(d) {
     const pane = $("p-map"), M = NOW;
     if (!M || M.w.state === "warEnded") { pane.innerHTML = `<section class="card box"><h3>Targets</h3><p class="note">Targets can be set during preparation and battle day. There is no war right now.</p></section>`; return; }
-    const { ours, them, apm, asg } = M;
+    const { ours, them, apm, asgQ } = M;
     const used = new Map(ours.map((m) => [m.tag, (m.attacks || []).length]));
     const LEFT = Object.fromEntries(ours.map((m) => [m.tag, Math.max(0, apm - used.get(m.tag))]));
     const NAME = Object.fromEntries(ours.map((m) => [m.tag, m.name])), TH = Object.fromEntries(ours.map((m) => [m.tag, m.townhallLevel]));
@@ -1822,69 +1825,89 @@ window.LIVE = (function () {
     const pool = [...ours].sort((a, b) => b.townhallLevel - a.townhallLevel || a.name.localeCompare(b.name))
       .map((m) => `<button type="button" class="pchip" data-n="${esc(m.tag)}" data-th="${m.townhallLevel}"><span class="thi th${m.townhallLevel}"></span><b>${esc(m.name)}</b><small class="num">TH${m.townhallLevel}</small><span class="pips"></span></button>`).join("");
     pane.innerHTML = `<section class="card box tb" id="tboard"><h3><span class="tbt">Targets</span><span class="tbmine" id="tbmine"></span><span class="tbact"><small id="tbsum"></small><button type="button" class="btn" id="tbclr">Clear changes</button><button type="button" class="btn pri" id="tbok">Confirm</button></span></h3>
-      <p class="note tbmemo">Targets are set by Leadership. Yours are marked in blue.</p><p class="note tbhint">Every player has ${apm === 1 ? "one attack, so he can take one base" : "two attacks, so he can take two bases"}. Drag a player onto a base, or tap a player and then a base. Press Confirm to save the targets.</p>
+      <p class="note tbmemo">Targets are set by Leadership. Yours are marked in blue.</p><p class="note tbhint">Every player has ${apm === 1 ? "one attack, so he can take one base" : "two attacks, so he can take two bases"}. Drag a player onto a base, or tap a player and then a base. Drop more players on the same base to queue backups: they attack only if the base is still not 3 stars. Press Confirm to save the targets.</p>
       <div class="tbgrid"><div class="tbthem"><div class="tbh"><span>#</span><span></span><span>${esc(M.w.opponent.name)}</span><span>Town Hall</span><span>Stars</span><span>Attacker</span></div>${rows}</div>
       <aside class="tbus"><div class="tbh2"><b>${esc(M.w.clan.name)}</b><small>by Town Hall</small><button type="button" class="btn pri" id="tbok2">Confirm</button></div><div class="pool" id="tbpool">${pool}</div>
-      <p class="note tblg"><span class="pips"><i class="a"></i></span>target set <span class="pips"><i class="f"></i></span>free attack <span class="pips"><i class="u"></i></span>used</p><p class="note tblg"><span class="lg ok"></span>same or lower TH <span class="lg hard"></span>one TH higher <span class="lg vhard"></span>two or more</p></aside></div></section>`;
-    board(d, { LEFT, NAME, TH, apm, asg: Object.assign({}, asg) });
+      <p class="note tblg"><span class="pips"><i class="a"></i></span>target set <span class="pips"><em class="bkn">+1</em></span>backup <span class="pips"><i class="f"></i></span>free attack <span class="pips"><i class="u"></i></span>used</p><p class="note tblg"><span class="lg ok"></span>same or lower TH <span class="lg hard"></span>one TH higher <span class="lg vhard"></span>two or more</p></aside></div></section>`;
+    const GOTS = {}; them.forEach((t, i) => { const b = M.best.get(t.tag); if (b) GOTS[i + 1] = b.stars; });
+    board(d, { LEFT, NAME, TH, apm, GOTS, asgQ });
   }
   function board(d, o) {
-    const B = $("tboard"); const { LEFT, NAME, TH, apm } = o;
-    let SENT = Object.assign({}, o.asg), A = Object.assign({}, SENT), pick = null, drag = null, ghost = null, dragged = false;
+    const B = $("tboard"); const { LEFT, NAME, TH, apm, GOTS } = o, MAXQ = 3;
+    const clone = (x) => JSON.parse(JSON.stringify(x));
+    // after attacks: a player with no attacks left leaves every queue, a 3-star base needs nobody
+    const cleanQ = (Q) => { const r = {}; Object.keys(Q).forEach((p) => { if ((GOTS[p] || 0) >= 3) return; const l = Q[p].filter((t) => NAME[t] && LEFT[t] > 0); if (l.length) r[p] = l; }); return r; };
+    let SENT = cleanQ(o.asgQ), A = clone(SENT), pick = null, drag = null, ghost = null, dragged = false;
     const member = !ME.leadership; B.classList.toggle("member", member);
     const chip = (n) => B.querySelector(`.pchip[data-n="${CSS.escape(n)}"]`);
     const slots = () => [...B.querySelectorAll(".slot[data-p]")];
-    const basesOf = (n) => Object.keys(A).filter((k) => A[k] === n).sort((a, b) => a - b);
+    const q = (p) => A[p] || [];
+    const basesOf = (n) => Object.keys(A).filter((k) => q(k).includes(n)).sort((a, b) => a - b);
+    const mainsOf = (n) => basesOf(n).filter((k) => q(k)[0] === n);
+    const same = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
+    function label(p, k, n) {
+      if (k > 0) return "backup " + k + (mainsOf(n).length >= LEFT[n] ? " · only if an attack is left" : "");
+      if ((GOTS[p] || 0) > 0) return "cleanup";
+      return "attack " + (mainsOf(n).indexOf(p) + 1 + (apm - LEFT[n]));
+    }
     function draw() {
       slots().forEach((s) => {
-        const n = A[s.dataset.p], changed = (SENT[s.dataset.p] || "") !== (n || "");
-        s.classList.toggle("full", !!n); s.classList.toggle("chg", changed);
-        if (n && NAME[n]) { const k = basesOf(n).indexOf(s.dataset.p) + 1 + (apm - LEFT[n]); s.innerHTML = `<span class="pin" data-n="${esc(n)}" data-from="${s.dataset.p}"><span class="thi th${TH[n]}"></span><b>${esc(NAME[n])}</b><small class="num">TH${TH[n]} · attack ${k}</small></span><button type="button" class="x" aria-label="Remove ${esc(NAME[n])}">×</button>`; }
-        else s.innerHTML = `<span class="ph">${changed ? "Removed" : "Drop a player"}</span>`;
+        const p = s.dataset.p, list = q(p), changed = !same(SENT[p], list);
+        s.classList.toggle("full", list.length > 0); s.classList.toggle("chg", changed); s.classList.toggle("multi", list.length > 1);
+        s.innerHTML = list.length ? list.map((n, k) => `<span class="qrow${k ? " bk" : ""}${!k && (GOTS[p] || 0) > 0 ? " next" : ""}"><span class="pin" data-n="${esc(n)}" data-from="${p}"><span class="thi th${TH[n]}"></span><b>${esc(NAME[n])}</b><small class="num">TH${TH[n]} · ${label(p, k, n)}</small></span>${k ? `<button type="button" class="up" data-k="${k}" aria-label="Move ${esc(NAME[n])} up">↑</button>` : ""}<button type="button" class="x" data-n="${esc(n)}" aria-label="Remove ${esc(NAME[n])}">×</button></span>`).join("")
+          + (list.length < MAXQ && !member ? '<span class="qadd">+ backup</span>' : "")
+          : `<span class="ph">${changed ? "Removed" : "Drop a player"}</span>`;
       });
-      B.querySelectorAll(".trow").forEach((r) => r.classList.toggle("mine", ME.my_tags.includes(A[r.dataset.p])));
-      const mineB = Object.keys(A).filter((p) => ME.my_tags.includes(A[p]));
-      $("tbmine").innerHTML = member ? (mineB.length ? "Your targets: " + mineB.map((p) => `<b>#${p} ${esc(B.querySelector(`.trow[data-p="${p}"] .tnm b`).textContent)}</b>`).join(", ") : "No target yet") : "";
+      B.querySelectorAll(".trow").forEach((r) => r.classList.toggle("mine", q(r.dataset.p).some((t) => ME.my_tags.includes(t))));
+      const mineB = Object.keys(A).filter((p) => q(p).some((t) => ME.my_tags.includes(t)));
+      $("tbmine").innerHTML = member ? (mineB.length ? "Your targets: " + mineB.map((p) => { const k = q(p).findIndex((t) => ME.my_tags.includes(t)); return `<b>#${p} ${esc(B.querySelector(`.trow[data-p="${p}"] .tnm b`).textContent)}${k ? ` (backup ${k})` : ""}</b>`; }).join(", ") : "No target yet") : "";
       let planned = 0, total = 0;
       B.querySelectorAll(".pchip").forEach((c) => {
-        const n = c.dataset.n, b = basesOf(n), lf = LEFT[n]; planned += b.length; total += lf;
-        c.querySelector("small").textContent = "TH" + c.dataset.th + (b.length ? " · #" + b.join(" #") : "");
-        c.querySelector(".pips").innerHTML = '<i class="u"></i>'.repeat(apm - lf) + '<i class="a"></i>'.repeat(b.length) + '<i class="f"></i>'.repeat(Math.max(0, lf - b.length));
-        c.classList.toggle("used", b.length >= lf && lf > 0); c.classList.toggle("spent", lf === 0);
+        const n = c.dataset.n, b = basesOf(n), lf = LEFT[n], mn = mainsOf(n), bk = b.length - mn.length; planned += mn.length; total += lf;
+        c.querySelector("small").textContent = "TH" + c.dataset.th + (b.length ? " · " + b.map((p) => "#" + p + (q(p)[0] === n ? "" : "b")).join(" ") : "");
+        c.querySelector(".pips").innerHTML = '<i class="u"></i>'.repeat(apm - lf) + '<i class="a"></i>'.repeat(mn.length) + '<i class="f"></i>'.repeat(Math.max(0, lf - mn.length)) + (bk ? `<em class="bkn">+${bk}</em>` : "");
+        c.classList.toggle("used", mn.length >= lf && lf > 0); c.classList.toggle("spent", lf === 0);
         c.classList.toggle("sel", !!pick && pick.n === n && !pick.from);
       });
-      B.querySelectorAll(".pin").forEach((x) => x.classList.toggle("sel", !!pick && pick.from === x.dataset.from));
-      const ch = new Set([...Object.keys(A), ...Object.keys(SENT)].filter((p) => (A[p] || "") !== (SENT[p] || ""))).size;
+      B.querySelectorAll(".pin").forEach((x) => x.classList.toggle("sel", !!pick && pick.from === x.dataset.from && pick.n === x.dataset.n));
+      const ch = new Set([...Object.keys(A), ...Object.keys(SENT)].filter((p) => !same(A[p], SENT[p]))).size;
       $("tbsum").textContent = planned + " of " + total + " attacks planned" + (ch ? " · " + ch + " not saved" : "");
       for (const id of ["tbok", "tbok2"]) { const ok = $(id); ok.textContent = ch ? "Confirm " + ch : "Confirm"; ok.classList.toggle("dim", !ch); }
       $("tbok2").hidden = !ch; $("tbclr").hidden = !ch; hint();
     }
     function hint() {
       const th = pick ? +chip(pick.n).dataset.th : 0;
-      slots().forEach((s) => { s.classList.remove("ok", "hard", "vhard"); if (!pick || s.classList.contains("full")) return; const g = +s.dataset.th - th; s.classList.add(g <= 0 ? "ok" : g === 1 ? "hard" : "vhard"); });
+      slots().forEach((s) => { s.classList.remove("ok", "hard", "vhard"); if (!pick || q(s.dataset.p).length >= MAXQ) return; const g = +s.dataset.th - th; s.classList.add(g <= 0 ? "ok" : g === 1 ? "hard" : "vhard"); });
       B.classList.toggle("picking", !!pick);
     }
+    function drop(n, p) { A[p] = q(p).filter((x) => x !== n); if (!A[p].length) delete A[p]; }
     function put(n, p, from) {
       pick = null;
       if (from && from === p) { draw(); return; }
-      if (from) delete A[from];
-      if (p && A[p] !== n) {
-        const b = basesOf(n);
+      if (p && q(p).includes(n)) { toast(NAME[n] + " is already on #" + p); draw(); return; }
+      if (p && q(p).length >= MAXQ) { toast("#" + p + " already has " + MAXQ + " players"); draw(); return; }
+      if (from) drop(n, from);
+      if (p) {
         if (!from && LEFT[n] === 0) { toast(NAME[n] + " has used all attacks"); draw(); return; }
-        if (!from && b.length >= LEFT[n]) { if (LEFT[n] === 1) delete A[b[0]]; else { toast(NAME[n] + " already has " + LEFT[n] + " targets. Drag one of them to move it"); draw(); return; } }
-        A[p] = n;
+        const mn = mainsOf(n);
+        if (!q(p).length && !from && mn.length >= LEFT[n]) {
+          if (LEFT[n] === 1) drop(n, mn[0]);
+          else { toast(NAME[n] + " already has " + LEFT[n] + " targets. Add him as a backup, or drag one of his targets to move it"); draw(); return; }
+        }
+        A[p] = [...q(p), n];
       }
       draw();
     }
     B.addEventListener("click", (e) => {
       if (member) return;
-      const x = e.target.closest(".x"); if (x) { delete A[x.closest(".slot").dataset.p]; pick = null; draw(); return; }
+      const x = e.target.closest(".x"); if (x) { drop(x.dataset.n, x.closest(".slot").dataset.p); pick = null; draw(); return; }
+      const up = e.target.closest(".up"); if (up) { const p = up.closest(".slot").dataset.p, k = +up.dataset.k, l = q(p).slice(); [l[k - 1], l[k]] = [l[k], l[k - 1]]; A[p] = l; pick = null; draw(); return; }
       if (dragged) return;
       const c = e.target.closest(".pchip"); if (c) { pick = pick && pick.n === c.dataset.n && !pick.from ? null : { n: c.dataset.n, from: null }; draw(); return; }
+      const pin = e.target.closest(".pin"); if (pin && !pick) { pick = { n: pin.dataset.n, from: pin.dataset.from }; draw(); return; }
       const s = e.target.closest(".slot[data-p]"); if (s && pick) { put(pick.n, s.dataset.p, pick.from); return; }
-      const pin = e.target.closest(".pin"); if (pin) { pick = { n: pin.dataset.n, from: pin.dataset.from }; draw(); }
     });
-    B.addEventListener("pointerdown", (e) => { const src = e.target.closest(".pchip, .pin"); if (!src || e.button > 0 || member) return; drag = { n: src.dataset.n, from: src.dataset.from || null, x: e.clientX, y: e.clientY, src }; dragged = false; });
+    B.addEventListener("pointerdown", (e) => { if (e.target.closest(".x, .up")) return; const src = e.target.closest(".pchip, .pin"); if (!src || e.button > 0 || member) return; drag = { n: src.dataset.n, from: src.dataset.from || null, x: e.clientX, y: e.clientY, src }; dragged = false; });
     window.addEventListener("pointermove", (e) => {
       if (!drag) return;
       if (!dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
@@ -1899,13 +1922,14 @@ window.LIVE = (function () {
         ghost && ghost.remove(); ghost = null; B.classList.remove("dragging"); slots().forEach((s) => s.classList.remove("over")); setTimeout(() => { dragged = false; }, 0); }
       drag = null;
     });
-    $("tbclr").onclick = () => { A = Object.assign({}, SENT); pick = null; draw(); };
+    window.addEventListener("pointercancel", () => { if (ghost) ghost.remove(); ghost = null; drag = null; dragged = false; B.classList.remove("dragging"); });
+    $("tbclr").onclick = () => { A = clone(SENT); pick = null; draw(); };
     $("tbok2").onclick = () => $("tbok").click();
     $("tbok").onclick = async () => {
-      const ch = [...new Set([...Object.keys(A), ...Object.keys(SENT)])].filter((p) => (A[p] || "") !== (SENT[p] || ""));
+      const ch = [...new Set([...Object.keys(A), ...Object.keys(SENT)])].filter((p) => !same(A[p], SENT[p]));
       if (!ch.length) { toast("Nothing new to save"); return; }
       const ok = $("tbok"); ok.disabled = true; ok.textContent = "Saving…";
-      try { await saveTargets(d, A); const who = new Set(ch.flatMap((p) => [A[p], SENT[p]]).filter(Boolean)); SENT = Object.assign({}, A); draw(); toast("Targets saved for " + who.size + " player" + (who.size > 1 ? "s" : "")); }
+      try { await saveTargets(d, A); const who = new Set(ch.flatMap((p) => [...q(p), ...(SENT[p] || [])])); SENT = clone(A); draw(); toast("Targets saved for " + who.size + " player" + (who.size > 1 ? "s" : "")); }
       catch (e) { toast(e.message || "Could not save the targets"); draw(); }
       finally { ok.disabled = false; }
     };
@@ -1928,8 +1952,11 @@ window.LIVE = (function () {
         doc.wars.push(war);
       }
       const NAME = Object.fromEntries(M.ours.map((m) => [m.tag, m.name])), slotNo = {};
-      war.assignments = Object.keys(A).sort((a, b) => a - b).map((p) => { const t = A[p]; slotNo[t] = (slotNo[t] || 0) + 1;
-        return { id: "a-" + p + "-" + t.replace("#", ""), memberId: "tag:" + t, playerName: NAME[t] || "", attackSlot: Math.min(2, slotNo[t]), targetNumber: +p, backupTarget: null, note: "", status: "Assigned" }; });
+      war.assignments = Object.keys(A).sort((a, b) => a - b).flatMap((p) => (A[p] || []).map((t, k) => {
+        if (k === 0) slotNo[t] = (slotNo[t] || 0) + 1;
+        return { id: "a-" + p + "-" + t.replace("#", "") + (k ? "-b" : ""), memberId: "tag:" + t, playerName: NAME[t] || "", attackSlot: k ? null : Math.min(2, slotNo[t]),
+          targetNumber: +p, backupTarget: null, note: k ? "Backup " + k : "", status: k ? "Backup" : "Assigned", backup: k > 0, queue: k };
+      }));
       war.updatedAt = Date.now();
       const { data: res, error: e2 } = await L.sb.rpc("clan_doc_save", { p_clan_id: L.clanId, p_doc_key: "war", p_data: doc, p_base_version: row ? row.version || 0 : 0 });
       if (e2) throw new Error(e2.message);

@@ -1,13 +1,11 @@
 <!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Copy code · site-data</title>
 <style>body{font:16px system-ui;margin:0;padding:20px;background:#0f1622;color:#e8eef7}button{font:600 17px system-ui;padding:14px 22px;border-radius:10px;border:1px solid #3d8bfd;background:#1a2a44;color:#cfe2ff;width:100%;max-width:420px}
 .ok{border-color:#3cb371;color:#b6f0c9;background:#163322}p{color:#9fb0c6}pre{white-space:pre-wrap;word-break:break-all;font:11px ui-monospace,monospace;background:#0a0f17;padding:12px;border-radius:8px;max-height:50vh;overflow:auto}</style></head><body>
-<h2>site-data · index.ts</h2><p>290 lines. The last line must be <b>});</b></p>
-<button id="b">Copy all code</button><p id="m"></p><pre id="c">import &quot;jsr:@supabase/functions-js/edge-runtime.d.ts&quot;;
+<h2>site-data · index.ts</h2><p>279 lines, 18,599 characters (the phone paste limit is 20,000). The last line must be <b>});</b></p>
+<button id="b">Copy all code</button><p id="m"></p><pre id="c">// 50 Champs site-data (read only). Actions: war_now, cwl, cwl_history, war_history, war_detail, battles, home, find_search, find_labels, find_clan.
+import &quot;jsr:@supabase/functions-js/edge-runtime.d.ts&quot;;
 import { createClient } from &quot;npm:@supabase/supabase-js@2&quot;;
 
-// 50 Champs: site-data. Read-only data for the new War, Home and Find a clan pages.
-// Actions: war_now, cwl, cwl_history, war_history (paged, with totals), war_detail, home, find_search, find_labels, find_clan.
-// It only reads: our tables, the archive (read only) and the Clash API. It never writes to the archive.
 
 const SUPABASE_URL = Deno.env.get(&quot;SUPABASE_URL&quot;) || &quot;&quot;;
 const SECRET_KEY = Deno.env.get(&quot;SUPABASE_SERVICE_ROLE_KEY&quot;) || Deno.env.get(&quot;SUPABASE_SECRET_KEY&quot;) || &quot;&quot;;
@@ -16,9 +14,9 @@ const API_BASE = (Deno.env.get(&quot;CLASH_API_BASE_URL&quot;) || &quot;https://
 const db = createClient(SUPABASE_URL, SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
 const CORS = {
-  &quot;Access-Control-Allow-Origin&quot;: &quot;*&quot;,
-  &quot;Access-Control-Allow-Headers&quot;: &quot;authorization, x-client-info, apikey, content-type&quot;,
-  &quot;Access-Control-Allow-Methods&quot;: &quot;POST, OPTIONS&quot;,
+&quot;Access-Control-Allow-Origin&quot;: &quot;*&quot;,
+&quot;Access-Control-Allow-Headers&quot;: &quot;authorization, x-client-info, apikey, content-type&quot;,
+&quot;Access-Control-Allow-Methods&quot;: &quot;POST, OPTIONS&quot;,
 };
 const json = (data: unknown, status = 200) =&gt; new Response(JSON.stringify(data), { status, headers: { ...CORS, &quot;Content-Type&quot;: &quot;application/json&quot; } });
 const fail = (message: string, status = 400) =&gt; json({ message }, status);
@@ -26,271 +24,262 @@ const enc = (t: string) =&gt; encodeURIComponent(t);
 const TAG = /^#[0289PYLQGRJCUV]{3,12}$/;
 
 async function clash(path: string) {
-  try {
-    const r = await fetch(API_BASE + path, { headers: { accept: &quot;application/json&quot;, authorization: `Bearer ${CLASH_TOKEN}` } });
-    const data: any = await r.json().catch(() =&gt; null);
-    return { ok: r.ok, status: r.status, data };
-  } catch (_e) {
-    return { ok: false, status: 0, data: null as any };
-  }
+try {
+const r = await fetch(API_BASE + path, { headers: { accept: &quot;application/json&quot;, authorization: `Bearer ${CLASH_TOKEN}` } });
+const data: any = await r.json().catch(() =&gt; null);
+return { ok: r.ok, status: r.status, data };
+} catch (_e) {
+return { ok: false, status: 0, data: null as any };
+}
 }
 
-// a member of the clan (linked game account, site role or platform admin)
 async function access(userId: string, clanId: string) {
-  const [cu, ur, links] = await Promise.all([
-    db.from(&quot;clan_users&quot;).select(&quot;role&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;user_id&quot;, userId).eq(&quot;status&quot;, &quot;active&quot;).maybeSingle(),
-    db.from(&quot;user_roles&quot;).select(&quot;role&quot;).eq(&quot;user_id&quot;, userId).maybeSingle(),
-    db.from(&quot;player_links&quot;).select(&quot;player_tag&quot;).eq(&quot;user_id&quot;, userId),
-  ]);
-  const tags = (links.data || []).map((x: any) =&gt; x.player_tag).filter(Boolean);
-  let gameRole = &quot;&quot;;
-  if (tags.length) {
-    const { data } = await db.from(&quot;clan_members&quot;).select(&quot;role&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;active&quot;, true).in(&quot;player_tag&quot;, tags);
-    const roles = (data || []).map((x: any) =&gt; x.role);
-    gameRole = roles.includes(&quot;leader&quot;) ? &quot;leader&quot; : roles.includes(&quot;coLeader&quot;) ? &quot;coLeader&quot; : roles[0] || &quot;&quot;;
-  }
-  const siteRole = String(cu.data?.role || &quot;&quot;), admin = String(ur.data?.role || &quot;&quot;) === &quot;admin&quot;;
-  const leadership = admin || [&quot;owner&quot;, &quot;admin&quot;, &quot;leadership&quot;].includes(siteRole) || gameRole === &quot;leader&quot; || gameRole === &quot;coLeader&quot;;
-  return { member: leadership || !!siteRole || !!gameRole, leadership, my_tags: tags };
+const [cu, ur, links] = await Promise.all([
+db.from(&quot;clan_users&quot;).select(&quot;role&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;user_id&quot;, userId).eq(&quot;status&quot;, &quot;active&quot;).maybeSingle(),
+db.from(&quot;user_roles&quot;).select(&quot;role&quot;).eq(&quot;user_id&quot;, userId).maybeSingle(),
+db.from(&quot;player_links&quot;).select(&quot;player_tag&quot;).eq(&quot;user_id&quot;, userId),
+]);
+const tags = (links.data || []).map((x: any) =&gt; x.player_tag).filter(Boolean);
+let gameRole = &quot;&quot;;
+if (tags.length) {
+const { data } = await db.from(&quot;clan_members&quot;).select(&quot;role&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;active&quot;, true).in(&quot;player_tag&quot;, tags);
+const roles = (data || []).map((x: any) =&gt; x.role);
+gameRole = roles.includes(&quot;leader&quot;) ? &quot;leader&quot; : roles.includes(&quot;coLeader&quot;) ? &quot;coLeader&quot; : roles[0] || &quot;&quot;;
+}
+const siteRole = String(cu.data?.role || &quot;&quot;), admin = String(ur.data?.role || &quot;&quot;) === &quot;admin&quot;;
+const leadership = admin || [&quot;owner&quot;, &quot;admin&quot;, &quot;leadership&quot;].includes(siteRole) || gameRole === &quot;leader&quot; || gameRole === &quot;coLeader&quot;;
+return { member: leadership || !!siteRole || !!gameRole, leadership, my_tags: tags };
 }
 
-// the current war, regular or CWL
 async function currentWar(tag: string) {
-  const w = await clash(`/clans/${enc(tag)}/currentwar`);
-  if (w.ok &amp;&amp; w.data?.state &amp;&amp; w.data.state !== &quot;notInWar&quot;) return { war: w.data, cwl: false, private: false };
-  const priv = w.status === 403;
-  const g = await clash(`/clans/${enc(tag)}/currentwar/leaguegroup`);
-  if (g.ok &amp;&amp; g.data?.rounds) {
-    const tags = g.data.rounds.flatMap((r: any) =&gt; r.warTags || []).filter((x: string) =&gt; x &amp;&amp; x !== &quot;#0&quot;);
-    let found: any = null;
-    // the newest round first: the war in progress, else the one in preparation
-    for (const wt of [...tags].reverse()) {
-      const x = await clash(`/clanwarleagues/wars/${enc(wt)}`);
-      if (!x.ok || ![x.data?.clan?.tag, x.data?.opponent?.tag].includes(tag)) continue;
-      if (x.data.state === &quot;inWar&quot;) { found = x.data; break; }
-      if (x.data.state === &quot;preparation&quot; &amp;&amp; !found) found = x.data;
-    }
-    if (found) {
-      if (found.opponent?.tag === tag) [found.clan, found.opponent] = [found.opponent, found.clan];
-      return { war: found, cwl: true, private: false };
-    }
-  }
-  return { war: null, cwl: false, private: priv };
+const w = await clash(`/clans/${enc(tag)}/currentwar`);
+if (w.ok &amp;&amp; w.data?.state &amp;&amp; w.data.state !== &quot;notInWar&quot;) return { war: w.data, cwl: false, private: false };
+const priv = w.status === 403;
+const g = await clash(`/clans/${enc(tag)}/currentwar/leaguegroup`);
+if (g.ok &amp;&amp; g.data?.rounds) {
+const tags = g.data.rounds.flatMap((r: any) =&gt; r.warTags || []).filter((x: string) =&gt; x &amp;&amp; x !== &quot;#0&quot;);
+let found: any = null;
+for (const wt of [...tags].reverse()) {
+const x = await clash(`/clanwarleagues/wars/${enc(wt)}`);
+if (!x.ok || ![x.data?.clan?.tag, x.data?.opponent?.tag].includes(tag)) continue;
+if (x.data.state === &quot;inWar&quot;) { found = x.data; break; }
+if (x.data.state === &quot;preparation&quot; &amp;&amp; !found) found = x.data;
+}
+if (found) {
+if (found.opponent?.tag === tag) [found.clan, found.opponent] = [found.opponent, found.clan];
+return { war: found, cwl: true, private: false };
+}
+}
+return { war: null, cwl: false, private: priv };
 }
 
 async function targetsFor(clanId: string, opponentTag: string) {
-  const { data } = await db.from(&quot;clan_workspace_docs&quot;).select(&quot;data,version&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;doc_key&quot;, &quot;war&quot;).maybeSingle();
-  const wars = (data?.data?.wars || []) as any[];
-  const w = wars.filter((x) =&gt; x &amp;&amp; x.opponentTag === opponentTag).sort((a, b) =&gt; (b.startsAt || 0) - (a.startsAt || 0))[0];
-  return { doc_version: data?.version || 0, war_id: w?.id || null, assignments: w?.assignments || [] };
+const { data } = await db.from(&quot;clan_workspace_docs&quot;).select(&quot;data,version&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;doc_key&quot;, &quot;war&quot;).maybeSingle();
+const wars = (data?.data?.wars || []) as any[];
+const w = wars.filter((x) =&gt; x &amp;&amp; x.opponentTag === opponentTag).sort((a, b) =&gt; (b.startsAt || 0) - (a.startsAt || 0))[0];
+return { doc_version: data?.version || 0, war_id: w?.id || null, assignments: w?.assignments || [] };
 }
 
 const slimClan = (c: any) =&gt; c &amp;&amp; ({ tag: c.tag, name: c.name, level: c.clanLevel, badge: c.badgeUrls?.medium || c.badgeUrls?.small || &quot;&quot;,
-  location: c.location?.name || &quot;&quot;, isCountry: !!c.location?.isCountry, countryCode: c.location?.countryCode || &quot;&quot;, language: c.chatLanguage?.name || &quot;&quot;,
-  type: c.type, members: c.members, points: c.clanPoints, builderPoints: c.clanBuilderBasePoints, capitalPoints: c.clanCapitalPoints,
-  requiredTownhall: c.requiredTownhallLevel || 0, requiredTrophies: c.requiredTrophies || 0, familyFriendly: !!c.isFamilyFriendly,
-  warFrequency: c.warFrequency, warWins: c.warWins || 0, warLosses: c.warLosses ?? null, warTies: c.warTies ?? null, warWinStreak: c.warWinStreak || 0,
-  publicWarLog: !!c.isWarLogPublic, warLeague: c.warLeague?.name || &quot;&quot;, capitalLeague: c.capitalLeague?.name || &quot;&quot;,
-  labels: (c.labels || []).map((l: any) =&gt; ({ name: l.name, icon: l.iconUrls?.small || &quot;&quot; })), description: c.description || &quot;&quot;,
-  capitalHall: c.clanCapital?.capitalHallLevel || 0,
-  districts: (c.clanCapital?.districts || []).map((d: any) =&gt; ({ name: d.name, level: d.districtHallLevel })) });
+location: c.location?.name || &quot;&quot;, isCountry: !!c.location?.isCountry, countryCode: c.location?.countryCode || &quot;&quot;, language: c.chatLanguage?.name || &quot;&quot;,
+type: c.type, members: c.members, points: c.clanPoints, builderPoints: c.clanBuilderBasePoints, capitalPoints: c.clanCapitalPoints,
+requiredTownhall: c.requiredTownhallLevel || 0, requiredTrophies: c.requiredTrophies || 0, familyFriendly: !!c.isFamilyFriendly,
+warFrequency: c.warFrequency, warWins: c.warWins || 0, warLosses: c.warLosses ?? null, warTies: c.warTies ?? null, warWinStreak: c.warWinStreak || 0,
+publicWarLog: !!c.isWarLogPublic, warLeague: c.warLeague?.name || &quot;&quot;, capitalLeague: c.capitalLeague?.name || &quot;&quot;,
+labels: (c.labels || []).map((l: any) =&gt; ({ name: l.name, icon: l.iconUrls?.small || &quot;&quot; })), description: c.description || &quot;&quot;,
+capitalHall: c.clanCapital?.capitalHallLevel || 0,
+districts: (c.clanCapital?.districts || []).map((d: any) =&gt; ({ name: d.name, level: d.districtHallLevel })) });
 
 Deno.serve(async (req) =&gt; {
-  if (req.method === &quot;OPTIONS&quot;) return new Response(&quot;ok&quot;, { headers: CORS });
-  if (req.method !== &quot;POST&quot;) return fail(&quot;Use POST.&quot;, 405);
-  try {
-    const token = (req.headers.get(&quot;Authorization&quot;) || &quot;&quot;).replace(/^Bearer\s+/i, &quot;&quot;);
-    const { data: u } = await db.auth.getUser(token);
-    const userId = u?.user?.id;
-    if (!userId) return fail(&quot;Sign in first.&quot;, 401);
-    const body = await req.json().catch(() =&gt; ({}));
-    const action = String(body.action || &quot;&quot;);
+if (req.method === &quot;OPTIONS&quot;) return new Response(&quot;ok&quot;, { headers: CORS });
+if (req.method !== &quot;POST&quot;) return fail(&quot;Use POST.&quot;, 405);
+try {
+const token = (req.headers.get(&quot;Authorization&quot;) || &quot;&quot;).replace(/^Bearer\s+/i, &quot;&quot;);
+const { data: u } = await db.auth.getUser(token);
+const userId = u?.user?.id;
+if (!userId) return fail(&quot;Sign in first.&quot;, 401);
+const body = await req.json().catch(() =&gt; ({}));
+const action = String(body.action || &quot;&quot;);
 
-    // ---------- Find a clan: any signed-in user ----------
-    if (action === &quot;find_search&quot;) {
-      const q = new URLSearchParams();
-      const name = String(body.name || &quot;&quot;).trim();
-      if (name.length &gt;= 3) q.set(&quot;name&quot;, name);
-      if (body.locationId) q.set(&quot;locationId&quot;, String(Number(body.locationId)));
-      if (body.warFrequency) q.set(&quot;warFrequency&quot;, String(body.warFrequency));
-      if (body.minMembers) q.set(&quot;minMembers&quot;, String(Math.max(2, Math.min(50, Number(body.minMembers)))));
-      if (body.maxMembers) q.set(&quot;maxMembers&quot;, String(Math.max(2, Math.min(50, Number(body.maxMembers)))));
-      if (body.minClanPoints) q.set(&quot;minClanPoints&quot;, String(Number(body.minClanPoints)));
-      if (body.minClanLevel) q.set(&quot;minClanLevel&quot;, String(Math.max(2, Number(body.minClanLevel))));
-      if (Array.isArray(body.labelIds) &amp;&amp; body.labelIds.length) q.set(&quot;labelIds&quot;, body.labelIds.slice(0, 3).map(Number).join(&quot;,&quot;));
-      if (![...q.keys()].length) q.set(&quot;minMembers&quot;, &quot;10&quot;);
-      q.set(&quot;limit&quot;, String(Math.min(Number(body.limit) || 100, 200)));
-      if (body.after) q.set(&quot;after&quot;, String(body.after));
-      const r = await clash(`/clans?${q}`);
-      if (!r.ok) return fail(r.data?.message || r.data?.reason || &quot;Clan search is not available right now.&quot;, r.status === 400 ? 400 : 502);
-      return json({ items: (r.data?.items || []).map(slimClan), after: r.data?.paging?.cursors?.after || null });
-    }
-    if (action === &quot;find_labels&quot;) {
-      const [l, loc] = await Promise.all([clash(`/labels/clans`), clash(`/locations?limit=300`)]);
-      return json({ labels: (l.data?.items || []).map((x: any) =&gt; ({ id: x.id, name: x.name, icon: x.iconUrls?.small || &quot;&quot; })),
-        locations: (loc.data?.items || []).filter((x: any) =&gt; x.isCountry).map((x: any) =&gt; ({ id: x.id, name: x.name, code: x.countryCode })) });
-    }
-    if (action === &quot;find_clan&quot;) {
-      const tag = String(body.tag || &quot;&quot;).toUpperCase().replace(/^([^#])/, &quot;#$1&quot;);
-      if (!TAG.test(tag)) return fail(&quot;Check the clan tag.&quot;, 400);
-      const c = await clash(`/clans/${enc(tag)}`);
-      if (!c.ok) return fail(c.status === 404 ? &quot;No clan with this tag.&quot; : &quot;Clan data is not available right now.&quot;, c.status === 404 ? 404 : 502);
-      const [war, log, raids] = await Promise.all([
-        c.data.isWarLogPublic ? currentWar(tag) : Promise.resolve({ war: null, cwl: false, private: true }),
-        c.data.isWarLogPublic ? clash(`/clans/${enc(tag)}/warlog?limit=10`) : Promise.resolve({ ok: false, data: null }),
-        clash(`/clans/${enc(tag)}/capitalraidseasons?limit=1`),
-      ]);
-      // war stars and war preference are only on player profiles: use our recent cache, ask the API for the rest (nothing is written)
-      const members = c.data.memberList || [];
-      const tags = members.map((m: any) =&gt; m.tag);
-      const since = new Date(Date.now() - 6 * 3600e3).toISOString();
-      const { data: cached } = tags.length ? await db.from(&quot;player_cache&quot;).select(&quot;player_tag,data&quot;).in(&quot;player_tag&quot;, tags).gte(&quot;fetched_at&quot;, since) : { data: [] };
-      const P = new Map((cached || []).map((x: any) =&gt; [x.player_tag, x.data]));
-      const miss = tags.filter((t: string) =&gt; !P.has(t));
-      for (let i = 0; i &lt; miss.length; i += 10) {
-        const got = await Promise.all(miss.slice(i, i + 10).map((t: string) =&gt; clash(`/players/${enc(t)}`)));
-        got.forEach((g, k) =&gt; { if (g.ok &amp;&amp; g.data) P.set(miss[i + k], { warStars: g.data.warStars, warPreference: g.data.warPreference }); });
-      }
-      return json({
-        clan: slimClan(c.data),
-        members: members.map((m: any, i: number) =&gt; ({ tag: m.tag, name: m.name, role: m.role, th: m.townHallLevel, xp: m.expLevel, rank: i + 1,
-          trophies: m.trophies, league: m.leagueTier?.name || m.league?.name || &quot;&quot;, leagueIcon: m.leagueTier?.iconUrls?.small || m.league?.iconUrls?.small || &quot;&quot;,
-          builderTrophies: m.builderBaseTrophies, builderLeague: m.builderBaseLeague?.name || &quot;&quot;, donations: m.donations, received: m.donationsReceived,
-          warStars: P.get(m.tag)?.warStars ?? null, warPreference: P.get(m.tag)?.warPreference || &quot;&quot; })),
-        war: war.war, war_cwl: war.cwl,
-        warlog: log.ok ? (log.data?.items || []).map((x: any) =&gt; ({ result: x.result, end: x.endTime, size: x.teamSize, stars: x.clan?.stars, destr: x.clan?.destructionPercentage,
-          oppStars: x.opponent?.stars, opp: { name: x.opponent?.name || &quot;&quot;, tag: x.opponent?.tag || &quot;&quot;, badge: x.opponent?.badgeUrls?.small || &quot;&quot; } })) : null,
-        raid: raids.ok ? (raids.data?.items || [])[0] || null : null,
-      });
-    }
+if (action === &quot;find_search&quot;) {
+const q = new URLSearchParams();
+const name = String(body.name || &quot;&quot;).trim();
+if (name.length &gt;= 3) q.set(&quot;name&quot;, name);
+if (body.locationId) q.set(&quot;locationId&quot;, String(Number(body.locationId)));
+if (body.warFrequency) q.set(&quot;warFrequency&quot;, String(body.warFrequency));
+if (body.minMembers) q.set(&quot;minMembers&quot;, String(Math.max(2, Math.min(50, Number(body.minMembers)))));
+if (body.maxMembers) q.set(&quot;maxMembers&quot;, String(Math.max(2, Math.min(50, Number(body.maxMembers)))));
+if (body.minClanPoints) q.set(&quot;minClanPoints&quot;, String(Number(body.minClanPoints)));
+if (body.minClanLevel) q.set(&quot;minClanLevel&quot;, String(Math.max(2, Number(body.minClanLevel))));
+if (Array.isArray(body.labelIds) &amp;&amp; body.labelIds.length) q.set(&quot;labelIds&quot;, body.labelIds.slice(0, 3).map(Number).join(&quot;,&quot;));
+if (![...q.keys()].length) q.set(&quot;minMembers&quot;, &quot;10&quot;);
+q.set(&quot;limit&quot;, String(Math.min(Number(body.limit) || 100, 200)));
+if (body.after) q.set(&quot;after&quot;, String(body.after));
+const r = await clash(`/clans?${q}`);
+if (!r.ok) return fail(r.data?.message || r.data?.reason || &quot;Clan search is not available right now.&quot;, r.status === 400 ? 400 : 502);
+return json({ items: (r.data?.items || []).map(slimClan), after: r.data?.paging?.cursors?.after || null });
+}
+if (action === &quot;find_labels&quot;) {
+const [l, loc] = await Promise.all([clash(`/labels/clans`), clash(`/locations?limit=300`)]);
+return json({ labels: (l.data?.items || []).map((x: any) =&gt; ({ id: x.id, name: x.name, icon: x.iconUrls?.small || &quot;&quot; })),
+locations: (loc.data?.items || []).filter((x: any) =&gt; x.isCountry).map((x: any) =&gt; ({ id: x.id, name: x.name, code: x.countryCode })) });
+}
+if (action === &quot;find_clan&quot;) {
+const tag = String(body.tag || &quot;&quot;).toUpperCase().replace(/^([^#])/, &quot;#$1&quot;);
+if (!TAG.test(tag)) return fail(&quot;Check the clan tag.&quot;, 400);
+const c = await clash(`/clans/${enc(tag)}`);
+if (!c.ok) return fail(c.status === 404 ? &quot;No clan with this tag.&quot; : &quot;Clan data is not available right now.&quot;, c.status === 404 ? 404 : 502);
+const [war, log, raids] = await Promise.all([
+c.data.isWarLogPublic ? currentWar(tag) : Promise.resolve({ war: null, cwl: false, private: true }),
+c.data.isWarLogPublic ? clash(`/clans/${enc(tag)}/warlog?limit=10`) : Promise.resolve({ ok: false, data: null }),
+clash(`/clans/${enc(tag)}/capitalraidseasons?limit=1`),
+]);
+const members = c.data.memberList || [];
+const tags = members.map((m: any) =&gt; m.tag);
+const since = new Date(Date.now() - 6 * 3600e3).toISOString();
+const { data: cached } = tags.length ? await db.from(&quot;player_cache&quot;).select(&quot;player_tag,data&quot;).in(&quot;player_tag&quot;, tags).gte(&quot;fetched_at&quot;, since) : { data: [] };
+const P = new Map((cached || []).map((x: any) =&gt; [x.player_tag, x.data]));
+const miss = tags.filter((t: string) =&gt; !P.has(t));
+for (let i = 0; i &lt; miss.length; i += 10) {
+const got = await Promise.all(miss.slice(i, i + 10).map((t: string) =&gt; clash(`/players/${enc(t)}`)));
+got.forEach((g, k) =&gt; { if (g.ok &amp;&amp; g.data) P.set(miss[i + k], { warStars: g.data.warStars, warPreference: g.data.warPreference }); });
+}
+return json({
+clan: slimClan(c.data),
+members: members.map((m: any, i: number) =&gt; ({ tag: m.tag, name: m.name, role: m.role, th: m.townHallLevel, xp: m.expLevel, rank: i + 1,
+trophies: m.trophies, league: m.leagueTier?.name || m.league?.name || &quot;&quot;, leagueIcon: m.leagueTier?.iconUrls?.small || m.league?.iconUrls?.small || &quot;&quot;,
+builderTrophies: m.builderBaseTrophies, builderLeague: m.builderBaseLeague?.name || &quot;&quot;, donations: m.donations, received: m.donationsReceived,
+warStars: P.get(m.tag)?.warStars ?? null, warPreference: P.get(m.tag)?.warPreference || &quot;&quot; })),
+war: war.war, war_cwl: war.cwl,
+warlog: log.ok ? (log.data?.items || []).map((x: any) =&gt; ({ result: x.result, end: x.endTime, size: x.teamSize, stars: x.clan?.stars, destr: x.clan?.destructionPercentage,
+oppStars: x.opponent?.stars, opp: { name: x.opponent?.name || &quot;&quot;, tag: x.opponent?.tag || &quot;&quot;, badge: x.opponent?.badgeUrls?.small || &quot;&quot; } })) : null,
+raid: raids.ok ? (raids.data?.items || [])[0] || null : null,
+});
+}
 
-    // ---------- our clan: members only ----------
-    const clanId = String(body.clan_id || &quot;&quot;);
-    if (!/^[0-9a-f-]{36}$/i.test(clanId)) return fail(&quot;Clan not found.&quot;, 404);
-    const { data: clan } = await db.from(&quot;clans&quot;).select(&quot;id,tag,name&quot;).eq(&quot;id&quot;, clanId).maybeSingle();
-    if (!clan) return fail(&quot;Clan not found.&quot;, 404);
-    const acc = await access(userId, clanId);
-    if (!acc.member) return fail(&quot;Only members of this clan can open this page.&quot;, 403);
-    const me = { leadership: acc.leadership, my_tags: acc.my_tags };
+const clanId = String(body.clan_id || &quot;&quot;);
+if (!/^[0-9a-f-]{36}$/i.test(clanId)) return fail(&quot;Clan not found.&quot;, 404);
+const { data: clan } = await db.from(&quot;clans&quot;).select(&quot;id,tag,name&quot;).eq(&quot;id&quot;, clanId).maybeSingle();
+if (!clan) return fail(&quot;Clan not found.&quot;, 404);
+const acc = await access(userId, clanId);
+if (!acc.member) return fail(&quot;Only members of this clan can open this page.&quot;, 403);
+const me = { leadership: acc.leadership, my_tags: acc.my_tags };
 
-    if (action === &quot;war_now&quot;) {
-      const cw = await currentWar(clan.tag);
-      const t = cw.war ? await targetsFor(clanId, cw.war.opponent?.tag || &quot;&quot;) : { doc_version: 0, war_id: null, assignments: [] };
-      return json({ me, ...cw, targets: t, fetched_at: new Date().toISOString() });
-    }
+if (action === &quot;war_now&quot;) {
+const cw = await currentWar(clan.tag);
+const t = cw.war ? await targetsFor(clanId, cw.war.opponent?.tag || &quot;&quot;) : { doc_version: 0, war_id: null, assignments: [] };
+return json({ me, ...cw, targets: t, fetched_at: new Date().toISOString() });
+}
 
-    if (action === &quot;cwl&quot;) {
-      const g = await clash(`/clans/${enc(clan.tag)}/currentwar/leaguegroup`);
-      if (!g.ok || !g.data?.rounds) return json({ me, group: null });
-      const tags = g.data.rounds.flatMap((r: any, i: number) =&gt; (r.warTags || []).filter((x: string) =&gt; x &amp;&amp; x !== &quot;#0&quot;).map((wt: string) =&gt; ({ wt, round: i + 1 })));
-      const wars: any[] = [];
-      for (const { wt, round } of tags) {
-        const x = await clash(`/clanwarleagues/wars/${enc(wt)}`);
-        if (!x.ok || ![x.data?.clan?.tag, x.data?.opponent?.tag].includes(clan.tag)) continue;
-        if (x.data.opponent?.tag === clan.tag) [x.data.clan, x.data.opponent] = [x.data.opponent, x.data.clan];
-        wars.push({ round, ...x.data });
-      }
-      return json({ me, group: { season: g.data.season, state: g.data.state,
-        clans: (g.data.clans || []).map((c: any) =&gt; ({ tag: c.tag, name: c.name, level: c.clanLevel, badge: c.badgeUrls?.small || &quot;&quot;, members: (c.members || []).length })) }, wars });
-    }
+if (action === &quot;cwl&quot;) {
+const g = await clash(`/clans/${enc(clan.tag)}/currentwar/leaguegroup`);
+if (!g.ok || !g.data?.rounds) return json({ me, group: null });
+const tags = g.data.rounds.flatMap((r: any, i: number) =&gt; (r.warTags || []).filter((x: string) =&gt; x &amp;&amp; x !== &quot;#0&quot;).map((wt: string) =&gt; ({ wt, round: i + 1 })));
+const wars: any[] = [];
+for (const { wt, round } of tags) {
+const x = await clash(`/clanwarleagues/wars/${enc(wt)}`);
+if (!x.ok || ![x.data?.clan?.tag, x.data?.opponent?.tag].includes(clan.tag)) continue;
+if (x.data.opponent?.tag === clan.tag) [x.data.clan, x.data.opponent] = [x.data.opponent, x.data.clan];
+wars.push({ round, ...x.data });
+}
+return json({ me, group: { season: g.data.season, state: g.data.state,
+clans: (g.data.clans || []).map((c: any) =&gt; ({ tag: c.tag, name: c.name, level: c.clanLevel, badge: c.badgeUrls?.small || &quot;&quot;, members: (c.members || []).length })) }, wars });
+}
 
-    // CWL rounds we saved ourselves (the game&#x27;s war log only keeps a season total)
-    if (action === &quot;cwl_history&quot;) {
-      const { data: wars, error } = await db.from(&quot;clan_wars&quot;)
-        .select(&quot;war_key,state,start_time,end_time,team_size,opponent_tag,opponent_name,clan_name,clan_stars,clan_destruction,opponent_stars,opponent_destruction,members&quot;)
-        .eq(&quot;clan_id&quot;, clanId).eq(&quot;war_type&quot;, &quot;cwl&quot;).order(&quot;start_time&quot;, { ascending: false }).limit(70);
-      if (error) return fail(&quot;Could not load CWL.&quot;, 500);
-      const keys = (wars || []).map((w: any) =&gt; w.war_key);
-      const { data: att } = keys.length ? await db.from(&quot;war_attacks&quot;).select(&quot;war_key,attacker_tag,attacker_name,stars,destruction,new_stars&quot;)
-        .eq(&quot;clan_id&quot;, clanId).in(&quot;war_key&quot;, keys) : { data: [] };
-      return json({ me, wars: (wars || []).map((w: any) =&gt; ({ ...w, members: (w.members || []).map((m: any) =&gt; ({ tag: m.tag, name: m.name, th: m.th, used: m.attacksUsed || 0 })) })), attacks: att || [] });
-    }
+if (action === &quot;cwl_history&quot;) {
+const { data: wars, error } = await db.from(&quot;clan_wars&quot;)
+.select(&quot;war_key,state,start_time,end_time,team_size,opponent_tag,opponent_name,clan_name,clan_stars,clan_destruction,opponent_stars,opponent_destruction,members&quot;)
+.eq(&quot;clan_id&quot;, clanId).eq(&quot;war_type&quot;, &quot;cwl&quot;).order(&quot;start_time&quot;, { ascending: false }).limit(70);
+if (error) return fail(&quot;Could not load CWL.&quot;, 500);
+const keys = (wars || []).map((w: any) =&gt; w.war_key);
+const { data: att } = keys.length ? await db.from(&quot;war_attacks&quot;).select(&quot;war_key,attacker_tag,attacker_name,stars,destruction,new_stars&quot;)
+.eq(&quot;clan_id&quot;, clanId).in(&quot;war_key&quot;, keys) : { data: [] };
+return json({ me, wars: (wars || []).map((w: any) =&gt; ({ ...w, members: (w.members || []).map((m: any) =&gt; ({ tag: m.tag, name: m.name, th: m.th, used: m.attacksUsed || 0 })) })), attacks: att || [] });
+}
 
-    // every saved war, cleaned: CWL rounds and the war log&#x27;s CWL season totals go to CWL, a war saved twice counts once
-    if (action === &quot;war_history&quot;) {
-      const rows: any[] = [];
-      for (let from = 0; from &lt; 20000; from += 1000) {
-        const { data, error } = await db.from(&quot;war_history&quot;)
-          .select(&quot;id,war_type,team_size,attacks_per_member,start_at,end_at,clan_stars,clan_destruction,opponent_tag,opponent_name,opponent_stars,opponent_destruction,result,state&quot;)
-          .eq(&quot;clan_id&quot;, clanId).eq(&quot;state&quot;, &quot;warEnded&quot;).order(&quot;end_at&quot;, { ascending: false }).range(from, from + 999);
-        if (error) return fail(&quot;Could not load the war history.&quot;, 500);
-        rows.push(...(data || [])); if (!data || data.length &lt; 1000) break;
-      }
-      const isCwl = (x: any) =&gt; /cwl|league/i.test(String(x.war_type || &quot;&quot;));
-      const isTotal = (x: any) =&gt; !String(x.opponent_name || &quot;&quot;).trim() || (x.team_size &amp;&amp; x.clan_stars &gt; x.team_size * 3);
-      const wars: any[] = [], totals: any[] = [];
-      for (const x of rows) {
-        if (isTotal(x)) { totals.push(x); continue; }
-        if (isCwl(x)) continue;
-        const t = Date.parse(x.end_at);
-        const i = wars.findIndex((y) =&gt; y.opponent_name === x.opponent_name &amp;&amp; Math.abs(Date.parse(y.end_at) - t) &lt; 6 * 3600e3 &amp;&amp; y.clan_stars === x.clan_stars &amp;&amp; y.opponent_stars === x.opponent_stars);
-        if (i &lt; 0) wars.push(x); else if (!wars[i].opponent_tag &amp;&amp; x.opponent_tag) wars[i] = x;
-      }
-      const stat = (ws: any[]) =&gt; ({ n: ws.length, w: ws.filter((x) =&gt; x.result === &quot;win&quot;).length, l: ws.filter((x) =&gt; x.result === &quot;lose&quot;).length,
-        d: ws.filter((x) =&gt; x.result !== &quot;win&quot; &amp;&amp; x.result !== &quot;lose&quot;).length, stars: ws.reduce((s, x) =&gt; s + (x.clan_stars || 0), 0),
-        destr: ws.reduce((s, x) =&gt; s + Number(x.clan_destruction || 0), 0), perfect: ws.filter((x) =&gt; x.team_size &amp;&amp; x.clan_stars === x.team_size * 3).length,
-        from: ws.length ? ws[ws.length - 1].end_at : null, to: ws.length ? ws[0].end_at : null });
-      const size = Math.max(10, Math.min(Number(body.limit) || 50, 100)), offset = Math.max(0, Number(body.offset) || 0);
-      return json({ me, total: wars.length, all: stat(wars), offset, limit: size, wars: wars.slice(offset, offset + size), cwl_totals: totals, archive_from: &quot;2026-09-01&quot; });
-    }
+if (action === &quot;war_history&quot;) {
+const rows: any[] = [];
+for (let from = 0; from &lt; 20000; from += 1000) {
+const { data, error } = await db.from(&quot;war_history&quot;)
+.select(&quot;id,war_type,team_size,attacks_per_member,start_at,end_at,clan_stars,clan_destruction,opponent_tag,opponent_name,opponent_stars,opponent_destruction,result,state&quot;)
+.eq(&quot;clan_id&quot;, clanId).eq(&quot;state&quot;, &quot;warEnded&quot;).order(&quot;end_at&quot;, { ascending: false }).range(from, from + 999);
+if (error) return fail(&quot;Could not load the war history.&quot;, 500);
+rows.push(...(data || [])); if (!data || data.length &lt; 1000) break;
+}
+const isCwl = (x: any) =&gt; /cwl|league/i.test(String(x.war_type || &quot;&quot;));
+const isTotal = (x: any) =&gt; !String(x.opponent_name || &quot;&quot;).trim() || (x.team_size &amp;&amp; x.clan_stars &gt; x.team_size * 3);
+const wars: any[] = [], totals: any[] = [];
+for (const x of rows) {
+if (isTotal(x)) { totals.push(x); continue; }
+if (isCwl(x)) continue;
+const t = Date.parse(x.end_at);
+const i = wars.findIndex((y) =&gt; y.opponent_name === x.opponent_name &amp;&amp; Math.abs(Date.parse(y.end_at) - t) &lt; 6 * 3600e3 &amp;&amp; y.clan_stars === x.clan_stars &amp;&amp; y.opponent_stars === x.opponent_stars);
+if (i &lt; 0) wars.push(x); else if (!wars[i].opponent_tag &amp;&amp; x.opponent_tag) wars[i] = x;
+}
+const stat = (ws: any[]) =&gt; ({ n: ws.length, w: ws.filter((x) =&gt; x.result === &quot;win&quot;).length, l: ws.filter((x) =&gt; x.result === &quot;lose&quot;).length,
+d: ws.filter((x) =&gt; x.result !== &quot;win&quot; &amp;&amp; x.result !== &quot;lose&quot;).length, stars: ws.reduce((s, x) =&gt; s + (x.clan_stars || 0), 0),
+destr: ws.reduce((s, x) =&gt; s + Number(x.clan_destruction || 0), 0), perfect: ws.filter((x) =&gt; x.team_size &amp;&amp; x.clan_stars === x.team_size * 3).length,
+from: ws.length ? ws[ws.length - 1].end_at : null, to: ws.length ? ws[0].end_at : null });
+const size = Math.max(10, Math.min(Number(body.limit) || 50, 100)), offset = Math.max(0, Number(body.offset) || 0);
+return json({ me, total: wars.length, all: stat(wars), offset, limit: size, wars: wars.slice(offset, offset + size), cwl_totals: totals, archive_from: &quot;2026-09-01&quot; });
+}
 
-    if (action === &quot;war_detail&quot;) {
-      const id = String(body.id || &quot;&quot;);
-      const { data: w } = await db.from(&quot;war_history&quot;).select(&quot;id,end_at&quot;).eq(&quot;id&quot;, id).eq(&quot;clan_id&quot;, clanId).maybeSingle();
-      if (!w) return fail(&quot;War not found.&quot;, 404);
-      const [a, m] = await Promise.all([
-        db.from(&quot;war_history_attacks&quot;).select(&quot;attacker_side,attacker_tag,attacker_name,attacker_town_hall,attacker_position,defender_tag,defender_name,defender_town_hall,defender_position,attack_slot,attack_order,stars,destruction&quot;)
-          .eq(&quot;war_id&quot;, id).order(&quot;attack_order&quot;, { ascending: true }),
-        db.from(&quot;war_history_members&quot;).select(&quot;side,player_tag,player_name,town_hall,map_position,attacks_used,stars_earned,missed_attacks&quot;).eq(&quot;war_id&quot;, id),
-      ]);
-      const end = w.end_at ? Date.parse(w.end_at) : 0;
-      const { data: wa } = end ? await db.from(&quot;war_attacks&quot;).select(&quot;attacker_tag,attack_no,defender_pos,stars,destruction,new_stars,best_before,prior_attacks&quot;)
-        .eq(&quot;clan_id&quot;, clanId).gte(&quot;war_end&quot;, new Date(end - 3600e3).toISOString()).lte(&quot;war_end&quot;, new Date(end + 3600e3).toISOString()) : { data: [] };
-      return json({ attacks: a.data || [], members: m.data || [], extra: wa || [] });
-    }
+if (action === &quot;war_detail&quot;) {
+const id = String(body.id || &quot;&quot;);
+const { data: w } = await db.from(&quot;war_history&quot;).select(&quot;id,end_at&quot;).eq(&quot;id&quot;, id).eq(&quot;clan_id&quot;, clanId).maybeSingle();
+if (!w) return fail(&quot;War not found.&quot;, 404);
+const [a, m] = await Promise.all([
+db.from(&quot;war_history_attacks&quot;).select(&quot;attacker_side,attacker_tag,attacker_name,attacker_town_hall,attacker_position,defender_tag,defender_name,defender_town_hall,defender_position,attack_slot,attack_order,stars,destruction&quot;)
+.eq(&quot;war_id&quot;, id).order(&quot;attack_order&quot;, { ascending: true }),
+db.from(&quot;war_history_members&quot;).select(&quot;side,player_tag,player_name,town_hall,map_position,attacks_used,stars_earned,missed_attacks&quot;).eq(&quot;war_id&quot;, id),
+]);
+const end = w.end_at ? Date.parse(w.end_at) : 0;
+const { data: wa } = end ? await db.from(&quot;war_attacks&quot;).select(&quot;attacker_tag,attack_no,defender_pos,stars,destruction,new_stars,best_before,prior_attacks&quot;)
+.eq(&quot;clan_id&quot;, clanId).gte(&quot;war_end&quot;, new Date(end - 3600e3).toISOString()).lte(&quot;war_end&quot;, new Date(end + 3600e3).toISOString()) : { data: [] };
+return json({ attacks: a.data || [], members: m.data || [], extra: wa || [] });
+}
 
-    // a member&#x27;s battles from the game&#x27;s battle log, saved by the battlelog collector (api_archive kind &quot;battle&quot;)
-    if (action === &quot;battles&quot;) {
-      const tag = String(body.tag || &quot;&quot;).toUpperCase();
-      if (!/^#[0-9A-Z]{3,15}$/.test(tag)) return fail(&quot;Player not found.&quot;, 404);
-      const { data: rows } = await db.from(&quot;api_archive&quot;).select(&quot;data&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;kind&quot;, &quot;battle&quot;)
-        .like(&quot;key&quot;, tag + &quot;:%&quot;).order(&quot;key&quot;, { ascending: false }).limit(Math.min(150, Number(body.limit) || 80));
-      const res = (l: any[], n: string) =&gt; (l || []).find((x: any) =&gt; x.name === n)?.amount || 0;
-      const three = (l: any[]) =&gt; [&quot;Gold&quot;, &quot;Elixir&quot;, &quot;DarkElixir&quot;].map((n) =&gt; res(l, n));
-      const battles = (rows || []).map((r: any) =&gt; r.data).filter(Boolean).map((b: any) =&gt; ({
-        t: b.battleTime || null, type: b.battleType || &quot;&quot;, a: b.attack !== false,
-        opp: b.opponentName || &quot;&quot;, otag: b.opponentPlayerTag || &quot;&quot;, th: b.opponentTownHallLevel || 0,
-        stars: b.stars || 0, pct: b.destructionPercentage || 0, army: b.armyShareCode || &quot;&quot;,
-        loot: three(b.lootedResources), avail: b.availableLoot ? three(b.availableLoot) : null,
-      })).sort((x: any, y: any) =&gt; String(y.t).localeCompare(String(x.t)));
-      return json({ tag, battles });
-    }
+if (action === &quot;battles&quot;) {
+const tag = String(body.tag || &quot;&quot;).toUpperCase();
+if (!/^#[0-9A-Z]{3,15}$/.test(tag)) return fail(&quot;Player not found.&quot;, 404);
+const { data: rows } = await db.from(&quot;api_archive&quot;).select(&quot;data&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;kind&quot;, &quot;battle&quot;)
+.like(&quot;key&quot;, tag + &quot;:%&quot;).order(&quot;key&quot;, { ascending: false }).limit(Math.min(150, Number(body.limit) || 80));
+const res = (l: any[], n: string) =&gt; (l || []).find((x: any) =&gt; x.name === n)?.amount || 0;
+const three = (l: any[]) =&gt; [&quot;Gold&quot;, &quot;Elixir&quot;, &quot;DarkElixir&quot;].map((n) =&gt; res(l, n));
+const battles = (rows || []).map((r: any) =&gt; r.data).filter(Boolean).map((b: any) =&gt; ({
+t: b.battleTime || null, type: b.battleType || &quot;&quot;, a: b.attack !== false,
+opp: b.opponentName || &quot;&quot;, otag: b.opponentPlayerTag || &quot;&quot;, th: b.opponentTownHallLevel || 0,
+stars: b.stars || 0, pct: b.destructionPercentage || 0, army: b.armyShareCode || &quot;&quot;,
+loot: three(b.lootedResources), avail: b.availableLoot ? three(b.availableLoot) : null,
+})).sort((x: any, y: any) =&gt; String(y.t).localeCompare(String(x.t)));
+return json({ tag, battles });
+}
 
-    if (action === &quot;home&quot;) {
-      const [ev, wars, raid, cw] = await Promise.all([
-        db.from(&quot;member_events&quot;).select(&quot;id,event_type,occurred_at,metadata&quot;).eq(&quot;clan_id&quot;, clanId).in(&quot;event_type&quot;, [&quot;joined&quot;, &quot;left&quot;, &quot;kicked&quot;, &quot;rejoined&quot;]).order(&quot;occurred_at&quot;, { ascending: false }).limit(15),
-        db.from(&quot;war_history&quot;).select(&quot;id,war_type,end_at,clan_stars,opponent_stars,clan_destruction,opponent_name,result,team_size&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;state&quot;, &quot;warEnded&quot;).order(&quot;end_at&quot;, { ascending: false }).limit(20),
-        db.from(&quot;api_archive&quot;).select(&quot;data,fetched_at&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;kind&quot;, &quot;raids&quot;).order(&quot;fetched_at&quot;, { ascending: false }).limit(1),
-        currentWar(clan.tag),
-      ]);
-      const r = raid.data?.[0]?.data;
-      return json({ me, clan: { tag: clan.tag, name: clan.name },
-        events: (ev.data || []).map((e: any) =&gt; ({ id: e.id, type: e.event_type, at: e.occurred_at, name: e.metadata?.last_name || e.metadata?.current_name || e.metadata?.name || &quot;&quot; })),
-        wars: wars.data || [],
-        raid: r ? { state: r.state, start: r.startTime, end: r.endTime, loot: r.capitalTotalLoot, raids: r.raidsCompleted, attacks: r.totalAttacks, districts: r.enemyDistrictsDestroyed,
-          members: (r.members || []).map((m: any) =&gt; ({ tag: m.tag, name: m.name, attacks: m.attacks, limit: (m.attackLimit || 0) + (m.bonusAttackLimit || 0), loot: m.capitalResourcesLooted })) } : null,
-        war: cw.war ? { state: cw.war.state, cwl: cw.cwl, size: cw.war.teamSize, start: cw.war.startTime, end: cw.war.endTime, prep: cw.war.preparationStartTime,
-          clan: { stars: cw.war.clan?.stars, destr: cw.war.clan?.destructionPercentage, attacks: cw.war.clan?.attacks },
-          opp: { name: cw.war.opponent?.name, stars: cw.war.opponent?.stars, destr: cw.war.opponent?.destructionPercentage, badge: cw.war.opponent?.badgeUrls?.small || &quot;&quot; },
-          left: (cw.war.clan?.members || []).filter((m: any) =&gt; (m.attacks || []).length &lt; (cw.war.attacksPerMember || 1)).map((m: any) =&gt; ({ tag: m.tag, name: m.name, left: (cw.war.attacksPerMember || 1) - (m.attacks || []).length })) } : null,
-      });
-    }
+if (action === &quot;home&quot;) {
+const [ev, wars, raid, cw] = await Promise.all([
+db.from(&quot;member_events&quot;).select(&quot;id,event_type,occurred_at,metadata&quot;).eq(&quot;clan_id&quot;, clanId).in(&quot;event_type&quot;, [&quot;joined&quot;, &quot;left&quot;, &quot;kicked&quot;, &quot;rejoined&quot;]).order(&quot;occurred_at&quot;, { ascending: false }).limit(15),
+db.from(&quot;war_history&quot;).select(&quot;id,war_type,end_at,clan_stars,opponent_stars,clan_destruction,opponent_name,result,team_size&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;state&quot;, &quot;warEnded&quot;).order(&quot;end_at&quot;, { ascending: false }).limit(20),
+db.from(&quot;api_archive&quot;).select(&quot;data,fetched_at&quot;).eq(&quot;clan_id&quot;, clanId).eq(&quot;kind&quot;, &quot;raids&quot;).order(&quot;fetched_at&quot;, { ascending: false }).limit(1),
+currentWar(clan.tag),
+]);
+const r = raid.data?.[0]?.data;
+return json({ me, clan: { tag: clan.tag, name: clan.name },
+events: (ev.data || []).map((e: any) =&gt; ({ id: e.id, type: e.event_type, at: e.occurred_at, name: e.metadata?.last_name || e.metadata?.current_name || e.metadata?.name || &quot;&quot; })),
+wars: wars.data || [],
+raid: r ? { state: r.state, start: r.startTime, end: r.endTime, loot: r.capitalTotalLoot, raids: r.raidsCompleted, attacks: r.totalAttacks, districts: r.enemyDistrictsDestroyed,
+members: (r.members || []).map((m: any) =&gt; ({ tag: m.tag, name: m.name, attacks: m.attacks, limit: (m.attackLimit || 0) + (m.bonusAttackLimit || 0), loot: m.capitalResourcesLooted })) } : null,
+war: cw.war ? { state: cw.war.state, cwl: cw.cwl, size: cw.war.teamSize, start: cw.war.startTime, end: cw.war.endTime, prep: cw.war.preparationStartTime,
+clan: { stars: cw.war.clan?.stars, destr: cw.war.clan?.destructionPercentage, attacks: cw.war.clan?.attacks },
+opp: { name: cw.war.opponent?.name, stars: cw.war.opponent?.stars, destr: cw.war.opponent?.destructionPercentage, badge: cw.war.opponent?.badgeUrls?.small || &quot;&quot; },
+left: (cw.war.clan?.members || []).filter((m: any) =&gt; (m.attacks || []).length &lt; (cw.war.attacksPerMember || 1)).map((m: any) =&gt; ({ tag: m.tag, name: m.name, left: (cw.war.attacksPerMember || 1) - (m.attacks || []).length })) } : null,
+});
+}
 
-    return fail(&quot;Unknown action &quot; + action, 400);
-  } catch (err) {
-    console.error(err);
-    return fail(&quot;Server error, try again.&quot;, 500);
-  }
+return fail(&quot;Unknown action &quot; + action, 400);
+} catch (err) {
+console.error(err);
+return fail(&quot;Server error, try again.&quot;, 500);
+}
 });
 </pre>
 <script>const b=document.getElementById("b"),c=document.getElementById("c").textContent;b.onclick=async()=>{try{await navigator.clipboard.writeText(c);b.textContent="Copied: "+c.split("\n").length+" lines";b.className="ok";}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("c"));const s=getSelection();s.removeAllRanges();s.addRange(r);document.getElementById("m").textContent="Selected: tap Copy in the menu.";}};</script></body></html>

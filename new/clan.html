@@ -1260,7 +1260,7 @@ coc-icon .coc-ph{width:100%;height:100%;display:grid;place-items:center;border-r
       const m = await load();
       if (ticket !== this._ticket) return; // attributes changed meanwhile
       const hit = find(m, type, name);
-      const base = (m && m.base) || BASE;
+      const base = m && typeof m.base === "string" ? m.base : BASE;
       const url = hit ? base + (size * (window.devicePixelRatio || 1) <= 72 ? hit[1] : hit[0]) + (hit[2] ? "?v=" + hit[2] : "")
         : this.getAttribute("src");
       if (!url) return this.placeholder(name);

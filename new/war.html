@@ -1882,8 +1882,21 @@ window.LIVE = (function () {
   // ---------------------------------------------------------------- History
   // CWL wars are a separate competition: they live on the CWL tab and stay out of the clan war statistics
   const isCwl = (x) => /cwl|league/i.test(String(x.war_type || ""));
+  // the game's war log adds a CWL season total with no opponent and stars from all seven rounds
+  const isSeasonTotal = (x) => !String(x.opponent_name || "").trim() || (x.team_size && x.clan_stars > x.team_size * 3);
+  // the same war can be saved twice (live war and war log): keep one, the one with the opponent's tag
+  function clean(wars) {
+    const out = [];
+    for (const x of wars || []) {
+      if (isSeasonTotal(x)) continue;
+      const t = Date.parse(x.end_at), dup = out.find((y) => y.opponent_name === x.opponent_name && Math.abs(Date.parse(y.end_at) - t) < 6 * 3600e3 && y.clan_stars === x.clan_stars && y.opponent_stars === x.opponent_stars);
+      if (!dup) { out.push(x); continue; }
+      if (!dup.opponent_tag && x.opponent_tag) out[out.indexOf(dup)] = x;
+    }
+    return out;
+  }
   function drawHistory(h) {
-    const pane = $("p-history"), W = (h.wars || []).filter((x) => !isCwl(x));
+    const pane = $("p-history"), W = clean(h.wars).filter((x) => !isCwl(x));
     if (!W.length) { pane.innerHTML = `<section class="card box"><h3>Wars</h3><p class="note">No finished wars saved yet.</p></section>`; return; }
     const R = (x) => x === "win" ? "w" : x === "lose" ? "l" : "d", RL = { w: "Win", l: "Loss", d: "Draw" };
     const ARCH = Date.parse((h.archive_from || "2026-09-01") + "T00:00:00Z");
@@ -1910,7 +1923,7 @@ window.LIVE = (function () {
     function refresh() {
       const ws = WD.slice(0, n), cnt = (r) => ws.filter((w) => w.r === r).length, arch = ws.filter((w) => usedBy[w.id] != null);
       const v = { w: cnt("w"), l: cnt("l"), d: cnt("d"), rate: Math.round(cnt("w") / ws.length * 100) + "%",
-        used: arch.length ? Math.round(arch.reduce((a, w) => a + usedBy[w.id], 0) / arch.reduce((a, w) => a + w.size * w.apm, 0) * 100) + "%" : "—",
+        used: arch.length && arch.some((w) => usedBy[w.id] > 0) ? Math.round(arch.reduce((a, w) => a + usedBy[w.id], 0) / arch.reduce((a, w) => a + w.size * w.apm, 0) * 100) + "%" : "—",
         dest: (ws.reduce((a, w) => a + w.p, 0) / ws.length).toFixed(1) + "%", stars: (ws.reduce((a, w) => a + w.o, 0) / ws.length).toFixed(1), perf: ws.filter((w) => w.o === w.size * 3).length };
       document.querySelectorAll(".whf b[data-k]").forEach((b) => { b.textContent = v[b.dataset.k]; });
       $("wrange").textContent = dfmt(ws[ws.length - 1].end) + " – " + dfmt(ws[0].end);
@@ -1948,7 +1961,10 @@ window.LIVE = (function () {
 
   // ---------------------------------------------------------------- CWL
   function pastSeasons(h) {
-    const cw = (h && h.wars || []).filter(isCwl); if (!cw.length) return "";
+    const cw = clean(h && h.wars).filter(isCwl), tot = (h && h.wars || []).filter(isSeasonTotal);
+    if (!cw.length && !tot.length) return "";
+    const totH = tot.length ? `<div class="rows">${tot.map((x) => `<div class="rw"><span class="tx"><b>Season total · ${new Date(x.end_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}</b><small>From the game's war log: all rounds together</small></span><span class="num"><b>${x.clan_stars}</b> : ${x.opponent_stars}</span></div>`).join("")}</div>` : "";
+    if (!cw.length) return `<section class="card box cwlpast"><h3>Past seasons <small>not counted in clan war statistics</small></h3>${totH}</section>`;
     const by = {}; cw.forEach((x) => { const d = new Date(x.end_at), k = d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); (by[k] = by[k] || []).push(x); });
     const R = (x) => x.result === "win" ? "w" : x.result === "lose" ? "l" : "d";
     return `<section class="card box cwlpast"><h3>Past seasons <small>${cw.length} CWL wars, not counted in clan war statistics</small></h3>` + Object.keys(by).sort().reverse().map((k) => {
@@ -1956,7 +1972,7 @@ window.LIVE = (function () {
       const name = new Date(k + "-15T00:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric" });
       return `<details class="cwls"><summary><b>${name}</b><span class="rtiles cwlt">${ws.map((x) => `<span class="rt ${R(x)}" title="${esc(x.opponent_name)} · ${x.clan_stars}:${x.opponent_stars}">${R(x).toUpperCase()}</span>`).join("")}</span><small class="num">${n("w")} W · ${n("l")} L${n("d") ? " · " + n("d") + " D" : ""} · ${ws.reduce((s, x) => s + (x.clan_stars || 0), 0)}★</small></summary>
         <div class="rows">${ws.map((x, i) => `<div class="rw"><span class="pos">${i + 1}</span><span class="tx"><b>${esc(x.opponent_name || "Unknown")}</b><small>${new Date(x.end_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${x.team_size} v ${x.team_size} · ${Number(x.clan_destruction || 0).toFixed(1)}%</small></span><span class="num"><b>${x.clan_stars}</b> : ${x.opponent_stars}</span></div>`).join("")}</div></details>`;
-    }).join("") + `</section>`;
+    }).join("") + totH + `</section>`;
   }
   function drawCwl(c, h) {
     const pane = $("p-cwl"), past = pastSeasons(h);
@@ -1985,6 +2001,7 @@ window.LIVE = (function () {
     ["p-now", "p-map", "p-history", "p-cwl"].forEach((id) => { $(id).innerHTML = '<section class="card box"><p class="note">Loading…</p></section>'; });
     try {
       const d = await L.call("site-data", { action: "war_now" }); ME = d.me || ME;
+      document.querySelectorAll(".acct .an small").forEach((x) => { x.textContent = ME.leadership ? "Leadership" : "Member"; });
       document.body.classList.toggle("role-member", !ME.leadership);
       drawNow(d); drawMap(d);
       setInterval(async () => { if (document.hidden) return; try { const d2 = await L.call("site-data", { action: "war_now" }); const onMap = !$("p-map").hidden && $("tboard") && document.querySelector(".slot.chg"); drawNow(d2); if (!onMap) drawMap(d2); } catch (e) {} }, 120000);

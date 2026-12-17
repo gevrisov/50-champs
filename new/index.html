@@ -1368,6 +1368,9 @@ window.LIVE = (function () {
   const { esc, apiTime, left, ago, fmt } = L;
   let H = null, O = null, X = null, NAME = "";
   const isCwl = (x) => /cwl|league/i.test(String(x.war_type || ""));
+  const isTotal = (x) => !String(x.opponent_name || "").trim() || (x.team_size && x.clan_stars > x.team_size * 3);
+  function clean(wars) { const out = []; for (const x of wars || []) { if (isTotal(x)) continue; const t = Date.parse(x.end_at);
+    if (!out.some((y) => y.opponent_name === x.opponent_name && Math.abs(Date.parse(y.end_at) - t) < 6 * 3600e3 && y.clan_stars === x.clan_stars)) out.push(x); } return out; }
   const RL = { win: "Won", lose: "Lost", tie: "Draw" };
   const roleName = (r) => ({ leader: "Leader", coLeader: "Co-Leader", admin: "Elder", member: "Member" })[r] || r || "";
   const mine = () => (O?.members || []).find((m) => (X?.my_tags || []).includes(m.tag));
@@ -1518,10 +1521,10 @@ window.LIVE = (function () {
       const [h, o, x, acc] = await Promise.all([
         L.call("site-data", { action: "home" }), L.call("clan-page", { action: "overview" }), L.call("clan-extra", { action: "me" }).catch(() => null),
         L.sb.rpc("auth_account_state").then((r) => r.data).catch(() => null)]);
-      H = h; O = o; X = x; const row = Array.isArray(acc) ? acc[0] : acc; NAME = row?.username || "";
+      H = h; H.wars = clean(H.wars); O = o; X = x; const row = Array.isArray(acc) ? acc[0] : acc; NAME = row?.username || "";
       if (X && X.my_tags) X.my_tags = [...new Set([...(X.my_tags || []), ...(O.my_tags || [])])];
       derive(); render(); document.documentElement.classList.add("live-ready");
-      setInterval(async () => { if (document.hidden) return; try { H = await L.call("site-data", { action: "home" }); derive(); render(); } catch (e) {} }, 120000);
+      setInterval(async () => { if (document.hidden) return; try { H = await L.call("site-data", { action: "home" }); H.wars = clean(H.wars); derive(); render(); } catch (e) {} }, 120000);
     } catch (e) { document.documentElement.classList.add("live-ready"); $("move").innerHTML = `<div class="tgt"><h1>${esc(e.title || "Could not load")}</h1></div><p>${esc(e.message)}</p>`; }
   })();
 })();

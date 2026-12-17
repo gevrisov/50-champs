@@ -27635,6 +27635,17 @@ try {
 }
 
   </script>
-</body>
+<script id="next-after-signin">
+// Signed in from a new page (/new/...): go back there once the account is ready
+(function () {
+  var n = new URLSearchParams(location.search).get("next");
+  if (!n || !/^\/new\/[A-Za-z0-9_.\-\/]*(\?[^#]*)?(#.*)?$/.test(n)) return;
+  var orig = handleAuthSession;
+  handleAuthSession = async function (session) {
+    await orig(session);
+    if (session && session.user && !document.body.classList.contains("auth-locked") && !(typeof authState !== "undefined" && authState.mustChangePassword)) location.replace(n);
+  };
+})();
+</script></body>
 
 </html>

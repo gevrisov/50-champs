@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="robots" content="noindex"><script id="live-pre">window.__DEMO=/[?&](guest|demo)=/.test(location.search);window.__LIVE=!window.__DEMO;if(window.__LIVE){window.__MEMBER=false;window.__NOCLAN=false;}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
+<head><meta name="robots" content="noindex"><script id="live-pre">window.__DEMO=/[?&]guest=/.test(location.search);(function(){var ok=false;try{ok=!!localStorage.getItem("sb-bqdobvylbmwraumyskwn-auth-token");}catch(e){}if(!ok){document.documentElement.style.visibility="hidden";location.replace("/dashboard.html?next="+encodeURIComponent(location.pathname+location.search+location.hash));}})();window.__LIVE=!window.__DEMO;if(window.__LIVE){window.__MEMBER=false;window.__NOCLAN=false;}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script><script id="drole-pre">try{window.__MEMBER=localStorage.getItem("demoRole")==="member";window.__NOCLAN=localStorage.getItem("demoPhase")==="noclan"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>50 Champs — Home concept</title>
@@ -484,7 +484,7 @@ body.n3 #move > .act{margin-bottom:16px!important}
 body.n3 #donL li:nth-child(4),body.n3 #donL li:nth-child(5){display:none}
 body.n3 #todoSec,body.n3 #feedSec{display:flex;flex-direction:column}
 body.n3 #soonL .ev:nth-child(n+4){display:none}body.n3 .feed li{padding:9px 0!important}body.n3 .feed{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(3,1fr);grid-template-columns:1fr 1fr;column-gap:28px;flex:1;align-content:stretch}body.n3 .feed li{align-self:center}body.n3 .feed::before{display:none}body.n3 .feed li{break-inside:avoid}
-</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html.is-live .demo{display:none!important}html.is-live:not(.live-ready) #cols{visibility:hidden}</style></head>
+</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html.is-live .demo{display:none!important}html.is-live:not(.live-ready) #cols{visibility:hidden}</style><style id="nodemo">.demo,#elx-orb,#elix{display:none!important}nav.tabs .dot{display:none!important}html{visibility:visible}</style></head>
 <body>
 <div class="demo">Concept demo, test data
   <select id="phase" aria-label="Situation"><option value="battle">Battle day</option><option value="last">Last hour</option><option value="prep">Preparation</option><option value="ended">War just ended</option><option value="none">No war</option><option value="noclan">Player without a clan</option><option value="guest">Not signed in</option></select>
@@ -498,7 +498,7 @@ body.n3 #soonL .ev:nth-child(n+4){display:none}body.n3 .feed li{padding:9px 0!im
     <nav class="tabs" aria-label="Sections"><span class="brand"><span class="logo">50</span>50 Champs</span>
       <a href="index.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</a>
       <a href="war.html" data-needs="clan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 14 10M15 4h5v5L9 20l-5-5L15 4Z"/></svg>War</a>
-      <a href="clan.html" data-needs="clan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/></svg>Clan<span class="dot" id="clanDot">2</span></a>
+      <a href="clan.html" data-needs="clan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/></svg>Clan<span class="dot" id="clanDot" hidden></span></a><a href="rewards.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Rewards</a><a href="admin.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="m18 4 1 1.5L21 6l-1.5 1L19 9l-1-1.5L16 7l1.5-1Z"/></svg>Admin</a>
       
       <a href="me.html" class="acct" id="acct"></a>
     </nav>
@@ -551,7 +551,7 @@ function who() {
   a.classList.toggle("in", guest);
   a.innerHTML = guest
     ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span class="an"><b>Sign in</b></span>`
-    : `${img("th16", 26, "ath")}<span class="an"><b>Leo</b><small>${phase === "noclan" ? "No clan" : role === "lead" ? "Co-Leader" : "Member"}</small></span>`;
+    : `${img("th16", 26, "ath")}<span class="an"><b>${String(window.__ACCT || "").replace(/[<&]/g, "")}</b><small>${phase === "noclan" ? "No clan" : role === "lead" ? "Co-Leader" : "Member"}</small></span>`;
   const cb = $("clanBtn"); if (cb) cb.onclick = () => toast(phase === "noclan" ? "find or connect a clan" : "switch clan or account");
   document.querySelectorAll("[data-needs=clan]").forEach((a) => { const isClan = /clan\.html|find\.html/.test(a.getAttribute("href")); a.classList.toggle("off", phase === "noclan" && !isClan); if (isClan) a.setAttribute("href", phase === "noclan" ? "find.html" : "clan.html"); });
   try { localStorage.setItem("demoPhase", phase === "noclan" ? "noclan" : ""); } catch (e) {}
@@ -702,7 +702,7 @@ function donors() {
   const top = [["Devil", 2510, "Leader"], ["Kira", 1984, "Co-Leader"], ["Hopper", 1407, "Elder"], ["Mia", 1288, "Member"], ["Orion", 905, "Elder"]];
   const rc = (r) => ({ "Leader": "leader", "Co-Leader": "co", "Elder": "elder" })[r] || "";
   const li = (i, n, v, r, me) => `<li${me ? ' class="me"' : ""}><span class="r num">${i}</span><span class="n"><b>${n}</b><small class="hrole ${rc(r)}">${r}</small></span><span class="v num">${v.toLocaleString("en-US")}</span></li>`;
-  $("donL").innerHTML = top.map(([n, v, r], i) => li(i + 1, n, v, r)).join("") + li(7, "You, Leo", 412, "Co-Leader", true);
+  $("donL").innerHTML = top.map(([n, v, r], i) => li(i + 1, n, v, r)).join("");
 }
 function clanC() {
   // the clan's identity lives here, in its own block, not in the page header
@@ -1341,7 +1341,7 @@ window.LIVE = (function () {
   try { clanId = new URLSearchParams(location.search).get("clan") || JSON.parse(localStorage.getItem("ccc:connected-clan") || "null")?.id || ""; } catch (e) {}
   async function call(fn, body) {
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) throw Object.assign(new Error("Sign in on 50champs.com first."), { title: "Sign in first", code: "auth" });
+    if (!session) { location.replace("/dashboard.html?next=" + encodeURIComponent(location.pathname + location.search + location.hash)); throw Object.assign(new Error("Sign in first."), { title: "Sign in first", code: "auth" }); }
     const { data, error } = await sb.functions.invoke(fn, { body: { clan_id: clanId, ...body } });
     if (error) { let m = error.message; try { const j = await error.context.json(); m = j.message || m; } catch (e) {} throw Object.assign(new Error(m), { title: "Could not load" }); }
     return data;
@@ -1356,7 +1356,7 @@ window.LIVE = (function () {
   // the signed-in account instead of the demo player
   (async () => { try {
     const { data } = await sb.rpc("auth_account_state"); const row = Array.isArray(data) ? data[0] : data; const name = row && row.username; if (!name) return;
-    document.querySelectorAll(".acct .an b").forEach((x) => { x.textContent = name; });
+    window.__ACCT = name; document.querySelectorAll(".acct .an b").forEach((x) => { x.textContent = name; });
     document.querySelectorAll('nav.tabs a[href="me.html"]').forEach((a) => { const n = [...a.childNodes].reverse().find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) n.textContent = name; });
   } catch (e) {} })();
   document.documentElement.classList.add("is-live");

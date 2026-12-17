@@ -3,7 +3,7 @@
   "short_name": "50 Champs",
   "description": "Clan dashboard for Clash of Clans: war plans, roster, CWL and village progress.",
   "id": "/dashboard.html",
-  "start_url": "/dashboard.html",
+  "start_url": "/new/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0f1115",

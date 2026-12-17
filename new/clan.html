@@ -2882,7 +2882,8 @@ const playerTagOf = (v) => { const t = (v.querySelector(".idcard .tag") || v.que
 function parseArmy(code) { const A = { heroes: {}, troops: [], spells: [], siege: [], cc: [], ccs: [], ccsm: [], code };
   const nm = (c, id) => AM.M[c][id] || "";
   for (const m of String(code || "").matchAll(/([husid])([^husid]+)/g)) { const [, k, body] = m;
-    if (k === "h") { for (const h of body.split("-")) { const r = h.match(/^(\d+)(?:p(\d+))?(?:e(\d+)(?:_(\d+))?)?/); if (!r) continue; const name = nm("heroes", r[1]); if (!name) continue;
+    if (k === "h") { for (const h of body.split("-")) { // m<n> is the Grand Warden's mode (ground or air), not gear
+        const r = h.match(/^(\d+)(?:m\d+)?(?:p(\d+))?(?:e(\d+)(?:_(\d+))?)?/); if (!r) continue; const name = nm("heroes", r[1]); if (!name) continue;
         A.heroes[name] = [r[3] != null ? nm("equipment", r[3]) : "", r[4] != null ? nm("equipment", r[4]) : "", r[2] != null ? nm("pets", r[2]) : ""]; } continue; }
     for (const u of body.split("-")) { const r = u.match(/^(\d+)x(\d+)$/); if (!r) continue; const c = +r[1];
       if (k === "u" || k === "i") { const n = nm("troops", r[2]); if (!n) continue; const siege = AM.siege.includes(n);

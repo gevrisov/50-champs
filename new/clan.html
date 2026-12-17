@@ -2882,13 +2882,13 @@ function parseArmy(code) { const A = { heroes: {}, troops: [], spells: [], siege
   return A; }
 const dayOf = (d) => { const t = new Date(), y = new Date(Date.now() - 864e5), f = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   return d.toDateString() === t.toDateString() ? "Today · " + f : d.toDateString() === y.toDateString() ? "Yesterday · " + f : f; };
-const apiDate = (s) => { const m = String(s || "").match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])) : null; };
+const apiDate = (s) => { if (typeof s === "number") return new Date(s < 1e12 ? s * 1000 : s); const m = String(s || "").match(/^(\d{4})-?(\d\d)-?(\d\d)T(\d\d):?(\d\d):?(\d\d)/); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])) : null; };
 async function loadBattles(tag) {
   try { const { data, error } = await sb.functions.invoke("site-data", { body: { action: "battles", clan_id: CLAN_ID, tag } });
     if (error || !data || !Array.isArray(data.battles)) return [];
-    return data.battles.map((s, i) => { const d = apiDate(s.t) || new Date(), key = "L" + tag + i; ARMY[key] = parseArmy(s.army);
+    return data.battles.map((s, i) => { const d0 = apiDate(s.t), d = d0 || new Date(), key = "L" + tag + i; ARMY[key] = parseArmy(s.army);
       return { m: /ranked|legend/i.test(s.type) ? "ranked" : "village", a: s.a ? 1 : 0, opp: s.opp, th: s.th || 1, tag: s.otag, stars: s.stars, pct: s.pct,
-        dur: null, ago: Math.max(0, Math.round((Date.now() - d) / 6e4)), when: d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), day: dayOf(d),
+        dur: typeof s.dur === "number" && s.dur > 0 && s.dur <= 300 ? s.dur : null, ago: Math.max(0, Math.round((Date.now() - d) / 6e4)), nt: !d0, when: d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), day: d0 ? dayOf(d) : "Recent",
         loot: s.a ? s.loot : s.loot.map((x) => -x), avail: s.a ? s.avail : null, bonus: null, army: key }; });
   } catch (e) { return []; } }
 function battles(v) {
@@ -2924,7 +2924,7 @@ function drawBattles(v, wp) {
     <div class="bwho"><span class="bwt"><span class="btagx num">${b.tag}</span><button type="button" class="bcp" data-copy="${b.tag}" aria-label="Copy player tag ${b.tag}" title="Copy tag">${cpi}</button></span>
       <a class="bcopy" href="https://link.clashofclans.com/en?action=CopyArmy&army=${ARMY[b.army].code}" target="_blank" rel="noopener">Copy army</a></div>`;
   const row = (b, i) => `<button type="button" class="brow" data-b="${i}" aria-expanded="false">
-      <span class="bth">${icon("building", "Town Hall " + b.th, 28)}</span><span class="bnm">${bEsc(b.opp)}</span>${b.dur == null ? `<span class="bago num" title="${bEsc(b.when || "")}">${since(b.ago)}</span>` : `<span class="bago num" title="Battle time">${clock}${mmss(b.dur)}</span>`}${STAR(b.stars)}<span class="num bpct">${b.pct}%</span><span class="bchev" aria-hidden="true">›</span></button>
+      <span class="bth">${icon("building", "Town Hall " + b.th, 28)}</span><span class="bnm">${bEsc(b.opp)}</span>${b.dur == null ? `<span class="bago num" title="${bEsc(b.when || "")}">${b.nt ? "" : since(b.ago)}</span>` : `<span class="bago num" title="Battle time">${clock}${mmss(b.dur)}</span>`}${STAR(b.stars)}<span class="num bpct">${b.pct}%</span><span class="bchev" aria-hidden="true">›</span></button>
       <div class="bdet" data-d="${i}" hidden><div class="bfull">${facts(b)}${armyFull(b).replace(/^<div class="bfull">/, "").replace(/<\/div>$/, "")}</div></div>`;
   const hd = (tr) => `<div class="bthead${tr ? " hastr" : ""}" aria-hidden="true"><span class="bat">Ago</span><span class="bth">TH</span><span class="btag">Opponent</span><span class="bloot">Loot</span><span class="bdur">Battle</span><span class="bstars">Stars</span><span class="bpct">%</span>${tr ? `<span class="btr">Trophies</span>` : ""}<span class="bchev"></span></div>`;
   const list = (L) => { let day = "", h = "";

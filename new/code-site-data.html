@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Copy code · site-data</title>
 <style>body{font:16px system-ui;margin:0;padding:20px;background:#0f1622;color:#e8eef7}button{font:600 17px system-ui;padding:14px 22px;border-radius:10px;border:1px solid #3d8bfd;background:#1a2a44;color:#cfe2ff;width:100%;max-width:420px}
 .ok{border-color:#3cb371;color:#b6f0c9;background:#163322}p{color:#9fb0c6}pre{white-space:pre-wrap;word-break:break-all;font:11px ui-monospace,monospace;background:#0a0f17;padding:12px;border-radius:8px;max-height:50vh;overflow:auto}</style></head><body>
-<h2>site-data · index.ts</h2><p>279 lines, 18,599 characters (the phone paste limit is 20,000). The last line must be <b>});</b></p>
+<h2>site-data · index.ts · v5</h2><p>279 lines, 18,717 characters (the phone paste limit is 20,000). The last line must be <b>});</b></p>
 <button id="b">Copy all code</button><p id="m"></p><pre id="c">// 50 Champs site-data (read only). Actions: war_now, cwl, cwl_history, war_history, war_detail, battles, home, find_search, find_labels, find_clan.
 import &quot;jsr:@supabase/functions-js/edge-runtime.d.ts&quot;;
 import { createClient } from &quot;npm:@supabase/supabase-js@2&quot;;
@@ -247,7 +247,7 @@ const { data: rows } = await db.from(&quot;api_archive&quot;).select(&quot;data&
 const res = (l: any[], n: string) =&gt; (l || []).find((x: any) =&gt; x.name === n)?.amount || 0;
 const three = (l: any[]) =&gt; [&quot;Gold&quot;, &quot;Elixir&quot;, &quot;DarkElixir&quot;].map((n) =&gt; res(l, n));
 const battles = (rows || []).map((r: any) =&gt; r.data).filter(Boolean).map((b: any) =&gt; ({
-t: b.battleTime || null, type: b.battleType || &quot;&quot;, a: b.attack !== false,
+t: b.battleTimestamp || (typeof b.battleTime === &quot;string&quot; ? b.battleTime : null), dur: typeof b.battleTime === &quot;number&quot; ? b.battleTime : null, type: b.battleType || &quot;&quot;, a: b.attack !== false,
 opp: b.opponentName || &quot;&quot;, otag: b.opponentPlayerTag || &quot;&quot;, th: b.opponentTownHallLevel || 0,
 stars: b.stars || 0, pct: b.destructionPercentage || 0, army: b.armyShareCode || &quot;&quot;,
 loot: three(b.lootedResources), avail: b.availableLoot ? three(b.availableLoot) : null,

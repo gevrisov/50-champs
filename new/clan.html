@@ -1017,7 +1017,7 @@ html.guest #wperf,html.guest .battc{display:none!important}
 .gths span{height:4px;border-radius:2px;background:rgba(36,81,179,.1);overflow:hidden}.gths span i{display:block;height:100%;background:#2451b3;border-radius:2px}
 .gths b{text-align:right;font-size:13.5px}
 .gsub{font:700 12px/1.2 var(--font);color:var(--muted,#6b7686);margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line,#e6ebf1)}
-</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html:not(.guest) body.live #lootC,html:not(.guest) body.live .battc{display:none!important}html.guest .demo{display:none!important}body.live .demo{display:none!important}</style></head>
+</style><style id="drole-css">.demo select#drole{font:600 13px var(--font);border-radius:8px;border:0;padding:4px 6px;color:#17243a;background:#fff;margin-left:8px}body.role-member #p-now .btn.ico,body.role-member #p-now [data-t^='Reminder sent to 5'],body.role-member #p-cwl [data-t='Roster editor opens']{display:none!important}</style><style id="live-css">html:not(.guest) body.live #lootC{display:none!important}html.guest .demo{display:none!important}body.live .demo{display:none!important}</style></head>
 <body>
 <div class="demo">Concept demo, test data · viewing as Leadership</div>
 <div class="ntop"><div class="nwho"><span class="logo">50</span><b>50 Champs</b></div><nav class="tabs" aria-label="Sections"><span class="brand"><span class="logo">50</span>50 Champs</span>
@@ -2809,7 +2809,7 @@ const ARMY = {
   ed: { name: "E-Drag spam", heroes: H4, troops: [["Electro Dragon", 11], ["Balloon", 3]], spells: [["Lightning Spell", 6], ["Rage Spell", 2]], siege: [["Stone Slammer", 1]], ccsm: [], cc: [["Electro Dragon", 1], ["Balloon", 4]], ccs: [["Freeze Spell", 3]], code: "u11x59-3x6s6x0-2x2" } };
 // mode: ranked (league battles, incl. legend) or village (regular Battles, no trophies). dur in seconds; loot [gold, elixir, dark]
 // mode: ranked (league battles, incl. legend) or village (regular Battles, no trophies). dur in seconds; loot [gold, elixir, dark]
-const BATTLES = [
+let BATTLES = [
   { m: "ranked", opp: "Kofi", lg: "Legend II", a: 1, army: "rr", stars: 3, pct: 100, th: 16, tag: "#P2YQ8LUV0", dur: 161, day: "Today · Dec 16", ago: 95, tr: "+38", loot: [412300, 398200, 3100], avail: [999000, 999000, 10160], bonus: [120000, 120000, 800] },
   { m: "ranked", opp: "Nightfall", lg: "Legend II", a: 1, army: "mix", stars: 2, pct: 91, th: 17, tag: "#8QLG0CJ2R", dur: 180, day: "Today · Dec 16", ago: 302, tr: "+24", loot: [301900, 288400, 2240], avail: [820400, 790100, 7400], bonus: [80000, 80000, 500] },
   { m: "ranked", opp: "Tornado", lg: "Legend II", a: 1, army: "dr", stars: 3, pct: 100, th: 16, tag: "#YV9R2PC8Q", dur: 142, day: "Yesterday · Dec 15", ago: 1118, tr: "+36", loot: [398100, 402700, 2980], avail: [999000, 999000, 9800], bonus: [120000, 120000, 800] },
@@ -2841,28 +2841,69 @@ const isMax = (n) => LVL[n] && LVL[n] >= (MAXL[n] || 99);
 const SPACE = { "Root Rider": 20, "Valkyrie": 8, "Wall Breaker": 2, "Headhunter": 6, "Dragon Rider": 25, "Balloon": 5, "Baby Dragon": 10, "Electro Dragon": 30, "Miner": 6, "Hog Rider": 5,
   "Healer": 14, "Bowler": 6, "Wizard": 4, "Ice Golem": 15, "Yeti": 18, "Archer": 1, "Electro Titan": 32,
   "Rage Spell": 2, "Freeze Spell": 1, "Overgrowth Spell": 2, "Lightning Spell": 1, "Healing Spell": 2, "Poison Spell": 1, "Bat Spell": 1, "Invisibility Spell": 1 };
+const LIVE_B = !!window.__LIVE && !document.documentElement.classList.contains("guest");
+if (LIVE_B) for (const n in LVL) delete LVL[n];
 const CAPS = { troops: 320, spells: 11, cc: 50, ccs: 3, siege: 3, ccsm: 2 };   // demo: TH16; real limits come from the game data for the attacker's town hall
 const used = (l) => (l || []).reduce((s, [n, c]) => s + (SPACE[n] || 0) * c, 0);
-const capTag = (u, m, lab = "") => `<span class="bcap${u >= m ? " full" : ""}">${lab ? `<em>${lab}</em>` : ""}<span class="num">${u}/${m}</span></span>`;
+const capTag = (u, m, lab = "") => LIVE_B ? `<span class="bcap">${lab ? `<em>${lab}</em>` : ""}<span class="num">${u}</span></span>` : `<span class="bcap${u >= m ? " full" : ""}">${lab ? `<em>${lab}</em>` : ""}<span class="num">${u}/${m}</span></span>`;
 // opened battle: one framed panel, every section full width; only what was really in the army is shown, so nothing sits empty
 const cell = (t, n, c, mine = true) => `<span class="bc${mine && isMax(n) ? " mx" : ""}" title="${n}"><span class="bci">${icon(t, n, 30)}</span><b class="num bcnt">×${c}</b>${mine && LVL[n] ? `<b class="num bcl${isMax(n) ? " max" : ""}"><i>Lv</i>${LVL[n]}</b>` : mine ? "" : `<b class="bcl na">CC</b>`}</span>`;
 const armyFull = (b) => { const A = ARMY[b.army], units = A.troops.reduce((s, x) => s + x[1], 0), sp = A.spells.reduce((s, x) => s + x[1], 0);
   const sec = (lab, extra, body) => `<div class="bsec"><div class="blab">${lab}${extra ? `<small>${extra}</small>` : ""}</div>${body}</div>`;
   const n = (l) => (l || []).reduce((s, x) => s + x[1], 0);
   // clan castle: one section, three small groups, each with its own name and fill over its cells
-  const grp = (lab, u, m, cells) => cells.length ? `<div class="bgrp"><div class="bgh">${lab}<span class="bcap${u >= m ? " full" : ""}"><span class="num">${u}/${m}</span></span></div><div class="bcells">${cells.join("")}</div></div>` : "";
+  const grp = (lab, u, m, cells) => cells.length ? `<div class="bgrp"><div class="bgh">${lab}<span class="bcap${!LIVE_B && u >= m ? " full" : ""}"><span class="num">${LIVE_B ? u : u + "/" + m}</span></span></div><div class="bcells">${cells.join("")}</div></div>` : "";
   const ccGroups = grp("Troops", used(A.cc), CAPS.cc, (A.cc || []).map(([n, c]) => cell("troop", n, c, false))) + grp("Siege", n(A.ccsm), CAPS.ccsm, (A.ccsm || []).map(([n, c]) => cell("siege", n, c, false)))
     + grp("Spells", used(A.ccs), CAPS.ccs, (A.ccs || []).map(([n, c]) => cell("spell", n, c, false)));
   return `<div class="bfull">
-    <div class="blvbar"><span>${b.a ? "Levels from profile; potions aren't shown. CC units may be your own or donated, so their levels are unknown." : "The attacker's levels aren't in the battle log, so only the army is shown."}</span>${b.a ? `<button type="button" class="blvt" aria-pressed="false">Show levels</button>` : ""}</div>
+    <div class="blvbar"><span>${LIVE_B ? (b.a ? "The army from the game's battle log. Levels aren't in it." : "The attacker's army from the game's battle log. Levels aren't in it.") : b.a ? "Levels from profile; potions aren't shown. CC units may be your own or donated, so their levels are unknown." : "The attacker's levels aren't in the battle log, so only the army is shown."}</span>${b.a && !LIVE_B ? `<button type="button" class="blvt" aria-pressed="false">Show levels</button>` : ""}</div>
     ${sec("Heroes", Object.keys(A.heroes).length, `<div class="bheroes">${Object.entries(A.heroes).map(([h, g]) => `<div class="bhc" title="${h}"><span class="bhw${isMax(h) ? " mx" : ""}"><span class="bhi">${icon("hero", h, 36)}</span>${lv(h)}</span>${g[2] ? `<span class="bmw"><span class="bm pet${isMax(g[2]) ? " mx" : ""}">${icon("pet", g[2], 26)}</span>${lv(g[2])}</span>` : `<span class="bmw"></span>`}${g.slice(0, 2).map((e) => e ? `<span class="bmw"><span class="bm${isMax(e) ? " mx" : ""}">${icon("equipment", e, 26)}</span>${lv(e)}</span>` : `<span class="bmw"></span>`).join("")}</div>`).join("")}</div>`)}
     ${sec("Troops", capTag(used(A.troops), CAPS.troops), `<div class="bcells">${A.troops.map(([n, c]) => cell("troop", n, c)).join("")}</div>`)}
     ${sec("Spells", capTag(used(A.spells), CAPS.spells), `<div class="bcells">${A.spells.map(([n, c]) => cell("spell", n, c)).join("")}</div>`)}
     ${(A.siege || []).length ? sec("Siege", capTag(n(A.siege), CAPS.siege), `<div class="bcells">${A.siege.map(([n, c]) => cell("siege", n, c)).join("")}</div>`) : ""}
     ${ccGroups ? sec("Clan Castle", "", `<div class="bgrps">${ccGroups}</div>`) : ""}</div>`; };
+
+// ---------- real battles: site-data "battles" (api_archive kind "battle", saved every 2 hours by the battlelog function) ----------
+const bEsc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const AM = {"M":{"troops":{"0":"Barbarian","1":"Archer","2":"Goblin","3":"Giant","4":"Wall Breaker","5":"Balloon","6":"Wizard","7":"Healer","8":"Dragon","9":"P.E.K.K.A","10":"Minion","11":"Hog Rider","12":"Valkyrie","13":"Golem","15":"Witch","17":"Lava Hound","22":"Bowler","23":"Baby Dragon","24":"Miner","26":"Super Barbarian","27":"Super Archer","28":"Super Wall Breaker","29":"Super Giant","30":"Ice Wizard","45":"Battle Ram","47":"Royal Ghost","48":"Pumpkin Barbarian","50":"Giant Skeleton","51":"Wall Wrecker","52":"Battle Blimp","53":"Yeti","55":"Sneaky Goblin","56":"Super Miner","57":"Rocket Balloon","58":"Ice Golem","59":"Electro Dragon","61":"Skeleton Barrel","62":"Stone Slammer","63":"Inferno Dragon","64":"Super Valkyrie","65":"Dragon Rider","66":"Super Witch","67":"M.E.C.H.A","72":"Party Wizard","75":"Siege Barracks","76":"Ice Hound","80":"Super Bowler","81":"Super Dragon","82":"Headhunter","83":"Super Wizard","84":"Super Minion","87":"Log Launcher","91":"Flame Flinger","92":"Battle Drill","94":"Ram Rider","95":"Electro Titan","97":"Apprentice Warden","98":"Super Hog Rider","101":"Barcher","102":"Witch Golem","103":"Hog Wizard","104":"Lavaloon","109":"Ruin Witch","110":"Root Rider","118":"C.O.O.K.I.E","119":"Firecracker","120":"Azure Dragon","121":"Barbarian Kicker","122":"Giant Thrower","123":"Druid","125":"Broom Witch","130":"Ice Minion","132":"Thrower","135":"Troop Launcher","136":"Debt Collector","142":"Snake Barrel","147":"Super Yeti","150":"Furnace","156":"Giant Giant","157":"K.A.N.E","158":"The Disarmer","159":"YEETer","167":"Meteor Golem","177":"Meteor Golem","185":"Elephant Rider","188":"Sky Wagon","190":"Yeti Undertaker","194":"Totem Thrower","195":"Barch Squad","196":"Giant Wizard Squad","197":"Wall Breaker Squad","198":"Minion Squad","199":"Balloon Squad","200":"Golem Witch Squad","201":"Hog Rider Squad","202":"Miner Squad","203":"Healer Squad","204":"P.E.K.K.A Titan Squad","205":"Dragons Squad","206":"Baby Dragon Squad"},"spells":{"0":"Lightning Spell","1":"Healing Spell","2":"Rage Spell","3":"Jump Spell","5":"Freeze Spell","6":"Santa's Surprise","9":"Poison Spell","10":"Earthquake Spell","11":"Haste Spell","16":"Clone Spell","17":"Skeleton Spell","28":"Bat Spell","35":"Invisibility Spell","53":"Recall Spell","70":"Overgrowth Spell","73":"Bag of Frostmites","98":"Revive Spell","109":"Ice Block Spell","120":"Totem Spell","123":"Angry Spell","153":"Heroic Spell"},"heroes":{"0":"Barbarian King","1":"Archer Queen","2":"Grand Warden","4":"Royal Champion","6":"Minion Prince","7":"Dragon Duke"},"pets":{"0":"L.A.S.S.I","1":"Mighty Yak","2":"Electro Owl","3":"Unicorn","4":"Phoenix","7":"Poison Lizard","8":"Diggy","9":"Frosty","10":"Spirit Fox","11":"Angry Jelly","16":"Sneezy","17":"Greedy Raven"},"equipment":{"0":"Barbarian Puppet","1":"Rage Vial","2":"Archer Puppet","3":"Invisibility Vial","4":"Eternal Tome","5":"Life Gem","6":"Seeking Shield","7":"Royal Gem","8":"Earthquake Boots","9":"Hog Rider Puppet","10":"Giant Gauntlet","11":"Vampstache","12":"Haste Vial","13":"Rocket Spear","14":"Spiky Ball","15":"Frozen Arrow","16":"Monolith Arrow","17":"Giant Arrow","19":"Heroic Torch","20":"Healer Puppet","22":"Fireball","24":"Rage Gem","32":"Snake Bracelet","34":"Healing Tome","35":"Dark Crown","39":"Magic Mirror","40":"Electro Boots","41":"Lavaloon Puppet","42":"Henchmen Puppet","43":"Dark Orb","44":"Metal Pants","47":"Noble Iron","48":"Action Figure","49":"Meteor Staff","50":"Frost Flake","51":"Stick Horse","52":"Fire Heart","53":"Rocket Backpack","56":"Stun Blaster","57":"Flame Blower","59":"Electro Fangs","60":"Revenge Deck","61":"Portal Pendant"}},"S":{"Barbarian":1,"Archer":1,"Goblin":1,"Giant":5,"Wall Breaker":2,"Balloon":5,"Wizard":4,"Healer":14,"Dragon":20,"P.E.K.K.A":25,"Minion":2,"Hog Rider":5,"Valkyrie":8,"Golem":30,"Witch":12,"Lava Hound":30,"Bowler":6,"Baby Dragon":10,"Miner":6,"Super Barbarian":5,"Super Archer":12,"Super Wall Breaker":8,"Super Giant":10,"Ice Wizard":4,"Battle Ram":4,"Royal Ghost":8,"Pumpkin Barbarian":1,"Giant Skeleton":20,"Wall Wrecker":1,"Battle Blimp":1,"Yeti":18,"Sneaky Goblin":3,"Super Miner":24,"Rocket Balloon":8,"Ice Golem":15,"Electro Dragon":30,"Skeleton Barrel":5,"Stone Slammer":1,"Inferno Dragon":15,"Super Valkyrie":20,"Dragon Rider":25,"Super Witch":40,"M.E.C.H.A":10,"Party Wizard":4,"Siege Barracks":1,"Ice Hound":40,"Super Bowler":30,"Super Dragon":40,"Headhunter":6,"Super Wizard":10,"Super Minion":12,"Log Launcher":1,"Flame Flinger":1,"Battle Drill":1,"Ram Rider":12,"Electro Titan":32,"Apprentice Warden":20,"Super Hog Rider":12,"Barcher":3,"Witch Golem":41,"Hog Wizard":7,"Lavaloon":21,"Ruin Witch":26,"Root Rider":20,"C.O.O.K.I.E":10,"Firecracker":10,"Azure Dragon":40,"Barbarian Kicker":12,"Giant Thrower":15,"Druid":16,"Broom Witch":20,"Ice Minion":4,"Thrower":16,"Troop Launcher":1,"Debt Collector":4,"Snake Barrel":8,"Super Yeti":35,"Furnace":18,"Giant Giant":50,"K.A.N.E":75,"The Disarmer":60,"YEETer":45,"Meteor Golem":40,"Elephant Rider":24,"Sky Wagon":1,"Yeti Undertaker":80,"Totem Thrower":28,"Barch Squad":15,"Giant Wizard Squad":25,"Wall Breaker Squad":8,"Minion Squad":12,"Balloon Squad":16,"Golem Witch Squad":55,"Hog Rider Squad":48,"Miner Squad":48,"Healer Squad":70,"Dragons Squad":85,"Lightning Spell":1,"Healing Spell":2,"Rage Spell":2,"Jump Spell":2,"Freeze Spell":1,"Santa's Surprise":2,"Poison Spell":1,"Earthquake Spell":1,"Haste Spell":1,"Clone Spell":3,"Skeleton Spell":1,"Bat Spell":1,"Invisibility Spell":1,"Recall Spell":2,"Overgrowth Spell":2,"Bag of Frostmites":1,"Revive Spell":2,"Ice Block Spell":1,"Totem Spell":1,"Angry Spell":1,"Heroic Spell":2},"siege":["Wall Wrecker","Battle Blimp","Stone Slammer","Siege Barracks","Log Launcher","Flame Flinger","Battle Drill","Troop Launcher","Sky Wagon"]};
+for (const [n, v] of Object.entries(AM.S)) if (!(n in SPACE)) SPACE[n] = v;
+const BL = new Map();
+const playerTagOf = (v) => { const t = (v.querySelector(".idcard .tag") || v.querySelector(".tag"))?.textContent || ""; return (t.toUpperCase().match(/#[0-9A-Z]{3,15}/) || [])[0] || ""; };
+// army share code: h<hero>p<pet>e<eq>_<eq>-…  u<count>x<troop>-…  s<count>x<spell>-…  (i / d: clan castle troops / spells)
+function parseArmy(code) { const A = { heroes: {}, troops: [], spells: [], siege: [], cc: [], ccs: [], ccsm: [], code };
+  const nm = (c, id) => AM.M[c][id] || "";
+  for (const m of String(code || "").matchAll(/([husid])([^husid]+)/g)) { const [, k, body] = m;
+    if (k === "h") { for (const h of body.split("-")) { const r = h.match(/^(\d+)(?:p(\d+))?(?:e(\d+)(?:_(\d+))?)?/); if (!r) continue; const name = nm("heroes", r[1]); if (!name) continue;
+        A.heroes[name] = [r[3] != null ? nm("equipment", r[3]) : "", r[4] != null ? nm("equipment", r[4]) : "", r[2] != null ? nm("pets", r[2]) : ""]; } continue; }
+    for (const u of body.split("-")) { const r = u.match(/^(\d+)x(\d+)$/); if (!r) continue; const c = +r[1];
+      if (k === "u" || k === "i") { const n = nm("troops", r[2]); if (!n) continue; const siege = AM.siege.includes(n);
+        (k === "u" ? (siege ? A.siege : A.troops) : (siege ? A.ccsm : A.cc)).push([n, c]); }
+      else { const n = nm("spells", r[2]); if (n) (k === "s" ? A.spells : A.ccs).push([n, c]); } } }
+  return A; }
+const dayOf = (d) => { const t = new Date(), y = new Date(Date.now() - 864e5), f = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return d.toDateString() === t.toDateString() ? "Today · " + f : d.toDateString() === y.toDateString() ? "Yesterday · " + f : f; };
+const apiDate = (s) => { const m = String(s || "").match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])) : null; };
+async function loadBattles(tag) {
+  try { const { data, error } = await sb.functions.invoke("site-data", { body: { action: "battles", clan_id: CLAN_ID, tag } });
+    if (error || !data || !Array.isArray(data.battles)) return [];
+    return data.battles.map((s, i) => { const d = apiDate(s.t) || new Date(), key = "L" + tag + i; ARMY[key] = parseArmy(s.army);
+      return { m: /ranked|legend/i.test(s.type) ? "ranked" : "village", a: s.a ? 1 : 0, opp: s.opp, th: s.th || 1, tag: s.otag, stars: s.stars, pct: s.pct,
+        dur: null, ago: Math.max(0, Math.round((Date.now() - d) / 6e4)), when: d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), day: dayOf(d),
+        loot: s.a ? s.loot : s.loot.map((x) => -x), avail: s.a ? s.avail : null, bonus: null, army: key }; });
+  } catch (e) { return []; } }
 function battles(v) {
   const wp = [...v.querySelectorAll("h2")].find((x) => x.textContent.trim() === "War performance")?.closest(".card");
   if (!wp || v.querySelector(".battc")) return;
+  if (LIVE_B) { const tag = playerTagOf(v); if (!tag) return;
+    if (!BL.has(tag)) BL.set(tag, loadBattles(tag));
+    const p = BL.get(tag); if (p.done) { BATTLES = p.done; drawBattles(v, wp); return; }
+    if (p.wait) return; p.wait = true;
+    p.then((L) => { p.done = L; if (playerTagOf(v) === tag && !v.querySelector(".battc")) { BATTLES = L; drawBattles(v, wp); } });
+    return; }
+  drawBattles(v, wp);
+}
+function drawBattles(v, wp) {
+  const first = !LIVE_B || BATTLES.some((b) => b.m === "ranked") || !BATTLES.length ? "ranked" : "village";
   const clock = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.4V6l1.8 1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
   // a row, in this order: when, town hall, tag, loot, battle time, stars, % (and trophies in ranked)
   // outside: town hall, nickname, stars, %. Everything else opens inside
@@ -2883,7 +2924,7 @@ function battles(v) {
     <div class="bwho"><span class="bwt"><span class="btagx num">${b.tag}</span><button type="button" class="bcp" data-copy="${b.tag}" aria-label="Copy player tag ${b.tag}" title="Copy tag">${cpi}</button></span>
       <a class="bcopy" href="https://link.clashofclans.com/en?action=CopyArmy&army=${ARMY[b.army].code}" target="_blank" rel="noopener">Copy army</a></div>`;
   const row = (b, i) => `<button type="button" class="brow" data-b="${i}" aria-expanded="false">
-      <span class="bth">${icon("building", "Town Hall " + b.th, 28)}</span><span class="bnm">${b.opp}</span><span class="bago num" title="Battle time">${clock}${mmss(b.dur)}</span>${STAR(b.stars)}<span class="num bpct">${b.pct}%</span><span class="bchev" aria-hidden="true">›</span></button>
+      <span class="bth">${icon("building", "Town Hall " + b.th, 28)}</span><span class="bnm">${bEsc(b.opp)}</span>${b.dur == null ? `<span class="bago num" title="${bEsc(b.when || "")}">${since(b.ago)}</span>` : `<span class="bago num" title="Battle time">${clock}${mmss(b.dur)}</span>`}${STAR(b.stars)}<span class="num bpct">${b.pct}%</span><span class="bchev" aria-hidden="true">›</span></button>
       <div class="bdet" data-d="${i}" hidden><div class="bfull">${facts(b)}${armyFull(b).replace(/^<div class="bfull">/, "").replace(/<\/div>$/, "")}</div></div>`;
   const hd = (tr) => `<div class="bthead${tr ? " hastr" : ""}" aria-hidden="true"><span class="bat">Ago</span><span class="bth">TH</span><span class="btag">Opponent</span><span class="bloot">Loot</span><span class="bdur">Battle</span><span class="bstars">Stars</span><span class="bpct">%</span>${tr ? `<span class="btr">Trophies</span>` : ""}<span class="bchev"></span></div>`;
   const list = (L) => { let day = "", h = "";
@@ -2893,15 +2934,15 @@ function battles(v) {
     const sum = m === "ranked"
       ? `<div><b>${att.length}</b><small>attacks</small></div><div><b>${att.length ? Math.round(t3 / att.length * 100) : 0}%</b><small>three stars</small></div><div><b>${def.filter((b) => b.stars < 3).length}/${def.length}</b><small>defenses held</small></div>`
       : `<div><b>${att.length}</b><small>attacks</small></div>${[0, 1].map((i) => `<div><b>${rico("ge"[i], 18)}${k(att.reduce((s, b) => s + b.loot[i], 0))}</b><small>${["gold", "elixir"][i]} looted</small></div>`).join("")}`;
-    return `<div class="bpane" data-p="${m}"${m === "ranked" ? "" : " hidden"}>
+    return `<div class="bpane" data-p="${m}"${m === first ? "" : " hidden"}>
       ${m === "ranked" ? `<div class="bnote"><span class="bmode">${L[0]?.lg || "Ranked"}</span>league battles · trophies count</div>` : `<div class="bnote"><span class="bmode v">Village</span>regular battles · no trophies</div>`}
       <div class="bsum num">${sum}</div>
       <div class="bsub" role="tablist"><button type="button" class="on" data-ad="a" role="tab" aria-selected="true">Attacks <small>${att.length}</small></button><button type="button" data-ad="d" role="tab" aria-selected="false">Defenses <small>${def.length}</small></button></div>
       <div class="blist" data-l="a">${list(att)}</div><div class="blist" data-l="d" hidden>${list(def)}</div></div>`; };
   const pb = wp.closest(".pgrid")?.querySelector(".pcol:not(.pa)");
   (pb ? pb : wp).insertAdjacentHTML(pb ? "afterbegin" : "afterend", `<section class="card battc"><div class="card-h"><h2>Battle log</h2><small style="color:var(--muted)">not part of war stats</small></div>
-    <div class="seg bseg" role="tablist"><button type="button" class="on" data-bt="ranked" role="tab" aria-selected="true">Ranked</button><button type="button" data-bt="village" role="tab" aria-selected="false">Village battles</button></div>
-    ${pane("ranked")}${pane("village")}<div class="gfoot">Tap a battle to see the army. Demo data.</div></section>`);
+    <div class="seg bseg" role="tablist">${["ranked", "village"].map((m) => `<button type="button"${m === first ? ' class="on"' : ""} data-bt="${m}" role="tab" aria-selected="${m === first}">${m === "ranked" ? "Ranked" : "Village battles"}</button>`).join("")}</div>
+    ${pane("ranked")}${pane("village")}<div class="gfoot">${LIVE_B ? (BATTLES.length ? "Tap a battle to see the army. Saved from the game's battle log every 2 hours." : "No battles saved yet. They are saved from the game's battle log every 2 hours.") : "Tap a battle to see the army. Demo data."}</div></section>`);
 }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-bt]"); if (t) { const c = t.closest(".battc"); c.querySelectorAll("[data-bt]").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); }); c.querySelectorAll(".bpane").forEach((l) => l.hidden = l.dataset.p !== t.dataset.bt); return; }

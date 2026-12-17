@@ -3367,5 +3367,18 @@ document.getElementById("elx-scrim").onclick = close;
   sel.onchange = () => { save(sel.value); if (window.__FIX) { location.reload(); return; } paint(sel.value); };
   paint(r);
 })();
-</script><script id="live-js">if (window.__LIVE) { document.body.classList.add("live"); }</script></body>
+</script><script id="live-js">if (window.__LIVE) (function () {
+  document.body.classList.add("live");
+  // War is not on real data yet: these buttons open the war room of the current dashboard
+  document.addEventListener("click", (e) => { const b = e.target.closest("button, a"); if (!b) return; const t = b.textContent.trim();
+    if (t === "Current war" || t === "War history") { e.preventDefault(); e.stopImmediatePropagation(); location.href = "/dashboard.html?view=war"; } }, true);
+  // the signed-in account instead of the demo player
+  (async () => { try {
+    const { data } = await sb.rpc("auth_account_state"); const row = Array.isArray(data) ? data[0] : data; const name = row && row.username; if (!name) return;
+    document.querySelectorAll(".acct .an b").forEach((x) => { x.textContent = name; });
+    document.querySelectorAll('nav.tabs a[href="me.html"]').forEach((a) => { const n = [...a.childNodes].reverse().find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) n.textContent = name; });
+    const role = () => document.body.classList.contains("role-member") ? "Member" : "Leadership";
+    setTimeout(() => document.querySelectorAll(".acct .an small").forEach((x) => { x.textContent = role(); }), 1500);
+  } catch (e) {} })();
+})();</script></body>
 </html>

@@ -11,7 +11,7 @@ h1{font-size:20px;margin:0 0 4px}p{margin:0 0 14px;color:#56637a}
 button{height:42px;padding:0 18px;border-radius:11px;border:1px solid rgba(36,81,179,.2);background:rgba(36,81,179,.08);color:#2451b3;font:700 15px/1 inherit;cursor:pointer;margin-top:14px;width:100%}
 textarea{width:100%;box-sizing:border-box;height:150px;margin-top:12px;border:1px solid #dfe5ec;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#17243a}
 </style></head><body><main>
-<h1>Server check <small style="font-size:13px;color:#9aa4b2">v5</small></h1>
+<h1>Server check <small style="font-size:13px;color:#9aa4b2">v6</small></h1>
 <p>Checks which parts of the clan page server already answer. It only reads, nothing is changed. You need to be signed in on 50champs.com.</p>
 <div class="card" id="list"></div>
 <textarea id="out" readonly></textarea>
@@ -33,7 +33,7 @@ async function call(body, fn = "clan-page") {
 }
 (async () => {
   const { data: { session } } = await sb.auth.getSession();
-  out.push("v5", "signed_in=" + !!session, "clan_id=" + (CLAN_ID ? "yes" : "no"));
+  out.push("v6", "signed_in=" + !!session, "clan_id=" + (CLAN_ID ? "yes" : "no"));
   line("Signed in", session ? "ok" : "bad", session ? "yes" : "no: sign in on 50champs.com first");
   line("Clan chosen", CLAN_ID ? "ok" : "bad", CLAN_ID ? "yes" : "no: open the dashboard once");
   if (!session) { $("out").value = out.join("\n"); return; }
@@ -71,6 +71,12 @@ async function call(body, fn = "clan-page") {
     ["me", {}, (d) => `me=${JSON.stringify(d.me)} | pending=${d.history_pending} | my_tags=${(d.my_tags || []).length}`, "clan-extra"],
     ["history", {}, (d) => `events=${(d.events || []).length} | pending=${(d.events || []).filter((e) => e.pending).length} | can_edit=${d.can_edit} | since=${d.tracking_since} | types=${[...new Set((d.events || []).map((e) => e.type))].join(",")} | no_name=${(d.events || []).filter((e) => !e.name).length}`, "clan-extra"],
     ["membership", null, (d) => `keys=${keys(d)} | departures=${d && d.departures} | rejoins=${d && d.rejoins}`, "clan-extra"],
+    ["war_now", {}, (d) => `state=${d.war && d.war.state} | cwl=${d.cwl} | private=${d.private} | size=${d.war && d.war.teamSize} | opp=${d.war && d.war.opponent && d.war.opponent.name ? "yes" : "no"} | assignments=${(d.targets && d.targets.assignments || []).length}`, "site-data"],
+    ["cwl", {}, (d) => `group=${d.group ? d.group.state + " " + d.group.season + " clans=" + d.group.clans.length : "none"} | wars=${(d.wars || []).length}`, "site-data"],
+    ["war_history", {}, (d) => `wars=${(d.wars || []).length} | first=${d.wars && d.wars[0] ? d.wars[0].result + " " + d.wars[0].end_at : "-"}`, "site-data"],
+    ["home", {}, (d) => `events=${(d.events || []).length} | wars=${(d.wars || []).length} | raid=${d.raid ? d.raid.state + " loot=" + d.raid.loot : "none"} | war=${d.war ? d.war.state : "none"}`, "site-data"],
+    ["find_search", { name: "elites" }, (d) => `items=${(d.items || []).length} | first=${d.items && d.items[0] ? d.items[0].name : "-"}`, "site-data"],
+    ["find_clan", { tag: "#2RCV0GQJU" }, (d) => `clan=${d.clan && d.clan.name} | members=${(d.members || []).length} | stars=${(d.members || []).filter((m) => m.warStars != null).length} | warlog=${d.warlog ? d.warlog.length : "private"} | raid=${d.raid ? "yes" : "no"}`, "site-data"],
   ];
   for (const [action, body, sum, fn] of tests) {
     const b = body || { tag };
